@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ESCO Micro — Item Code System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/modal.css">
+<link rel="stylesheet" href="css/bc-modal.css">
+<link rel="stylesheet" href="css/bc-integration.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><img id="brandLogo" src="assets/logo.png" alt="ESCO Micro"></div>
+    <div class="profile"><div class="av" id="pfAv">HM</div>
+      <div><div class="un" id="pfName">Hussein Maulana</div><div class="ur" id="pfRole">Requestor</div></div></div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="tb-search"><span id="tbSearch"></span><input type="text" placeholder="Search"></div>
+        <button class="tb-bell" id="tbBell" title="Notifications" onclick="toggleNotif(event)"><span class="bell-dot" id="bellDot"></span></button>
+        <button class="btn btn-primary btn-sm" id="tbNew" onclick="go('new')"><span id="tbplus"></span> New Request</button>
+      </div>
+    </header>
+    <div class="content"><div id="view" class="page"></div></div>
+  </div>
+</div>
+<div class="role-dock" id="roleDock">
+  <button class="rd-toggle" onclick="toggleDock()"><span id="rdEye"></span> Demo view</button>
+  <div class="rd-panel">
+    <span class="rd-label">View as</span>
+    <div class="rd-seg" id="roleSwitch">
+      <button data-role="requestor" class="active" onclick="setRole('requestor')">Requestor</button>
+      <button data-role="approver" onclick="setRole('approver')">Approver</button>
+      <button data-role="admin" onclick="setRole('admin')">Admin</button>
+      <button data-role="superadmin" onclick="setRole('superadmin')">System Admin</button>
+      <button data-role="editor" onclick="setRole('editor')">Editor</button>
+    </div>
+    <button class="rd-hide" onclick="toggleDock()" title="Hide">&times;</button>
+  </div>
+</div>
+<div class="notif-panel" id="notifPanel"></div>
+<div class="overlay" id="overlay"><div id="modalContent"></div></div>
+<div class="overlay" id="overlay2" style="z-index:80"><div id="modalContent2"></div></div>
+<div class="toast" id="toast"><span id="toastIco"></span><span id="toastMsg"></span></div>
+
+<!-- Plain (non-module) scripts: every function stays global so inline onclick handlers keep working.
+     Load order matters only for main.js, which boots the app. -->
+<script src="js/utils.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/data.js"></script>
+<script src="js/router.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/request-new.js"></script>
+<script src="js/item-detail.js"></script>
+<script src="js/filter-bar.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/approval.js"></script>
+<script src="js/request-detail.js"></script>
+<script src="js/requests-my.js"></script>
+<script src="js/queue.js"></script>
+<script src="js/bc-precheck.js"></script>
+<script src="js/bc-integration.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/categories.js"></script>
+<script src="js/series.js"></script>
+<script src="js/users.js"></script>
+<script src="js/chain.js"></script>
+<script src="js/email.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

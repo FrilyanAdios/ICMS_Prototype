@@ -1,0 +1,54 @@
+/* Design tokens + base reset */
+:root{
+  --navy:#00467f;
+  --navy-2:#003559;
+  --navy-active:#146196;
+  --navy-hover:rgba(20,97,150,.5);
+  --navy-text:#ffffff;
+  --navy-muted:#bcbcbc;
+  --navy-border:#365c8e;
+  --primary:#00467f;
+  --primary-700:#003559;
+  --primary-50:#ebf0f7;
+  --num:#00467f;
+  --bg:#ffffff;
+  --muted:#f9fafb;
+  --muted-2:#eef1f4;
+  --fg:#393939;
+  --fg-2:#4d4d4f;
+  --fg-3:#616161;
+  --fg-4:#737373;
+  --surface-2:#fbfcfe;
+  --border-input:#cbd2d9;
+  --border-hover:#c9d3dd;
+  --border:#e2e8f0;
+  --border-2:#eef1f4;
+  --radius:6px; --radius-sm:6px; --radius-lg:8px;
+  --radius-control:6px; --radius-field:8px; --radius-card:10px; --radius-pill:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --fs-section:16px; --fs-card:14px; --fs-body:13.5px; --fs-sub:12.5px; --fs-label:12px; --fs-help:11.5px; --fs-micro:11px;
+  --h-lg:40px;
+  --font:'Noto Sans',system-ui,sans-serif;
+  --shadow-sm:0 1px 2px rgba(16,32,44,.04);
+  --shadow:0 1px 3px rgba(16,32,44,.08),0 1px 2px rgba(16,32,44,.04);
+  --shadow-lg:0 14px 40px rgba(16,32,44,.16);
+  --crit:#e11d6b; --high:#f59e0b; --med:#2f7fd1; --low:#9aa7b3;
+  --issued-bg:#e6f0fa; --issued-fg:#0a5187;
+  --approved-bg:#e7f6ed; --approved-fg:#15803d;
+  --revision-bg:#fdf2e1; --revision-fg:#b45309;
+  --rejected-bg:#fdeaea; --rejected-fg:#c2362f;
+  --pending-bg:#eef1f5; --pending-fg:#4a5b69;
+  --success:#15803d; --success-bg:#e7f6ed; --success-line:#b5e0c4;
+  --warning:#b45309; --warning-bg:#fdf2e1; --warning-line:#f0dcb4;
+  --error:#c2362f; --error-bg:#fdeaea; --error-line:#f0c8c5;
+  --scrim:rgba(17,32,44,.42);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--muted);color:var(--fg);font-size:14px;-webkit-font-smoothing:antialiased;line-height:1.5}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#cfd5db;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#b6bec7}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+svg.ic{display:block;flex-shrink:0}
