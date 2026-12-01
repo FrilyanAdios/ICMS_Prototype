@@ -51,8 +51,7 @@ function renderPending(){
   const statusF=[['approve','Pending approval'],['generated','Ready / action required in BC'],['issued','Issued in BC']];
   const active = queueQuery || FB.qStatus.length || FB.qType.length || FB.qSite.length;
   setView('<div class="banner">'+ic('info',16)+'<div>'+QBANNER[ROLE]+'</div></div>'+
-    '<div class="card card-pad"><div style="margin-bottom:14px"><div class="section-title">Request queue</div>'+
-      '<div class="section-sub">'+(ROLE==='requestor'?'Where requests stand across the approval flow':'Approval and item code issuance in one place')+'</div></div>'+
+    block('Request queue','clock',
     '<div class="filterbar"><div class="fb-search"><span class="fb-ic">'+ic('search',15)+'</span>'+
       '<input type="text" placeholder="Search request no, requestor, entity…" value="'+esc(queueQuery)+'" oninput="queueQuery=this.value;renderQueueTable()">'+
       (queueQuery?'<button class="fb-clear-x" title="Clear" onclick="queueQuery=\'\';renderPending()">'+ic('x',14)+'</button>':'')+'</div>'+
@@ -61,7 +60,7 @@ function renderPending(){
       fbControl('qSite',SITES.map(s=>[s.id,s.name]))+
       '<span class="fb-count" id="queueCount"></span>'+
       (active?'<button class="fb-reset" onclick="queueReset()">'+ic('x',13)+' Reset</button>':'')+
-    '</div><div id="queueWrap"></div></div>');
+    '</div><div id="queueWrap"></div>',{sub:(ROLE==='requestor'?'Where requests stand across the approval flow':'Approval and item code issuance in one place')}));
   renderQueueTable();
 }
 function renderQueueTable(){
@@ -115,7 +114,7 @@ function review(i){
     detailHeaderHTML(q)+
     '<div class="detail-grid" style="grid-template-columns:1fr 320px;margin-bottom:18px">'+
       '<div>'+itemDetailCard()+'</div>'+
-      '<div class="card card-pad"><div class="section-title" style="margin-bottom:16px">Activity log</div><div class="timeline">'+activityHTML(q.activity)+'</div></div>'+
+      block('Activity log','history','<div class="timeline">'+activityHTML(q.activity)+'</div>')+
     '</div>'+ 
     (codePanel&&q.bcIntegration?'<div style="margin-bottom:18px">'+codePanel+'</div>':'')+
     hierCard(q,hopts)+
@@ -140,11 +139,11 @@ function issuePanelHTML(q,i){
   const note = a.incomplete.length
     ? '<div class="bc-foot-note">'+ic('alert',15)+'<span>'+bcPlural(a.missingTotal,'required field')+' still empty on '+bcPlural(a.incomplete.length,'line')+' — you\'ll see them before the push.</span></div>'
     : '<div class="bc-foot-note" style="color:#15803d">'+ic('checkc',15)+'<span>No empty fields — all '+a.total+' lines are complete.</span></div>';
-  return '<div class="card card-pad"><div class="section-title">Issue code in Business Central</div>'+
-    '<div class="section-sub" style="margin-bottom:14px">Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Issued in BC</b>; the requestor and Item Code Manager <b>'+qIcm(q)+'</b> are notified automatically.</div>'+
+  return block('Issue code in Business Central','send',
     rows+
     '<div style="display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">'+note+
-      '<button class="btn btn-success" onclick="bcPrecheck('+i+')">'+ic('checkc',16)+' Create in BC</button></div></div>';
+      '<button class="btn btn-success" onclick="bcPrecheck('+i+')">'+ic('checkc',16)+' Create in BC</button></div>',
+    {sub:'Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Issued in BC</b>; the requestor and Item Code Manager <b>'+qIcm(q)+'</b> are notified automatically.'});
 }
 function approveStep(i){
   const q=QUEUE[i];

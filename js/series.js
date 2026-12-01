@@ -1,16 +1,15 @@
 /* Series tab + form field editor */
 /* ── SERIES TAB ── */
 function seriesView(){
-  let h='<div class="card card-pad"><div class="flexbtw" style="margin-bottom:14px"><div><div class="section-title">Series &amp; request forms</div><div class="section-sub">Each series defines the form fields used when requesting its categories.</div></div>'+
-    '<button class="btn btn-primary" onclick="openSeriesForm(null)">'+ic('plus',16)+' New series</button></div>';
-  h+=SERIES.map(s=>{const ff=s.fields.filter(f=>!f.section);return '<div class="series-card"><div class="series-top"><div><div class="series-name">'+ic(s.group==='Finished goods'?'pkg':'layers',17)+' '+s.name+' <span class="badge b-active">Active</span></div>'+
+  let h=SERIES.map(s=>{const ff=s.fields.filter(f=>!f.section);return '<div class="series-card"><div class="series-top"><div><div class="series-name">'+ic(s.group==='Finished goods'?'pkg':'layers',17)+' '+s.name+' <span class="badge b-active">Active</span></div>'+
     '<div class="series-meta">Prefix <b>'+s.prefix+'*</b> · '+s.group+' · '+ff.length+' form fields</div>'+
     '<div style="display:flex;gap:7px;margin-top:8px"><span class="badge '+(s.itemCats?'b-upd':'b-draft')+'">'+ic(s.itemCats?'checkc':'x',12)+' Item Categories '+(s.itemCats?'on':'off')+'</span>'+
       '<span class="badge '+(s.approval?'b-wait':'b-approved')+'">'+ic(s.approval?'shield':'checkc',12)+' Approval '+(s.approval?'on':'auto')+'</span></div></div>'+
     '<div class="cat-acts"><button class="btn btn-sm" onclick="openSeriesForm(\''+s.id+'\')">'+ic('settings',15)+' Edit series</button>'+
     '<button class="icon-btn danger" title="Delete series" onclick="deleteSeries(\''+s.id+'\')">'+ic('trash',15)+'</button></div></div>'+
     '<div class="chips">'+ff.slice(0,10).map(f=>'<span class="chip">'+esc(f.label)+(f.req?'<span class="star">*</span>':'')+'</span>').join('')+(ff.length>10?'<span class="chip" style="opacity:.7">+'+(ff.length-10)+' more</span>':'')+'</div></div>';}).join('');
-  return h+'</div>';
+  return block('Series &amp; request forms','layers',h,{sub:'Each series defines the form fields used when requesting its categories.',
+    actions:'<button class="btn btn-primary" onclick="openSeriesForm(null)">'+ic('plus',16)+' New series</button>'});
 }
 let efFields=[], efMode='scratch', efOpen=null;
 function defaultFields(){ return [{label:'SKU description 1',type:'text',req:true},{label:'SKU category code',type:'category',req:true},{label:'Item status',type:'select',req:false,options:['ACTIVE','SLOW MOVING','NON-MOVING','BASED ON PROJECT','BASED ON REQUEST']}]; }

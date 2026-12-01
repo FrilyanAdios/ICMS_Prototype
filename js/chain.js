@@ -13,12 +13,12 @@ function renderChain(){
         cstep(2,'Manager','opt','Skip if no manager above supervisor','Assigned manager')+
         '<div class="cdivider">'+ic('adown',16)+'</div>'+
         cstep(3,'Final approver','req','Must approve — request blocked until done',s.reviewer)+'</div>'+
-      '<div class="card card-pad"><div class="section-title" style="margin-bottom:4px">Steps for '+s.name+'</div>'+
-        '<table style="margin-top:10px"><thead><tr><th>Step</th><th>Assigned to</th><th>Type</th><th>Behavior</th></tr></thead><tbody>'+
+      block('Steps for '+s.name,'branch',
+        '<table><thead><tr><th>Step</th><th>Assigned to</th><th>Type</th><th>Behavior</th></tr></thead><tbody>'+
         '<tr><td>1</td><td>Requester\'s supervisor</td><td><span class="tag tag-opt">Optional</span></td><td class="t-sub">No supervisor → auto-skip</td></tr>'+
         '<tr><td>2</td><td>Requester\'s manager</td><td><span class="tag tag-opt">Optional</span></td><td class="t-sub">No manager above → auto-skip</td></tr>'+
         '<tr><td>3</td><td>'+s.reviewer+'</td><td><span class="tag tag-req">Required</span></td><td class="t-sub">Always blocks — never skipped</td></tr>'+
-        '</tbody></table></div></div>'+
+        '</tbody></table>')+'</div>'+
       '<div><div class="help-card"><div class="help-title">How optional steps work</div>'+
         '<div class="help-row"><span style="color:#15803d">'+ic('check',15)+'</span> If approver is assigned → they receive the task</div>'+
         '<div class="help-row"><span style="color:#0a5f9e">'+ic('skip',15)+'</span> If no approver found → auto-skip to next step</div>'+

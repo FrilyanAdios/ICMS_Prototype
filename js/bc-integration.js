@@ -43,10 +43,7 @@ function bcIntegrationPanelHTML(q,qi){
     '<div><div class="bc-log-result">'+esc(entry.result)+'</div><div class="bc-log-detail">'+esc(entry.detail)+'</div>'+ 
     '<div class="bc-log-meta">'+esc(entry.time)+' · '+esc(entry.actor)+'</div></div></div>').join('');
 
-  return '<section class="card card-pad bc-integration" aria-labelledby="bcIntegrationTitle">'+
-    '<div class="bc-int-head"><div><div class="section-title" id="bcIntegrationTitle">Business Central integration</div>'+ 
-      '<div class="section-sub">Read-only compatibility check and BC creation status for each item</div></div>'+ 
-      '<span class="bc-int-state '+stateClass+'">'+ic(stateIcon,15)+' '+stateLabel+'</span></div>'+ 
+  return block('Business Central integration','send',
     '<div class="bc-int-summary '+stateClass+'" role="status"><span class="bc-summary-icon">'+ic(stateIcon,20)+'</span><div>'+ 
       '<div class="bc-summary-title">'+summaryTitle+'</div><div class="bc-summary-text">'+summaryText+'</div></div></div>'+ 
     '<div class="bc-int-counts" aria-label="Integration result summary">'+
@@ -54,8 +51,9 @@ function bcIntegrationPanelHTML(q,qi){
     '<div class="bc-result-list">'+itemRows+'</div>'+ 
     (!complete?'<div class="bc-int-actions"><div class="bc-int-action-note">Items already created in BC will be skipped.</div>'+ 
       '<button type="button" class="btn btn-primary" onclick="bcRetryConfirm('+qi+')">'+ic('rotate',15)+' Retry '+bcPlural(failed,'failed line')+'</button></div>':'')+
-    '<details class="bc-log"><summary>'+ic('clipboard',16)+' View attempt history <span>'+((bi.log||[]).length)+' events</span></summary><div class="bc-log-list">'+log+'</div></details>'+ 
-  '</section>';
+    '<details class="bc-log"><summary>'+ic('clipboard',16)+' View attempt history <span>'+((bi.log||[]).length)+' events</span></summary><div class="bc-log-list">'+log+'</div></details>',
+    {cls:'bc-integration',labelId:'bcIntegrationTitle',sub:'Read-only compatibility check and BC creation status for each item',
+     actions:'<span class="bc-int-state '+stateClass+'">'+ic(stateIcon,15)+' '+stateLabel+'</span>'});
 }
 
 function bcRetryConfirm(qi){

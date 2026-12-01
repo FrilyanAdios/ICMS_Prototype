@@ -27,14 +27,13 @@ function renderUsers(){
     (userTab==='roles'?usersRolesView():approvalSetupView()));
 }
 function usersRolesView(){
-  return '<div class="card card-pad"><div class="flexbtw" style="margin-bottom:14px"><div><div class="section-title">Users &amp; roles</div>'+
-    '<div class="section-sub">Click a role to grant or revoke it. Requestor access lets a person submit requests; Approver/Admin appear in the approval pool.</div></div>'+
-    '<button class="btn btn-primary" onclick="openUserForm()">'+ic('plus',16)+' Add user</button></div>'+
+  return block('Users &amp; roles','users',
     '<table><thead><tr><th>Name</th><th>Email</th><th>ESCO entity</th><th>Roles — click to toggle</th><th></th></tr></thead><tbody>'+
     USERS.map((u,i)=>'<tr><td><div class="t-desc">'+esc(u.name)+'</div></td><td class="t-sub">'+esc(u.email)+'</td><td>'+esc(u.entity||'—')+'</td>'+
       '<td><div style="display:flex;gap:6px;flex-wrap:wrap">'+ALL_ROLES.map(([rid,rl])=>'<button class="role-chip'+(u.roles[0]===rid?' on':'')+'" onclick="setUserRole('+i+',\''+rid+'\')">'+rl+'</button>').join('')+'</div></td>'+
       '<td style="text-align:right"><button class="icon-btn danger" title="Remove user" onclick="removeUser('+i+')">'+ic('trash',15)+'</button></td></tr>').join('')+
-    '</tbody></table></div>';
+    '</tbody></table>',{sub:'Click a role to grant or revoke it. Requestor access lets a person submit requests; Approver/Admin appear in the approval pool.',
+    actions:'<button class="btn btn-primary" onclick="openUserForm()">'+ic('plus',16)+' Add user</button>'});
 }
 function setUserRole(i,r){ USERS[i].roles=[r]; renderUsers(); }
 function removeUser(i){ const u=USERS[i]; confirmModal('Remove user?','“'+u.name+'” will lose all access to the system.','Remove user',()=>{ USERS.splice(i,1); renderUsers(); toast('User removed'); }); }
@@ -60,12 +59,12 @@ function removeSiteFromSeries(seriesId,siteId){ const st=siteById(siteId), s=SER
   confirmModal('Remove site from this series?','“'+st.name+'” will no longer be available for '+s.name+'. You can re-enable it from Site-Series Activation.','Remove',function(){ setSiteSeries(siteId,seriesId,false); renderUsers(); toast('Site removed from '+s.name); }); }
 function cellTxt(v){ return (v&&v!=='To be assigned')?esc(v):'<span class="t-sub">—</span>'; }
 function approvalSetupView(){
-  let h='<div class="card card-pad" style="margin-bottom:16px"><div class="flexbtw" style="align-items:flex-start;gap:12px"><div><div class="section-title" style="margin-bottom:4px">Request flow setup</div>'+
-    '<div class="section-sub">Activate which series each site can use, then per series toggle <b>approval</b> and <b>editor</b>, and set who does what <b>per site</b>. '+infoTip('Per series: toggle Requires approval / Requires editor. Per site: tick Site manager, set Final approval, Bulk & Bulk approval, Editor, and Input in BC. Tap a series to expand.')+'</div></div>'+
-    '<div style="display:flex;gap:8px;flex-shrink:0"><button class="btn btn-sm" onclick="setupAll(true)">'+ic('chevdown',14)+' Expand all</button><button class="btn btn-sm" onclick="setupAll(false)">'+ic('chevdown',14)+' Collapse all</button></div></div></div>';
-  h+=siteActivationCard();
+  // the collapsible site/series panels are the body of the one titled section
+  let h=siteActivationCard();
   SERIES.forEach(s=>{ h+=seriesSetupCard(s); });
-  return h;
+  return block('Request flow setup','settings',h,{cls:'flow-setup',
+    sub:'Activate which series each site can use, then per series toggle <b>approval</b> and <b>editor</b>, and set who does what <b>per site</b>.<br><br>Per series: toggle Requires approval / Requires editor. Per site: tick Site manager, set Final approval, Bulk &amp; Bulk approval, Editor, and Input in BC. Tap a series to expand.',
+    actions:'<button class="btn btn-sm" onclick="setupAll(true)">'+ic('chevdown',14)+' Expand all</button><button class="btn btn-sm" onclick="setupAll(false)">'+ic('chevdown',14)+' Collapse all</button>'});
 }
 function flowCell(v){ return (v&&v!=='To be assigned')?esc(v):'<span class="t-sub">auto</span>'; }
 function setSeriesFlag(seriesId,key,val){ const s=SERIES.find(x=>x.id===seriesId); if(!s) return; s[key]=val; renderUsers(); toast((key==='approval'?'Approval ':'Editor ')+(val?'enabled':'disabled')+' — '+s.name); }

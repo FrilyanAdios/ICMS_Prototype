@@ -2,20 +2,25 @@
 const TITLES={dashboard:'Dashboard',new:'New Request',my:'My Requests',pending:'Request Queue',archive:'Archive',categories:'Series & Category',chain:'Approval Chain Config',email:'Email Templates',users:'User Management',notif:'Notifications'};
 /* ════════ ROUTER ════════ */
 function go(page){
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  document.querySelectorAll('.nav-item').forEach(n=>{n.classList.toggle('active',n.dataset.page===page);n.toggleAttribute('aria-current',n.dataset.page===page);});
   document.getElementById('pageTitle').textContent=TITLES[page]||'';
+  // one primary per region: the New request form owns its submit, so the header action hides there
+  document.getElementById('tbNew').style.display = (page!=='new' && NAVS[ROLE].some(n=>n.p==='new'))?'':'none';
+  closeMobileSidebar();
   ({dashboard:renderDashboard,new:renderNew,my:renderMy,pending:renderPending,archive:renderArchive,categories:renderCategories,chain:renderChain,email:renderEmail,users:renderUsers,notif:renderNotifPage}[page])();
   document.querySelector('.content').scrollTop=0;
 }
 function renderNotifPage(){
   const list=NOTIFS[ROLE]||[];
   notifSeen[ROLE]=true; updateBell();
-  setView('<div class="card card-pad"><div class="section-title">Notifications</div>'+
-    '<div class="section-sub" style="margin-bottom:14px">Updates relevant to your role</div>'+
+  setView(block('Notifications','bell',
     (list.length? '<div class="np-list">'+list.map(n=>'<div class="np-row"><div class="notif-ic" style="background:'+n.bg+';color:'+n.fg+'">'+ic(n.ic,17)+'</div>'+
       '<div style="flex:1;min-width:0"><div class="nti">'+n.t+'</div><div class="ntm">'+n.m+'</div></div><div class="ntt">'+n.tt+'</div></div>').join('')+'</div>'
-      : '<div class="empty">You\'re all caught up.</div>')+'</div>');
+      : '<div class="empty">You\'re all caught up.</div>'),{sub:'Updates relevant to your role'}));
 }
-document.getElementById('nav').addEventListener('click',e=>{const it=e.target.closest('.nav-item');if(it)go(it.dataset.page);});
-function setView(html){document.getElementById('view').innerHTML=html;}
-function toast(msg,ok){document.getElementById('toastMsg').textContent=msg;document.getElementById('toastIco').innerHTML=ic(ok===false?'alert':'check',16);const t=document.getElementById('toast');t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2600);}
+function navActivate(it){ if(it.dataset.soon) toast(it.dataset.soon+' is coming soon','info'); else go(it.dataset.page); }
+document.getElementById('nav').addEventListener('click',e=>{const it=e.target.closest('.nav-item');if(it)navActivate(it);});
+document.getElementById('nav').addEventListener('keydown',e=>{const it=e.target.closest('.nav-item');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();navActivate(it);}});
+// flush=true for register pages (SMS Service Report layout: no content padding, toolbar/table/pager fill the page)
+function setView(html,flush){document.querySelector('.content').classList.toggle('flush',!!flush);document.getElementById('view').innerHTML=html;}
+function toast(msg,ok){document.getElementById('toastMsg').textContent=msg;document.getElementById('toastIco').innerHTML=ic(ok===false?'alert':ok==='info'?'info':'check',16);const t=document.getElementById('toast');t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2600);}

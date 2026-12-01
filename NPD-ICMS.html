@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>ESCO Micro — Item Code System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/components.css">
@@ -16,20 +16,34 @@
 <link rel="stylesheet" href="css/bc-integration.css">
 </head>
 <body>
+<header class="navbar">
+  <button type="button" class="nb-menu-btn" id="nbMenuBtn" aria-label="Toggle menu" aria-controls="sidebar" aria-expanded="false" onclick="toggleMobileSidebar()"></button>
+  <div class="nb-brand"><img id="brandLogo" src="assets/logo-blue.png" alt="ESCO Lifesciences"></div>
+  <div class="nb-search"><span id="tbSearch"></span><input type="text" aria-label="Search across the whole application" placeholder="Search everything…"></div>
+  <button type="button" class="nb-search-btn" id="nbSearchBtn" aria-label="Search" onclick="toggleMobileSearch()"></button>
+  <div class="nb-right">
+    <button type="button" class="tb-bell" id="tbBell" aria-label="Notifications" title="Notifications" onclick="toggleNotif(event)"></button>
+  </div>
+</header>
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand"><img id="brandLogo" src="assets/logo.png" alt="ESCO Micro"></div>
-    <div class="profile"><div class="av" id="pfAv">HM</div>
-      <div><div class="un" id="pfName">Hussein Maulana</div><div class="ur" id="pfRole">Requestor</div></div></div>
-    <nav class="nav" id="nav"></nav>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-user"><div class="av" id="pfAv">HM</div>
+      <div class="profile-txt"><div class="un" id="pfName">Hussein Maulana</div><div class="ur" id="pfRole">Requestor</div></div></div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar" onclick="toggleSidebarCollapse()"></button>
+    <div class="sidebar-footer">
+      <div class="sf-title">Item Code Management</div>
+      <div class="sf-sub">ESCO Micro · Item Code System</div>
+    </div>
   </aside>
   <div class="main">
     <header class="topbar">
       <h1 id="pageTitle">Dashboard</h1>
       <div class="topbar-right">
-        <div class="tb-search"><span id="tbSearch"></span><input type="text" placeholder="Search"></div>
-        <button class="tb-bell" id="tbBell" title="Notifications" onclick="toggleNotif(event)"><span class="bell-dot" id="bellDot"></span></button>
-        <button class="btn btn-primary btn-sm" id="tbNew" onclick="go('new')"><span id="tbplus"></span> New Request</button>
+        <button type="button" class="btn" id="tbReport" onclick="toast('Report issue is coming soon','info')"><span id="tbReportIco"></span> Report issue</button>
+        <button type="button" class="btn" id="tbSuggest" onclick="toast('Suggest improvement is coming soon','info')"><span id="tbSuggestIco"></span> Suggest improvement</button>
+        <button type="button" class="btn btn-primary" id="tbNew" onclick="go('new')"><span id="tbplus"></span> New request</button>
       </div>
     </header>
     <div class="content"><div id="view" class="page"></div></div>

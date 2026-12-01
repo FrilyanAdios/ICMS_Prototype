@@ -4,21 +4,21 @@ let CUR_REQ=null, detailTab=null;
 function dlItem(label,val){ return '<div class="dl-item"><div class="meta-label">'+label+'</div><div class="meta-val">'+val+'</div></div>'; }
 function detailHeaderHTML(r){
   const hdr=r.header||{};
-  return '<div class="card card-pad" style="margin-bottom:18px"><div class="req-head"><h2>'+r.no+'</h2> '+statusBadge(r.status)+'</div>'+
-    '<div class="dl3">'+
-      dlItem('Requestor name', r.requestor||ME.name)+
-      dlItem('Email', r.email||ME.email)+
-      dlItem('Requested date', r.requested||'—')+
-      dlItem('Due date', r.due||'—')+
-      dlItem('Reference / PO no.', (hdr.ref||'—'))+
-      dlItem('ESCO entity', (r.entity||reqEntities(r.types)))+
-      dlItem('Request type', '<div style="display:flex;gap:6px;flex-wrap:wrap">'+typeChips(r.types)+'</div>')+
-      dlItem('Items', r.lines.length+' lines')+
-    '</div>'+
-    (hdr.remarks?'<div class="dl-remarks"><div class="meta-label">General remarks</div><div class="meta-val" style="font-weight:400;margin-top:4px">'+esc(hdr.remarks)+'</div></div>':'')+
-  '</div>';
+  // header block: request no. + status in the title, meta as SMS kv pairs
+  return block('<span class="req-no">'+r.no+'</span> '+statusBadge(r.status),'file',
+    '<div class="kvgrid">'+
+      kv('Requestor name', r.requestor||ME.name)+
+      kv('Email', r.email||ME.email)+
+      kv('Requested date', r.requested||'—')+
+      kv('Due date', r.due||'—')+
+      kv('Reference / PO no.', (hdr.ref||'—'))+
+      kv('ESCO entity', (r.entity||reqEntities(r.types)))+
+      kv('Request type', '<div style="display:flex;gap:6px;flex-wrap:wrap">'+typeChips(r.types)+'</div>')+
+      kv('Items', r.lines.length+' lines')+
+      (hdr.remarks?kv('General remarks', esc(hdr.remarks), 'long'):'')+
+    '</div>',{cls:'req-block'});
 }
-function itemDetailCard(){ return '<div class="card card-pad"><div class="section-title" style="margin-bottom:14px">Item detail</div><div id="itemDetailBox"></div></div>'; }
+function itemDetailCard(){ return block('Item detail','list','<div id="itemDetailBox"></div>'); }
 function renderItemDetail(){
   const r=CUR_REQ, box=document.getElementById('itemDetailBox'); if(!r||!box) return;
   const types=r.types||[];

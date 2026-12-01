@@ -94,8 +94,8 @@ function renderArchive(){
   const types=[...new Set([].concat(...rows.map(o=>o.q.types||[])))];
   const sites=SITES.filter(s=>rows.some(o=>o.q.site===s.id));
   const active = archQuery || FB.aType.length || FB.aSite.length;
-  setView('<div class="archive-page"><div class="archive-intro"><div class="archive-intro-icon">'+ic('archive',24)+'</div><div><div class="archive-intro-title">Archived requests</div><div class="archive-intro-copy">Requests moved out of the active queue. Item details and the full activity log remain available.</div></div></div>'+
-    '<div class="card card-pad"><div class="section-sub" style="margin-bottom:14px">'+rows.length+' archived request'+(rows.length===1?'':'s')+'</div>'+
+  // intro + count folded into the block header (title once, copy as subtitle)
+  setView('<div class="archive-page">'+block('Archived requests ('+rows.length+')','archive',
     '<div class="filterbar"><div class="fb-search"><span class="fb-ic">'+ic('search',15)+'</span>'+
       '<input type="text" placeholder="Search request no, requestor, entity, archived by…" value="'+esc(archQuery)+'" oninput="archQuery=this.value;renderArchiveTable()">'+
       (archQuery?'<button class="fb-clear-x" title="Clear" onclick="archQuery=\'\';renderArchive()">'+ic('x',14)+'</button>':'')+'</div>'+
@@ -103,7 +103,8 @@ function renderArchive(){
       fbControl('aSite',sites.map(s=>[s.id,s.name]))+
       '<span class="fb-count" id="archCount"></span>'+
       (active?'<button class="fb-reset" onclick="archReset()">'+ic('x',13)+' Reset</button>':'')+
-    '</div><div id="archWrap"></div></div></div>');
+    '</div><div id="archWrap"></div>',
+    {sub:'Moved out of the active queue. Item details and the full activity log remain available.'})+'</div>');
   renderArchiveTable();
 }
 function renderArchiveTable(){
@@ -130,7 +131,7 @@ function viewArchived(i){
     detailHeaderHTML(q)+
     '<div class="detail-grid" style="grid-template-columns:1fr 320px;margin-bottom:18px">'+
       '<div>'+itemDetailCard()+'</div>'+
-      '<div class="card card-pad"><div class="section-title" style="margin-bottom:16px">Activity log</div><div class="timeline">'+activityHTML(q.activity)+'</div></div>'+
+      block('Activity log','history','<div class="timeline">'+activityHTML(q.activity)+'</div>')+
     '</div>'+
     (hasHier?hierCard(q,{}):''));
   renderItemDetail();

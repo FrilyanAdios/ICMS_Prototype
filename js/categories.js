@@ -11,9 +11,7 @@ function catsView(){
   const groups={};
   SERIES.forEach(s=>groups[s.id]=[]);
   CATEGORIES.forEach((c,idx)=>{ if(groups[c.series]) groups[c.series].push({c,idx}); });
-  let h='<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:4px">Item code format</div>'+
-    '<div class="section-sub" style="margin-bottom:14px">Reference for how codes are structured per family.</div>'+
-    '<div class="fmt-grid">'+
+  let h=block('Item code format','hash','<div class="fmt-grid">'+
       '<div class="fmt-card"><div class="fmt-h"><span class="b-type b-fg">2-series</span> Finished Goods (Main Cabinets)</div>'+
         '<div class="fmt-row"><span class="fmt-k">Format</span><span>11-digit, starts with 2</span></div>'+
         '<div class="fmt-row"><span class="fmt-k">Structure</span><code>2XX (Product Category) + XXXXXXX</code></div>'+
@@ -28,21 +26,22 @@ function catsView(){
         '<div class="fmt-row"><span class="fmt-k">Structure</span><code>8XXXXXXXXX-A0</code></div>'+
         '<div class="fmt-row"><span class="fmt-k">Example</span><code>80011111-A0</code></div>'+
         '<div class="fmt-row"><span class="fmt-k"></span><span class="t-sub">A0 is the default version — change the digits behind if needed.</span></div></div>'+
-    '</div></div>'+
-    '<div class="card card-pad"><div class="flexbtw" style="margin-bottom:6px"><div><div class="section-title">Item category codes</div><div class="section-sub">Only series with <b>Item Categories</b> enabled appear here. The 3-digit code is what shows in the item-line dropdown.</div></div>'+
-    '<button class="btn btn-primary" onclick="openCatForm(null)">'+ic('plus',16)+' Add category</button></div>';
+    '</div>',{sub:'Reference for how codes are structured per family.'});
+  const catSub='Only series with <b>Item Categories</b> enabled appear here. The 3-digit code is what shows in the item-line dropdown.';
+  const catAct='<button class="btn btn-primary" onclick="openCatForm(null)">'+ic('plus',16)+' Add category</button>';
+  let b='';
   const catSeries=SERIES.filter(s=>s.itemCats);
   if(!catSeries.length){
-    h+='<div class="empty" style="padding:28px;line-height:1.6">No series has <b>Item Categories</b> enabled yet.<br>Go to <b>Series &amp; forms</b>, create or edit a series, and turn on <b>Item Categories</b> to manage its codes here.</div>';
+    b+='<div class="empty" style="padding:28px;line-height:1.6">No series has <b>Item Categories</b> enabled yet.<br>Go to <b>Series &amp; forms</b>, create or edit a series, and turn on <b>Item Categories</b> to manage its codes here.</div>';
   } else catSeries.forEach(s=>{
     const list=groups[s.id]||[];
-    h+='<div class="cat-section">'+ic(s.group==='Finished goods'?'pkg':'layers',16)+' '+s.name+' <span class="pill">'+s.group+'</span></div>';
-    if(!list.length){ h+='<div class="empty" style="padding:18px">No categories in this series yet — click “Add category”.</div>'; return; }
-    h+='<div class="cat-grid">'+list.map(o=>{const main=o.c.name||o.c.desc;return '<div class="cat-card"><div><div class="cat-code">'+o.c.code+'</div><div class="cat-label">'+esc(main)+'</div>'+(o.c.name?'<div class="cat-desc">'+esc(o.c.desc)+'</div>':'')+(o.c.entity?'<div class="t-sub" style="margin-top:3px">'+o.c.entity+'</div>':'')+(o.c.note?'<div class="t-sub" style="margin-top:5px;display:flex;gap:5px;align-items:flex-start;color:var(--fg-3)">'+ic('mail',13)+'<span style="font-style:italic">'+esc(o.c.note)+'</span></div>':'')+'</div>'+
+    b+='<div class="cat-section">'+ic(s.group==='Finished goods'?'pkg':'layers',16)+' '+s.name+' <span class="pill">'+s.group+'</span></div>';
+    if(!list.length){ b+='<div class="empty" style="padding:18px">No categories in this series yet — click “Add category”.</div>'; return; }
+    b+='<div class="cat-grid">'+list.map(o=>{const main=o.c.name||o.c.desc;return '<div class="cat-card"><div><div class="cat-code">'+o.c.code+'</div><div class="cat-label">'+esc(main)+'</div>'+(o.c.name?'<div class="cat-desc">'+esc(o.c.desc)+'</div>':'')+(o.c.entity?'<div class="t-sub" style="margin-top:3px">'+o.c.entity+'</div>':'')+(o.c.note?'<div class="t-sub" style="margin-top:5px;display:flex;gap:5px;align-items:flex-start;color:var(--fg-3)">'+ic('mail',13)+'<span style="font-style:italic">'+esc(o.c.note)+'</span></div>':'')+'</div>'+
       '<div class="cat-acts"><button class="icon-btn" title="Edit" onclick="openCatForm('+o.idx+')">'+ic('pencil',15)+'</button>'+
       '<button class="icon-btn danger" title="Delete" onclick="deleteCat('+o.idx+')">'+ic('trash',15)+'</button></div></div>';}).join('')+'</div>';
   });
-  return h+'</div>';
+  return h+block('Item category codes','tags',b,{sub:catSub,actions:catAct});
 }
 const ESCO_ENTITIES=['Esco Bintan Indonesia','Esco Micro','Esco Utama','Esco Malaysia','Esco Thailand','Esco Philippines','Esco Vietnam','Esco Korea','Esco Lifesciences (HQ)'];
 const escoOpts=sel=>ESCO_ENTITIES.map(e=>'<option '+(sel===e?'selected':'')+'>'+e+'</option>').join('');

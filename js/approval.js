@@ -43,7 +43,7 @@ function hierCard(r,opts){
   const type0=(r.types||[])[0], site0=siteById(r.site)||SITES.find(s=>s.name===r.entity);
   const notif=(type0&&site0)?notifiedFor(type0,site0.id):((seriesByGroup(type0)||{}).reviewer||'');
   const bell=(!r.bulk&&notif)?bellLine(notif,'of this request'):'';
-  return '<div class="card card-pad" style="margin-bottom:18px"><div class="flexbtw" style="margin-bottom:8px"><div class="section-title">Approval hierarchy</div>'+head+'</div>'+hierRows(r,opts)+bell+reqFlowBlock(r)+note+foot+'</div>';
+  return block('Approval hierarchy','shield',hierRows(r,opts)+bell+reqFlowBlock(r)+note+foot,{actions:head});
 }
 function approveCurrent(qi){ const q=QUEUE[qi]; let idx=q.hierarchy.findIndex(s=>s.state==='cur'); if(idx<0) idx=q.hierarchy.length-1; stepApprove(qi,idx); }
 function returnCurrent(qi){ stepReturn(qi,0); }

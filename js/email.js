@@ -27,13 +27,14 @@ function fillVars(t){ EMAIL_VARS.forEach(function(v){ t=t.split(v[0]).join('<spa
 function renderEmail(){
   if(!EMAILS.some(e=>e.id===emailSel)) emailSel=EMAILS[0].id;
   const t=EMAILS.find(e=>e.id===emailSel);
-  setView('<div class="card card-pad"><div style="margin-bottom:14px"><div class="section-title">Email notifications</div><div class="section-sub">Templates sent at each stage of the request lifecycle. Admins can edit the wording of any template.</div></div>'+
+  setView(block('Email notifications','mail',
     '<div class="email-tabs">'+EMAILS.map(e=>'<div class="etab '+(e.id===emailSel?'active':'')+'" onclick="emailSel=\''+e.id+'\';renderEmail()">'+esc(e.label)+'</div>').join('')+'</div>'+
     '<div class="email-card"><div class="email-subj"><span style="color:var(--primary)">'+ic('mail',16)+'</span><div><b>Subject:</b> '+fillVars(esc(t.subj))+'</div></div>'+
       '<div class="email-body">'+fillVars(esc(t.body)).replace(/\n/g,'<br>')+
       '<br><br><div class="t-sub" style="display:flex;align-items:center;gap:6px">'+ic('info',13)+' Highlighted values are <b>placeholders</b> auto-filled from the request when the email is sent.</div></div>'+
       '<div class="email-foot" style="gap:8px"><button class="btn btn-sm" onclick="openEmailForm(\''+t.id+'\')">'+ic('pencil',15)+' Edit template</button>'+
-        '<button class="btn btn-sm btn-primary" onclick="toast(\'Opening Gmail…\')">'+ic('mail',16)+' Send via Gmail</button></div></div></div>');
+        '<button class="btn btn-sm btn-primary" onclick="toast(\'Opening Gmail…\')">'+ic('mail',16)+' Send via Gmail</button></div></div>',
+    {sub:'Templates sent at each stage of the request lifecycle. Admins can edit the wording of any template.'}));
 }
 function openEmailForm(id){
   const isEdit=!!id, t=isEdit?EMAILS.find(e=>e.id===id):{label:'',subj:'',body:''};

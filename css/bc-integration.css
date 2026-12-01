@@ -1,7 +1,5 @@
 /* Business Central integration result: request summary, per-item outcomes and readable error recovery. */
 .bc-integration{margin-top:-2px}
-.bc-int-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-4)}
-.bc-int-head .section-sub{margin-top:var(--sp-1)}
 .bc-int-state,.bc-status{display:inline-flex;align-items:center;gap:6px;border-radius:var(--radius-pill);font-size:var(--fs-help);font-weight:600;white-space:nowrap}
 .bc-int-state{padding:5px 10px}.bc-status{padding:3px 9px}
 .bc-int-state.partial{background:var(--warning-bg);color:var(--warning)}
@@ -56,7 +54,7 @@
 .bc-retry-item{display:flex;align-items:center;gap:var(--sp-3);border:1px solid var(--border);border-radius:var(--radius-field);padding:var(--sp-3);margin-top:var(--sp-3)}
 .bc-retry-item>span{color:var(--primary)}.bc-retry-item b{display:block;font-size:var(--fs-body)}.bc-retry-item small{display:block;font-family:ui-monospace,Menlo,monospace;color:var(--fg-3);font-size:var(--fs-help);margin-top:2px}
 @media(max-width:640px){
-  .bc-int-head,.bc-result-head{align-items:flex-start;flex-direction:column}.bc-int-state{align-self:flex-start}
+  .bc-result-head{align-items:flex-start;flex-direction:column}.bc-int-state{align-self:flex-start}
   .bc-int-counts>div{display:block;padding:0 var(--sp-2)}.bc-int-counts>div span{display:block}.bc-int-counts>div{font-size:var(--fs-help)}
   .bc-result{padding:var(--sp-3);gap:var(--sp-2)}
   .bc-int-actions{align-items:stretch;flex-direction:column}.bc-int-actions .btn{width:100%}

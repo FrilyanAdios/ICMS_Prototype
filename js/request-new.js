@@ -108,21 +108,21 @@ function paintNew(){
   const needEditor=(reqSite&&sel)?editorOnFor(sel,reqSite):false;
   const fcfg=(reqSite&&sel)?flowForGroup(sel,reqSite):null;
   const needApproval=sel?!!(seriesByGroup(sel)||{}).approval:false;
-  const siteCard='<div class="card card-pad" style="margin-bottom:0"><div class="section-title" style="margin-bottom:6px">Site</div>'+
-    '<div class="section-sub" style="margin-bottom:12px">Select the requesting site first — this drives the request flow for that site.</div>'+
-    '<div class="field" style="margin:0"><select class="select" onchange="setSite(this.value)"><option value="">Select a site…</option>'+SITES.map(s=>'<option value="'+s.id+'"'+(reqSite===s.id?' selected':'')+'>'+s.name+' ('+s.tag+')</option>').join('')+'</select></div></div>';
-  const typeCard='<div class="card card-pad" style="margin-bottom:0"><div class="section-title" style="margin-bottom:6px">Request type</div>'+
-    '<div class="section-sub" style="margin-bottom:12px">Pick what you\'re requesting. The site\'s configured flow decides approval, editor and bulk options.</div>'+
-    '<div class="field" style="margin:0"><select class="select" '+(reqSite?'':'disabled')+' onchange="setType(this.value)"><option value="">Select a request type…</option>'+
+  const siteCard=block('Site','mappin',
+    '<div class="field" style="margin:0"><select class="select" aria-label="Site" onchange="setSite(this.value)"><option value="">Select a site…</option>'+SITES.map(s=>'<option value="'+s.id+'"'+(reqSite===s.id?' selected':'')+'>'+s.name+' ('+s.tag+')</option>').join('')+'</select></div>',
+    {sub:'Select the requesting site first — this drives the request flow for that site.',style:'margin-bottom:0'});
+  const typeCard=block('Request type','layers',
+    '<div class="field" style="margin:0"><select class="select" aria-label="Request type" '+(reqSite?'':'disabled')+' onchange="setType(this.value)"><option value="">Select a request type…</option>'+
       reqTypeOptions().map(g=>'<option value="'+g+'"'+(sel===g?' selected':'')+'>'+typeLabel(g)+' ('+typeSeriesText(g)+((reqSite&&requestSteps(g,reqSite,false).length)?' · needs approval':' · auto-approved')+(reqSite&&editorOnFor(g,reqSite)?' · editor':'')+(reqSite&&bulkAvailable(g,reqSite)?' · bulk':'')+')</option>').join('')+'</select>'+
-      (reqSite?'':'<div class="hint">Choose a site first.</div>')+'</div></div>';
+      (reqSite?'':'<div class="hint">Choose a site first.</div>')+'</div>',
+    {sub:'Pick what you\'re requesting. The site\'s configured flow decides approval, editor and bulk options.',style:'margin-bottom:0'});
   const topRow='<div class="np-grid" style="margin-bottom:18px">'+siteCard+typeCard+'</div>';
-  const headerCard=(dueOptional)=>'<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:16px">Request header</div>'+
+  const headerCard=(dueOptional)=>block('Request header','file',
     '<div class="form-row"><div class="field"><label>Requestor name <span class="req">*</span></label><input class="input" value="'+ME.name+'" disabled></div>'+
       '<div class="field"><label>Email <span class="req">*</span></label><input class="input" value="'+ME.email+'" disabled></div></div>'+
     '<div class="form-row"><div class="field"><label>Date requested</label><input class="input" type="date" value="'+new Date().toISOString().slice(0,10)+'" disabled><div class="hint">Auto-set on creation</div></div>'+
       (dueOptional?'<div class="field"><label>Reference / PO no.</label><input class="input" placeholder="e.g. EMS-69188B"></div>':'<div class="field"><label>Due date <span class="req">*</span></label><input class="input" type="date" value="2026-07-06"></div>')+'</div>'+
-    '<div class="field"><label>General remarks</label><textarea class="input" placeholder="Optional notes that apply to the whole request…"></textarea></div></div>';
+    '<div class="field"><label>General remarks</label><textarea class="input" placeholder="Optional notes that apply to the whole request…"></textarea></div>');
   let rest='';
   if(!reqTypes.length){
     rest='<div class="card card-pad"><div class="empty" style="padding:22px">'+(reqSite?'Choose a request type above to start building your request.':'Select a site, then choose a request type to start.')+'</div></div>';
@@ -130,32 +130,32 @@ function paintNew(){
     const bulkCard = bulkOK ? '<div class="card card-pad" style="margin-bottom:18px"><label class="sellable-row"><span class="sellable-q">Bulk request '+infoTip('Reserve a range of up to 50 running codes. Offline approval (screenshot) is re-validated by the Bulk Request PIC. Editors fill in each code afterwards.')+'</span><input type="checkbox" '+(reqBulk?'checked':'')+' onchange="setBulk(this.checked)"></label>'+
       '<div class="section-sub" style="margin-top:8px">Available for <b>'+esc(typeLabel(sel))+'</b> at this site. Reserve up to <b>50 running codes</b> without filling each form now — offline approval, re-validated by the Bulk Request PIC, and Editors fill the details afterwards.</div></div>' : '';
     if(reqBulk && bulkOK){
-      const shotCard='<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:6px">Offline approval screenshot <span class="req">*</span></div>'+
-        '<div class="section-sub" style="margin-bottom:12px">Required — attach at least one screenshot showing offline approval before this bulk request can be submitted.</div>'+
-        (reqShot ? '<div class="shot-chip">'+ic('check',15)+'<span>offline-approval.png</span><button class="icon-btn" onclick="clearShot()" title="Remove">'+ic('x',14)+'</button></div>'
-          : '<button class="btn" onclick="setShot()">'+ic('upload',16)+' Attach screenshot</button>')+'</div>';
+      const shotCard=block('Offline approval screenshot <span class="req">*</span>','image',
+        (reqShot ? '<div class="shot-chip">'+ic('check',15)+'<span>offline-approval.png</span><button class="icon-btn" onclick="clearShot()" title="Remove" aria-label="Remove screenshot">'+ic('x',14)+'</button></div>'
+          : '<button class="btn" onclick="setShot()">'+ic('upload',16)+' Attach screenshot</button>'),
+        {sub:'Required — attach at least one screenshot showing offline approval before this bulk request can be submitted.'});
       const n=reqLines.length;
-      const linesCard='<div class="card card-pad"><div class="lines-head"><div class="section-title">Item lines</div><span class="t-sub">'+n+' item'+(n!==1?'s':'')+'</span></div>'+
+      const linesCard=block('Item lines','list',
         '<div id="bulkLines" class="'+(n>10?'lines-scroll':'')+'"></div>'+
         '<button class="add-line" onclick="openReserveRange()">'+ic('plus',16)+' Reserve a range</button>'+
         '<div class="form-actions"><button class="btn" onclick="go(\'dashboard\')">Cancel</button>'+
           '<button class="btn" onclick="toast(\'Saved to drafts\')" '+(n?'':'disabled')+'>'+ic('save',16)+' Save as draft</button>'+
-          '<button class="btn btn-primary" onclick="submitRequest()">'+ic('send',16)+' Submit request</button></div></div>';
+          '<button class="btn btn-primary" onclick="submitRequest()">'+ic('send',16)+' Submit request</button></div>',
+        {actions:'<span class="t-sub">'+n+' item'+(n!==1?'s':'')+'</span>'});
       const bs=requestSteps(sel,reqSite,true);
       const stepsHtml = bs.length
         ? '<div class="hier-step"><span class="hier-dot cur">1</span><div class="hier-info"><div class="hier-name">'+esc(bs[0].name)+'</div><div class="hier-role">Bulk Request PIC · re-validates offline approval — '+esc(site.name)+'</div></div><span class="hier-state" style="color:var(--fg-3)">Auto-assigned</span></div>'
         : '<div class="auto-note">'+ic('checkc',15)+' Auto-reserved — codes are booked on submit.</div>';
-      const bulkHier='<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:4px">Approval hierarchy</div>'+
-        '<div class="section-sub" style="margin-bottom:14px">Bulk requests are approved <b>offline</b> (screenshot) and <b>re-validated in the system</b> by the Bulk Request PIC before codes are reserved.</div>'+stepsHtml+
-        flowChainBlock(sel,{site,bulk:true})+'</div>';
+      const bulkHier=block('Approval hierarchy','shield',stepsHtml+flowChainBlock(sel,{site,bulk:true}),
+        {sub:'Bulk requests are approved <b>offline</b> (screenshot) and <b>re-validated in the system</b> by the Bulk Request PIC before codes are reserved.'});
       const edPool=USERS.filter(u=>u.roles.some(r=>['editor','admin'].includes(r)));
-      const picCard = editorOnFor(sel,reqSite) ? '<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:6px">PIC '+infoTip('PIC is the person who acts as the Editor to fill in the details of each code in this bulk request after the codes are reserved.')+'</div>'+
-        '<div class="field" style="margin:0;max-width:320px"><select class="select" onchange="setBulkPIC(this.value)"><option value="">Select a PIC…</option>'+edPool.map(u=>'<option'+(reqBulkPIC===u.name?' selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></div></div>' : '';
+      const picCard = editorOnFor(sel,reqSite) ? block('PIC '+infoTip('PIC is the person who acts as the Editor to fill in the details of each code in this bulk request after the codes are reserved.'),'user',
+        '<div class="field" style="margin:0;max-width:320px"><select class="select" aria-label="PIC" onchange="setBulkPIC(this.value)"><option value="">Select a PIC…</option>'+edPool.map(u=>'<option'+(reqBulkPIC===u.name?' selected':'')+'>'+esc(u.name)+'</option>').join('')+'</select></div>') : '';
       rest=bulkCard+bulkHier+picCard+headerCard(true)+shotCard+linesCard;
     } else {
-      const sellableCard = needEditor ? '<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:6px">Sellable? '+infoTip('Sellable: Options &amp; Accessories, Spareparts (Product Manager coordinates with Service). Non-sellable: Raw materials. This picks which site Editor handles the item line after the code is generated.')+'</div>'+
-        '<div class="field" style="margin:0;max-width:300px"><select class="select" onchange="setSellable(this.value===\'sellable\')"><option value="nonsellable"'+(reqSellable?'':' selected')+'>Non-sellable</option><option value="sellable"'+(reqSellable?' selected':'')+'>Sellable</option></select>'+
-        bellLine((seriesByGroup(sel)||{}).reviewer,'to review this code')+'</div></div>' : '';
+      const sellableCard = needEditor ? block('Sellable? '+infoTip('Sellable: Options &amp; Accessories, Spareparts (Product Manager coordinates with Service). Non-sellable: Raw materials. This picks which site Editor handles the item line after the code is generated.'),'tags',
+        '<div class="field" style="margin:0;max-width:300px"><select class="select" aria-label="Sellable" onchange="setSellable(this.value===\'sellable\')"><option value="nonsellable"'+(reqSellable?'':' selected')+'>Non-sellable</option><option value="sellable"'+(reqSellable?' selected':'')+'>Sellable</option></select>'+
+        bellLine((seriesByGroup(sel)||{}).reviewer,'to review this code')+'</div>') : '';
       let hierBlock='';
       if(needApproval || needEditor){
         let steps='';
@@ -178,18 +178,17 @@ function paintNew(){
         if(needEditor){
           steps+='<div class="hier-step"><span class="hier-dot ed">'+ic('pencil',12)+'</span><div class="hier-info"><div class="hier-name">'+esc(editorFor(site))+'</div><div class="hier-role">Editor ('+(reqSellable?'Sellable':'Non-sellable')+') — '+esc(site.name)+'</div></div><span class="hier-state" style="color:#6b3fa0">Edits only</span></div>';
         }
-        hierBlock='<div class="card card-pad" style="margin-bottom:18px"><div class="section-title" style="margin-bottom:4px">Approval hierarchy</div>'+
-          '<div class="section-sub" style="margin-bottom:14px">'+(needApproval?'Approval routes through the site\'s configured chain.':'This site is auto-approved for this series.')+(needEditor?' After the code is generated, the <b>Editor</b> can edit the item-line data — <b>Editors cannot approve</b>.':'')+'</div>'+steps+
-          flowChainBlock(sel,{site,editorName:editorFor(site)})+'</div>';
+        hierBlock=block('Approval hierarchy','shield',steps+flowChainBlock(sel,{site,editorName:editorFor(site)}),
+          {sub:(needApproval?'Approval routes through the site\'s configured chain.':'This site is auto-approved for this series.')+(needEditor?' After the code is generated, the <b>Editor</b> can edit the item-line data — <b>Editors cannot approve</b>.':'')});
       } else {
-        hierBlock='<div class="card card-pad" style="margin-bottom:18px;border-color:#bfe3c9;background:#f3fbf5"><div class="section-title" style="display:flex;align-items:center;gap:8px;color:#15803d">'+ic('checkc',16)+' Auto-approved</div>'+
-          '<div class="section-sub" style="margin-top:6px;color:var(--fg-2)">This site is auto-approved for this series — the item code is <b>generated right away</b> on submit.</div>'+
-          flowChainBlock(sel,{site,editorName:editorFor(site)})+'</div>';
+        hierBlock=block('Auto-approved','checkc',flowChainBlock(sel,{site,editorName:editorFor(site)}),
+          {cls:'tone-ok',sub:'This site is auto-approved for this series — the item code is <b>generated right away</b> on submit.'});
       }
-      const linesCard='<div class="card card-pad"><div class="lines-head"><div class="section-title">Item lines</div><span class="t-sub" id="lineCount">0 items</span></div>'+
+      const linesCard=block('Item lines','list',
         '<div id="lineTabs"></div><div id="lines"></div><div id="addLineWrap"></div>'+
         '<div class="form-actions"><button class="btn" onclick="toast(\'Saved to drafts — appears in My Requests as Draft\')">'+ic('save',16)+' Save as draft</button>'+
-          '<button class="btn btn-primary" onclick="submitRequest()">'+ic('send',16)+' Submit request</button></div></div>';
+          '<button class="btn btn-primary" onclick="submitRequest()">'+ic('send',16)+' Submit request</button></div>',
+        {actions:'<span class="t-sub" id="lineCount">0 items</span>'});
       rest=bulkCard+sellableCard+hierBlock+headerCard(!needApproval)+linesCard;
     }
   }
