@@ -1,11 +1,11 @@
 /* Series tab + form field editor */
 /* ── SERIES TAB ── */
 function seriesView(){
-  let h=SERIES.map(s=>{const ff=s.fields.filter(f=>!f.section);return '<div class="series-card"><div class="series-top"><div><div class="series-name">'+ic(s.group==='Finished goods'?'pkg':'layers',17)+' '+s.name+' <span class="badge b-active">Active</span></div>'+
+  let h=SERIES.map(s=>{const ff=s.fields.filter(f=>!f.section);return '<div class="series-card"><div class="series-top"><div><div class="series-name">'+s.name+' <span class="badge b-active">Active</span></div>'+
     '<div class="series-meta">Prefix <b>'+s.prefix+'*</b> · '+s.group+' · '+ff.length+' form fields</div>'+
-    '<div style="display:flex;gap:7px;margin-top:8px"><span class="badge '+(s.itemCats?'b-upd':'b-draft')+'">'+ic(s.itemCats?'checkc':'x',12)+' Item Categories '+(s.itemCats?'on':'off')+'</span>'+
-      '<span class="badge '+(s.approval?'b-wait':'b-approved')+'">'+ic(s.approval?'shield':'checkc',12)+' Approval '+(s.approval?'on':'auto')+'</span></div></div>'+
-    '<div class="cat-acts"><button class="btn btn-sm" onclick="openSeriesForm(\''+s.id+'\')">'+ic('settings',15)+' Edit series</button>'+
+    '<div style="display:flex;gap:7px;margin-top:8px"><span class="badge '+(s.itemCats?'b-upd':'b-draft')+'">Item Categories '+(s.itemCats?'on':'off')+'</span>'+
+      '<span class="badge '+(s.approval?'b-wait':'b-approved')+'">Approval '+(s.approval?'on':'auto')+'</span></div></div>'+
+    '<div class="cat-acts"><button class="btn btn-sm" onclick="openSeriesForm(\''+s.id+'\')">Edit series</button>'+
     '<button class="icon-btn danger" title="Delete series" onclick="deleteSeries(\''+s.id+'\')">'+ic('trash',15)+'</button></div></div>'+
     '<div class="chips">'+ff.slice(0,10).map(f=>'<span class="chip">'+esc(f.label)+(f.req?'<span class="star">*</span>':'')+'</span>').join('')+(ff.length>10?'<span class="chip" style="opacity:.7">+'+(ff.length-10)+' more</span>':'')+'</div></div>';}).join('');
   return block('Series &amp; request forms','layers',h,{sub:'Each series defines the form fields used when requesting its categories.',
@@ -33,7 +33,7 @@ function openSeriesForm(id){
     '<div style="display:flex;gap:8px;margin-top:4px"><button class="add-line" style="flex:1" onclick="addField()">'+ic('plus',16)+' Add field</button>'+
       '<button class="add-line" style="flex:1" onclick="addSection()">'+ic('layers',16)+' Add section</button></div>'+
     '</div>'+
-    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveSeries('+(isEdit?'\''+id+'\'':'null')+')">'+ic('check',16)+' '+(isEdit?'Save series':'Create series')+'</button></div></div>');
+    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveSeries('+(isEdit?'\''+id+'\'':'null')+')">'+(isEdit?'Save series':'Create series')+'</button></div></div>');
   renderFieldEditor();
 }
 function pickFormMode(m){
@@ -66,8 +66,8 @@ function renderFieldEditor(){
     if(f.type==='select'&&!f.options) f.options=[];
     const typeSel='<select class="select fe-type" onchange="setFieldType('+i+',this.value)">'+types.map(t=>'<option '+(f.type===t?'selected':'')+'>'+t+'</option>').join('')+'</select>';
     const extra = f.type==='select'
-      ? '<button class="btn btn-sm fe-opts'+(efOpen===i?' on':'')+'" onclick="toggleOpts('+i+')">'+ic('list',14)+' Options ('+f.options.length+')</button>'
-      : (f.type==='category'?'<span class="fe-note">'+ic('tags',13)+' from Item Categories</span>':'');
+      ? '<button class="btn btn-sm fe-opts'+(efOpen===i?' on':'')+'" onclick="toggleOpts('+i+')">Options ('+f.options.length+')</button>'
+      : (f.type==='category'?'<span class="fe-note">from Item Categories</span>':'');
     const row='<div class="fe-row">'+grip+
       '<input class="input fe-label" value="'+f.label.replace(/"/g,'&quot;')+'" oninput="efFields['+i+'].label=this.value">'+
       typeSel+extra+
@@ -77,9 +77,9 @@ function renderFieldEditor(){
     const appliesSites=[],reqSites=[];
     if(f.sites) SITES.forEach(s=>{ const c=siteCfg(f,s.id); if(c.applies) appliesSites.push(s); if(c.req) reqSites.push(s); });
     const meta=[];
-    if(f.desc) meta.push('<span class="fe-descprev">'+ic('info',12)+' '+esc(f.desc)+'</span>');
-    if(f.sites && appliesSites.length<SITES.length) meta.push('<span class="fe-descprev">'+ic('mappin',12)+' Applies at: '+(appliesSites.length?appliesSites.map(s=>esc(s.name)).join(', '):'no sites')+'</span>');
-    if(reqSites.length) meta.push('<span class="fe-descprev">'+ic('alert',12)+' Required at: '+reqSites.map(s=>esc(s.name)).join(', ')+'</span>');
+    if(f.desc) meta.push('<span class="fe-descprev">'+esc(f.desc)+'</span>');
+    if(f.sites && appliesSites.length<SITES.length) meta.push('<span class="fe-descprev">Applies at: '+(appliesSites.length?appliesSites.map(s=>esc(s.name)).join(', '):'no sites')+'</span>');
+    if(reqSites.length) meta.push('<span class="fe-descprev">Required at: '+reqSites.map(s=>esc(s.name)).join(', ')+'</span>');
     const metaRow = meta.length?'<div class="fe-meta">'+meta.join('')+'</div>':'';
     const panel = (f.type==='select'&&efOpen===i) ? optionsPanel(i,f) : '';
     return '<div class="fe-item" '+dnd+'>'+row+metaRow+panel+'</div>';
@@ -103,9 +103,9 @@ function openFieldMore(i){
       '<div class="field" style="margin-bottom:18px"><label>Field description</label><input class="input" id="fm_desc" value="'+esc(f.desc||'').replace(/"/g,'&quot;')+'" placeholder="e.g. Use the exact dimension and grade, no symbols"><div class="hint">Shows as a small hint under the field in the request form.</div></div>'+
       '<div class="line-sec" style="margin-bottom:6px">Per-site configuration</div>'+
       '<div class="t-sub" style="margin-bottom:10px"><b>Applies here</b> = this field/addition shows up at that site. <b>Required</b> = it must be filled there. A field can apply at one site and not another, and be required at some sites only.</div>'+
-      '<div class="fm-head"><span>Site</span><span class="fm-toggles" style="color:var(--fg-3);font-size:11px;text-transform:uppercase;letter-spacing:.04em"><span style="width:110px">Applies</span><span style="width:90px">Required</span></span></div>'+
+      '<div class="fm-head"><span>Site</span><span class="fm-toggles" style="color:var(--fg-3);font-size:var(--fs-help);text-transform:uppercase;letter-spacing:.04em"><span style="width:110px">Applies</span><span style="width:90px">Required</span></span></div>'+
       '<div class="fm-list">'+rows+'</div>'+
-    '</div><div class="modal-foot"><button class="btn" onclick="closeModal2()">Cancel</button><button class="btn btn-primary" onclick="saveFieldMore('+i+')">'+ic('check',16)+' Save</button></div></div>');
+    '</div><div class="modal-foot"><button class="btn" onclick="closeModal2()">Cancel</button><button class="btn btn-primary" onclick="saveFieldMore('+i+')">Save</button></div></div>');
 }
 function saveFieldMore(i){
   const f=efFields[i];
@@ -157,9 +157,9 @@ function deleteSeries(id){
 function confirmModal(title,sub,btn,onYes){
   window._confirmYes=onYes;
   openModal('<div class="modal" style="max-width:420px"><div class="modal-body" style="padding:26px 24px;text-align:center">'+
-    '<div class="center-icon" style="background:#fdeaea;color:#c2362f">'+ic('alert',26)+'</div>'+
-    '<div style="font-size:17px;font-weight:700;margin-bottom:6px">'+title+'</div>'+
-    '<div style="font-size:13px;color:var(--fg-2)">'+sub+'</div></div>'+
+    '<div class="center-icon" style="background:var(--error-bg);color:var(--error)">'+ic('alert',24)+'</div>'+
+    '<div style="font-size:var(--fs-section);font-weight:700;margin-bottom:6px">'+title+'</div>'+
+    '<div style="font-size:var(--fs-body);color:var(--fg-2)">'+sub+'</div></div>'+
     '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal()">Cancel</button>'+
-    '<button class="btn btn-danger" onclick="closeModal();window._confirmYes&&window._confirmYes()">'+ic('trash',16)+' '+btn+'</button></div></div>');
+    '<button class="btn btn-danger" onclick="closeModal();window._confirmYes&&window._confirmYes()">'+btn+'</button></div></div>');
 }

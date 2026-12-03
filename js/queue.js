@@ -1,9 +1,5 @@
 /* Request Queue page (approver + admin) */
 /* ════════ REQUEST QUEUE (approver + admin) ════════ */
-const STAGE={
-  approve:['Pending approval','q-approve','Review'],
-  issue:['Item code generated','q-issue','Issue in BC']
-};
 const QBANNER={
   requestor:'Read-only view of the request queue — you can see where each request stands. Only approvers and the admin can take action.',
   approver:'Requests awaiting your approval. <b>Approve</b> to pass it to the next step, or <b>return for revision</b> with a comment.',
@@ -12,27 +8,24 @@ const QBANNER={
   editor:'Editor view — once the item code is <b>generated</b>, you can open a request and <b>edit its item-line data</b>. Editors cannot approve or reject requests.'
 };
 function queueAction(q,i){
-  const view='<button class="btn btn-sm" onclick="event.stopPropagation();review('+i+')">View</button>';
-  const reviewBtn='<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();review('+i+')">Review</button>';
-  const issueBtn='<button class="btn btn-sm btn-success" onclick="event.stopPropagation();review('+i+')">Issue in BC</button>';
-  const bcStatusBtn='<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();review('+i+')">Review BC status</button>';
-  if(ROLE==='requestor') return view;
-  if(ROLE==='editor') return q.status==='generated'
-    ? '<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();review('+i+')">'+ic('pencil',14)+' Edit</button>' : view;
-  if(q.status==='bc_partial') return (ROLE==='admin'||ROLE==='superadmin')?bcStatusBtn:view;
-  if(q.status==='generated') return (ROLE==='admin'||ROLE==='superadmin')?issueBtn:view;
-  if(q.status==='issued') return view;
+  const btn=(lbl)=>'<button type="button" class="btn btn-sm" onclick="event.stopPropagation();review('+i+')">'+lbl+'</button>';
+  if(ROLE==='requestor') return '';
+  if(ROLE==='editor') return q.status==='generated' ? btn(ic('pencil',14)+' Edit') : '';
+  if(q.status==='bc_partial') return (ROLE==='admin'||ROLE==='superadmin') ? btn('Review BC status') : '';
+  if(q.status==='generated') return (ROLE==='admin'||ROLE==='superadmin') ? btn('Issue in BC') : '';
+  if(q.status==='issued') return '';
   if(q.stage==='approve'){
     const cur=q.hierarchy.find(s=>s.state==='cur'); const isFinal=!!(cur&&/final/i.test(cur.role));
     let mine=false;
     if(ROLE==='superadmin') mine=true; else if(ROLE==='admin') mine=isFinal; else if(ROLE==='approver') mine=!isFinal;
-    return mine?reviewBtn:view;
+    return mine ? btn('Review') : '';
   }
-  return view;
+  return '';
 }
-function roNote(msg){ return '<div class="card card-pad" style="display:flex;gap:10px;align-items:flex-start">'+ic('info',16)+'<div style="font-size:13px;color:var(--fg-2)">'+msg+'</div></div>'; }
-let queueFilter='all', queueQuery='', queueTypeF='all', queueSiteF='all';
-function queueReset(){ queueQuery=''; FB.qStatus.length=0; FB.qType.length=0; FB.qSite.length=0; renderPending(); }
+function roNote(msg){ return '<div class="card card-pad" style="display:flex;gap:10px;align-items:flex-start">'+ic('info',16)+'<div style="font-size:var(--fs-body);color:var(--fg-2)">'+msg+'</div></div>'; }
+let queueFilter='all', queueQuery='', queueTypeF='all', queueSiteF='all', queuePage=1, queuePer=10;
+const QUEUE_PAGE_SIZES=[10,20,50];
+function queueReset(){ queueQuery=''; FB.qStatus.length=0; FB.qType.length=0; FB.qSite.length=0; queuePage=1; renderPending(); }
 function queueFiltered(){
   const q=queueQuery.trim().toLowerCase();
   const stMatch=(r)=>{ if(!FB.qStatus.length) return true; return FB.qStatus.some(v=>v==='approve'?r.stage==='approve':(v==='generated'?['generated','bc_partial'].includes(r.status):(v==='issued'?r.status==='issued':false))); };
@@ -50,27 +43,38 @@ function renderPending(){
   const types=[...new Set([].concat(...activeQueue().map(q=>q.types)))];
   const statusF=[['approve','Pending approval'],['generated','Ready / action required in BC'],['issued','Issued in BC']];
   const active = queueQuery || FB.qStatus.length || FB.qType.length || FB.qSite.length;
-  setView('<div class="banner">'+ic('info',16)+'<div>'+QBANNER[ROLE]+'</div></div>'+
-    block('Request queue','clock',
-    '<div class="filterbar"><div class="fb-search"><span class="fb-ic">'+ic('search',15)+'</span>'+
-      '<input type="text" placeholder="Search request no, requestor, entity…" value="'+esc(queueQuery)+'" oninput="queueQuery=this.value;renderQueueTable()">'+
-      (queueQuery?'<button class="fb-clear-x" title="Clear" onclick="queueQuery=\'\';renderPending()">'+ic('x',14)+'</button>':'')+'</div>'+
+  setView('<div class="reg">'+
+    '<div class="reg-tools" role="toolbar" aria-label="Request queue tools">'+
+      '<div class="fb-search"><span class="fb-ic">'+ic('search',15)+'</span>'+
+        '<input type="text" aria-label="Search request queue" placeholder="Search request no, requestor, entity…" value="'+esc(queueQuery)+'" oninput="queueQuery=this.value;queuePage=1;renderQueueTable()">'+
+        (queueQuery?'<button type="button" class="fb-clear-x" aria-label="Clear search" title="Clear" onclick="queueQuery=\'\';renderPending()">'+ic('x',14)+'</button>':'')+'</div>'+
       fbControl('qStatus',statusF)+
       fbControl('qType',types.map(t=>[t,typeShort(t)]))+
       fbControl('qSite',SITES.map(s=>[s.id,s.name]))+
+      (active?'<button type="button" class="fb-reset" onclick="queueReset()">Reset</button>':'')+
+      '<div class="sp"></div>'+
       '<span class="fb-count" id="queueCount"></span>'+
-      (active?'<button class="fb-reset" onclick="queueReset()">'+ic('x',13)+' Reset</button>':'')+
-    '</div><div id="queueWrap"></div>',{sub:(ROLE==='requestor'?'Where requests stand across the approval flow':'Approval and item code issuance in one place')}));
+    '</div>'+
+    '<div class="banner reg-banner">'+ic('info',16)+'<div>'+QBANNER[ROLE]+'</div></div>'+
+    '<div class="reg-frame" id="queueWrap"></div>'+
+    '<div class="reg-foot" id="queueFoot"></div>'+
+  '</div>', true);
   renderQueueTable();
 }
 function renderQueueTable(){
-  const items=queueFiltered();
-  const cnt=document.getElementById('queueCount'); if(cnt) cnt.textContent=items.length+' of '+activeQueue().length;
+  const all=queueFiltered(), total=all.length, pages=Math.max(1,Math.ceil(total/queuePer));
+  queuePage=Math.min(Math.max(1,queuePage),pages);
+  const items=all.slice((queuePage-1)*queuePer, queuePage*queuePer);
+  const cnt=document.getElementById('queueCount'); if(cnt) cnt.textContent=total+' of '+activeQueue().length;
   const wrap=document.getElementById('queueWrap'); if(!wrap) return;
-  wrap.innerHTML='<table><thead><tr><th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>'+
-    (items.length?items.map(({q,i})=>'<tr class="clickable" onclick="review('+i+')"><td class="mono">'+q.no+'</td><td>'+q.requestor+'</td><td>'+(q.requested||'—')+'</td><td>'+q.due+'</td><td>'+q.entity+'</td><td>'+typeCell(q)+'</td><td>'+statusBadge(q.status)+'</td><td style="text-align:right"><div class="row-actions">'+queueAction(q,i)+archiveBtn(q,i)+'</div></td></tr>').join('')
-      :'<tr><td colspan="8"><div class="empty">No requests match your filters.</div></td></tr>')+
+  wrap.innerHTML='<table class="reg-table"><thead><tr><th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>'+
+    (items.length?items.map(({q,i})=>'<tr class="clickable" tabindex="0" onclick="review('+i+')" onkeydown="if(event.key===\'Enter\')review('+i+')" title="Open '+esc(q.no)+'">'+
+      '<td class="mono">'+q.no+'</td><td>'+esc(q.requestor)+'</td><td>'+(q.requested||'—')+'</td><td>'+q.due+'</td><td>'+esc(q.entity)+'</td><td>'+typeCell(q)+'</td><td>'+statusBadge(q.status)+'</td>'+
+      '<td class="reg-go"><span class="reg-acts">'+queueAction(q,i)+archiveBtn(q,i)+ic('cright',16)+'</span></td></tr>').join('')
+      :'<tr><td colspan="8"><div class="empty">No requests match your filters.'+((queueQuery||FB.qStatus.length||FB.qType.length||FB.qSite.length)?' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>':'')+'</div></td></tr>')+
     '</tbody></table>';
+  const foot=document.getElementById('queueFoot'); if(!foot) return;
+  foot.innerHTML=regFootHTML({total,page:queuePage,per:queuePer,sizes:QUEUE_PAGE_SIZES,unit:'request',pageVar:'queuePage',perVar:'queuePer',render:'renderQueueTable()'});
 }
 let CUR_REVIEW_I=null;
 function review(i){
@@ -112,7 +116,7 @@ function review(i){
   setView('<div class="back-row"><div class="back-link" onclick="go(\'pending\')">'+ic('aleft',16)+' Back to queue</div>'+
       (canArchive()?'<button class="btn btn-sm" onclick="archiveRequest('+i+',event)">'+ic('archive',15)+' Archive</button>':'')+'</div>'+
     detailHeaderHTML(q)+
-    '<div class="detail-grid" style="grid-template-columns:1fr 320px;margin-bottom:18px">'+
+    '<div class="detail-grid" style="margin-bottom:18px">'+
       '<div>'+itemDetailCard()+'</div>'+
       block('Activity log','history','<div class="timeline">'+activityHTML(q.activity)+'</div>')+
     '</div>'+ 
@@ -138,33 +142,14 @@ function issuePanelHTML(q,i){
   }).join('');
   const note = a.incomplete.length
     ? '<div class="bc-foot-note">'+ic('alert',15)+'<span>'+bcPlural(a.missingTotal,'required field')+' still empty on '+bcPlural(a.incomplete.length,'line')+' — you\'ll see them before the push.</span></div>'
-    : '<div class="bc-foot-note" style="color:#15803d">'+ic('checkc',15)+'<span>No empty fields — all '+a.total+' lines are complete.</span></div>';
+    : '<div class="bc-foot-note" style="color:var(--success)">'+ic('checkc',15)+'<span>No empty fields — all '+a.total+' lines are complete.</span></div>';
   return block('Issue code in Business Central','send',
     rows+
     '<div style="display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">'+note+
       '<button class="btn btn-success" onclick="bcPrecheck('+i+')">'+ic('checkc',16)+' Create in BC</button></div>',
     {sub:'Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Issued in BC</b>; the requestor and Item Code Manager <b>'+qIcm(q)+'</b> are notified automatically.'});
 }
-function approveStep(i){
-  const q=QUEUE[i];
-  const curIdx=q.hierarchy.findIndex(s=>s.state==='cur');
-  const next=q.hierarchy.slice(curIdx+1).find(s=>s.state==='pending');
-  if(next){ resultModal('checkc','#e7f6ed','#15803d','Approved',q.no+' approved. It now moves to '+next.name+' — '+next.role+'.'); }
-  else { resultModal('checkc','#e7f6ed','#15803d','Item code generated',q.no+' is fully approved — the item code has been generated automatically. You can now Issue it in Business Central.'); }
-}
-function returnRevision(i){
-  const q=QUEUE[i];
-  const c=(document.getElementById('qcomment').value||'').trim();
-  if(!c){ toast('Add a comment for the requestor',false); document.getElementById('qcomment').focus(); return; }
-  resultModal('rotate','#fdf2e1','#b45309','Returned for revision',q.no+' sent back to '+q.requestor+' with your comment. Status is now Revision required.');
-}
 function qIcm(q){ const s=SITES.find(x=>x.id===q.site)||SITES.find(x=>x.name===q.entity)||SITES[0]; return s?s.icm:'the site Item Code Manager'; }
-function updateItemCode(i){
-  const q=QUEUE[i]; let missing=0;
-  q.lines.forEach((l,j)=>{ if(!document.getElementById('ic_'+j).value.trim()) missing++; });
-  if(missing){ toast('Enter an item code for every line ('+missing+' missing)',false); return; }
-  resultModal('hash','#e6f0fa','#0a5187','Item code updated',q.no+' updated and the requestor notified. Item Code Manager <b>'+qIcm(q)+'</b> has been notified that codes were generated. Next step: Issue code in Business Central.');
-}
 function issueInBC(i){
   const q=QUEUE[i];
   if(!q || q.status!=='generated' || !['admin','superadmin'].includes(ROLE)) return;
@@ -179,26 +164,16 @@ function issueInBC(i){
   const own=MY_REQUESTS.find(r=>r.no===q.no);
   if(own) Object.assign(own,{status:q.status,issued:date,lines:q.lines,activity:q.activity});
   Object.keys(NOTIFS).forEach(role=>{
-    NOTIFS[role].unshift({ic:'checkc',bg:'#e7f6ed',fg:'#15803d',t:esc(q.no)+' issued in BC',m:q.lines.length+' item records created. This request is complete.',tt:'Just now'});
+    NOTIFS[role].unshift({ic:'checkc',bg:'var(--success-bg)',fg:'var(--success)',t:esc(q.no)+' issued in BC',m:q.lines.length+' item records created. This request is complete.',tt:'Just now'});
     notifSeen[role]=false;
   });
   updateBell();
-  resultModal('checkc','#e7f6ed','#15803d','Code issued in BC',esc(q.no)+' is complete. All '+q.lines.length+' item records have been created and related roles notified.<br><br><span style="color:var(--fg-3);font-size:12px">Prototype simulation — no data is sent to Business Central.</span>');
-}
-function revertApproval(i){
-  const q=QUEUE[i];
-  confirmModal('Revert this approval?','“'+q.no+'” will be moved back to <b>Pending approval</b> and returned to the approval chain. Use this if it was approved in error.','Revert approval',()=>{
-    resultModal('rotate','#fdf2e1','#b45309','Approval reverted',q.no+' is back to Pending approval. The approval chain has been notified to review it again.');
-  });
-}
-function forceApprove(i){
-  const q=QUEUE[i];
-  resultModal('checkc','#e7f6ed','#15803d','Force-approved',q.no+' has been approved by System Admin override. It is now ready for item code assignment.');
+  resultModal('checkc','var(--success-bg)','var(--success)','Code issued in BC',esc(q.no)+' is complete. All '+q.lines.length+' item records have been created and related roles notified.<br><br><span style="color:var(--fg-3);font-size:var(--fs-label)">Prototype simulation — no data is sent to Business Central.</span>');
 }
 function resultModal(icon,bg,fg,title,sub){
   openModal('<div class="modal" style="max-width:440px;text-align:center"><div class="modal-body" style="padding:32px 28px">'+
-    '<div class="center-icon" style="background:'+bg+';color:'+fg+'">'+ic(icon,28)+'</div>'+
-    '<div style="font-size:18px;font-weight:700;margin-bottom:6px">'+title+'</div>'+
-    '<div style="font-size:13.5px;color:var(--fg-2)">'+sub+'</div></div>'+
+    '<div class="center-icon" style="background:'+bg+';color:'+fg+'">'+ic(icon,24)+'</div>'+
+    '<div style="font-size:var(--fs-page);font-weight:700;margin-bottom:6px">'+title+'</div>'+
+    '<div style="font-size:var(--fs-body);color:var(--fg-2)">'+sub+'</div></div>'+
     '<div class="modal-foot" style="justify-content:center"><button class="btn btn-primary" onclick="closeModal();go(\'pending\')">Back to queue</button></div></div>');
 }

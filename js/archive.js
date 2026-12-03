@@ -36,12 +36,12 @@ function archiveRequest(i,e){
         '<div class="ri-row"><span class="ri-k">Status</span><span class="ri-v">'+statusBadge(q.status)+'</span></div>'+
       '</div>'+
       (stillOpen
-        ? '<div class="reject-box"><div style="font-weight:700;color:#b45309;display:flex;align-items:center;gap:8px">'+ic('alert',16)+'Not issued yet</div>'+
-          '<div style="font-size:12.5px;color:var(--fg-2);margin-top:6px">This request is still <b>'+esc(shortStatus(q.status))+'</b>. Archiving pulls it out of the approval and issuance flow. You can restore it from the Archive if that was a mistake.</div></div>'
+        ? '<div class="reject-box"><div style="font-weight:700;color:var(--warning);display:flex;align-items:center;gap:8px">'+ic('alert',16)+'Not issued yet</div>'+
+          '<div style="font-size:var(--fs-sub);color:var(--fg-2);margin-top:6px">This request is still <b>'+esc(shortStatus(q.status))+'</b>. Archiving pulls it out of the approval and issuance flow. You can restore it from the Archive if that was a mistake.</div></div>'
         : '<div class="t-sub" style="margin-top:12px">Item detail and the full activity log stay available in the Archive.</div>')+
     '</div>'+
     '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button>'+
-      '<button class="btn btn-primary" onclick="doArchive('+i+')">'+ic('archive',16)+' Archive request</button></div></div>');
+      '<button class="btn btn-primary" onclick="doArchive('+i+')">Archive request</button></div></div>');
 }
 function doArchive(i){
   const q=QUEUE[i], when=archToday(), who=archWho();
@@ -60,11 +60,11 @@ function restoreRequest(i,e){
   if(!canArchive()){ toast('Only the Admin and System Admin can restore requests',false); return; }
   const q=QUEUE[i]; if(!q||!q.archived) return;
   openModal('<div class="modal" style="max-width:440px;text-align:center"><div class="modal-body" style="padding:30px 26px">'+
-    '<div class="center-icon" style="background:#fdf2e1;color:#b45309">'+ic('rotate',26)+'</div>'+
-    '<div style="font-size:17px;font-weight:700;margin-bottom:6px">Restore '+esc(q.no)+'?</div>'+
-    '<div style="font-size:13px;color:var(--fg-2)">It goes back to the active request queue at <b>'+esc(shortStatus(q.status))+'</b> — exactly where it left off.</div></div>'+
+    '<div class="center-icon" style="background:var(--warning-bg);color:var(--warning)">'+ic('rotate',24)+'</div>'+
+    '<div style="font-size:var(--fs-section);font-weight:700;margin-bottom:6px">Restore '+esc(q.no)+'?</div>'+
+    '<div style="font-size:var(--fs-body);color:var(--fg-2)">It goes back to the active request queue at <b>'+esc(shortStatus(q.status))+'</b> — exactly where it left off.</div></div>'+
     '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal()">Cancel</button>'+
-      '<button class="btn btn-primary" onclick="doRestore('+i+')">'+ic('rotate',16)+' Restore to queue</button></div></div>');
+      '<button class="btn btn-primary" onclick="doRestore('+i+')">Restore to queue</button></div></div>');
 }
 function doRestore(i){
   const q=QUEUE[i], when=archToday(), who=archWho();
@@ -76,9 +76,10 @@ function doRestore(i){
 }
 
 /* ── page ── */
-let archQuery='';
-function archReset(){ archQuery=''; FB.aType.length=0; FB.aSite.length=0; renderArchive(); }
-function archReset_state(){ archQuery=''; if(typeof FB!=='undefined'){FB.aType.length=0;FB.aSite.length=0;} }
+let archQuery='', archPage=1, archPer=10;
+const ARCH_PAGE_SIZES=[10,20,50];
+function archReset(){ archQuery=''; FB.aType.length=0; FB.aSite.length=0; archPage=1; renderArchive(); }
+function archReset_state(){ archQuery=''; archPage=1; if(typeof FB!=='undefined'){FB.aType.length=0;FB.aSite.length=0;} }
 function archFiltered(){
   const s=archQuery.trim().toLowerCase();
   return archivedRows().filter(({q})=>{
@@ -94,31 +95,41 @@ function renderArchive(){
   const types=[...new Set([].concat(...rows.map(o=>o.q.types||[])))];
   const sites=SITES.filter(s=>rows.some(o=>o.q.site===s.id));
   const active = archQuery || FB.aType.length || FB.aSite.length;
-  // intro + count folded into the block header (title once, copy as subtitle)
-  setView('<div class="archive-page">'+block('Archived requests ('+rows.length+')','archive',
-    '<div class="filterbar"><div class="fb-search"><span class="fb-ic">'+ic('search',15)+'</span>'+
-      '<input type="text" placeholder="Search request no, requestor, entity, archived by…" value="'+esc(archQuery)+'" oninput="archQuery=this.value;renderArchiveTable()">'+
-      (archQuery?'<button class="fb-clear-x" title="Clear" onclick="archQuery=\'\';renderArchive()">'+ic('x',14)+'</button>':'')+'</div>'+
+  setView('<div class="reg">'+
+    '<div class="reg-tools" role="toolbar" aria-label="Archive tools">'+
+      '<div class="fb-search"><span class="fb-ic">'+ic('search',15)+'</span>'+
+        '<input type="text" aria-label="Search archived requests" placeholder="Search request no, requestor, entity, archived by…" value="'+esc(archQuery)+'" oninput="archQuery=this.value;archPage=1;renderArchiveTable()">'+
+        (archQuery?'<button type="button" class="fb-clear-x" aria-label="Clear search" title="Clear" onclick="archQuery=\'\';renderArchive()">'+ic('x',14)+'</button>':'')+'</div>'+
       fbControl('aType',types.map(t=>[t,typeShort(t)]))+
       fbControl('aSite',sites.map(s=>[s.id,s.name]))+
+      (active?'<button type="button" class="fb-reset" onclick="archReset()">'+ic('x',13)+' Reset</button>':'')+
+      '<div class="sp"></div>'+
       '<span class="fb-count" id="archCount"></span>'+
-      (active?'<button class="fb-reset" onclick="archReset()">'+ic('x',13)+' Reset</button>':'')+
-    '</div><div id="archWrap"></div>',
-    {sub:'Moved out of the active queue. Item details and the full activity log remain available.'})+'</div>');
+    '</div>'+
+    '<div class="banner banner-arch reg-banner">'+ic('archive',16)+'<div><b>Archived requests ('+rows.length+')</b> — Moved out of the active queue. Item details and the full activity log remain available.</div></div>'+
+    '<div class="reg-frame" id="archWrap"></div>'+
+    '<div class="reg-foot" id="archFoot"></div>'+
+  '</div>', true);
   renderArchiveTable();
 }
 function renderArchiveTable(){
-  const items=archFiltered(), total=archivedRows().length;
-  const cnt=document.getElementById('archCount'); if(cnt) cnt.textContent=items.length+' of '+total;
+  const all=archFiltered(), total=all.length, pages=Math.max(1,Math.ceil(total/archPer));
+  archPage=Math.min(Math.max(1,archPage),pages);
+  const items=all.slice((archPage-1)*archPer, archPage*archPer);
+  const fullTotal=archivedRows().length;
+  const cnt=document.getElementById('archCount'); if(cnt) cnt.textContent=total+' of '+fullTotal;
   const wrap=document.getElementById('archWrap'); if(!wrap) return;
-  wrap.innerHTML='<table><thead><tr><th>Request no.</th><th>Requestor</th><th>ESCO entity</th><th>Type</th><th>Status</th><th>Archived on</th><th>Archived by</th><th></th></tr></thead><tbody>'+
-    (items.length?items.map(({q,i})=>'<tr class="clickable" onclick="viewArchived('+i+')"><td class="mono">'+q.no+'</td><td>'+esc(q.requestor)+'</td><td>'+esc(q.entity)+'</td><td>'+typeCell(q)+'</td><td>'+statusBadge(q.status)+'</td><td>'+esc(q.archivedAt||'—')+'</td><td>'+esc(q.archivedBy||'—')+'</td>'+
-      '<td style="text-align:right"><div class="row-actions">'+
-        '<button class="btn btn-sm" onclick="event.stopPropagation();viewArchived('+i+')">View</button>'+
-        '<button class="icon-btn" title="Restore to the request queue" onclick="restoreRequest('+i+',event)">'+ic('rotate',15)+'</button>'+
-      '</div></td></tr>').join('')
-      :'<tr><td colspan="8"><div class="empty archive-empty"><span class="archive-empty-icon">'+ic('archive',22)+'</span><span>'+(total?'No archived requests match your filters.':'Nothing archived yet — use the Archive action in the Request Queue.')+'</span></div></td></tr>')+
+  wrap.innerHTML='<table class="reg-table"><thead><tr><th>Request no.</th><th>Requestor</th><th>ESCO entity</th><th>Type</th><th>Status</th><th>Archived on</th><th>Archived by</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>'+
+    (items.length?items.map(({q,i})=>'<tr class="clickable" tabindex="0" onclick="viewArchived('+i+')" onkeydown="if(event.key===\'Enter\')viewArchived('+i+')" title="Open '+esc(q.no)+'">'+
+      '<td class="mono">'+q.no+'</td><td>'+esc(q.requestor)+'</td><td>'+esc(q.entity)+'</td><td>'+typeCell(q)+'</td><td>'+statusBadge(q.status)+'</td><td>'+esc(q.archivedAt||'—')+'</td><td>'+esc(q.archivedBy||'—')+'</td>'+
+      '<td class="reg-go"><span class="reg-acts">'+
+        '<button type="button" class="icon-btn" title="Restore to the request queue" onclick="restoreRequest('+i+',event)">'+ic('rotate',15)+'</button>'+
+        ic('cright',16)+
+      '</span></td></tr>').join('')
+      :'<tr><td colspan="8"><div class="empty archive-empty"><span class="archive-empty-icon">'+ic('archive',22)+'</span><span>'+(fullTotal?'No archived requests match your filters.':'Nothing archived yet — use the Archive action in the Request Queue.')+'</span></div></td></tr>')+
     '</tbody></table>';
+  const foot=document.getElementById('archFoot'); if(!foot) return;
+  foot.innerHTML=regFootHTML({total,page:archPage,per:archPer,sizes:ARCH_PAGE_SIZES,unit:'request',pageVar:'archPage',perVar:'archPer',render:'renderArchiveTable()'});
 }
 function viewArchived(i){
   const q=QUEUE[i]; if(!q) return;
@@ -126,10 +137,10 @@ function viewArchived(i){
   CUR_REQ=q; detailTab=(q.types||[])[0];
   const hasHier=!!(q.hierarchy&&q.hierarchy.length);
   setView('<div class="back-row"><div class="back-link" onclick="go(\'archive\')">'+ic('aleft',16)+' Back to archive</div>'+
-      '<button class="btn btn-sm" onclick="restoreRequest('+i+',event)">'+ic('rotate',15)+' Restore to queue</button></div>'+
+      '<button class="btn btn-sm" onclick="restoreRequest('+i+',event)">Restore to queue</button></div>'+
     '<div class="banner banner-arch">'+ic('archive',16)+'<div>Archived on <b>'+esc(q.archivedAt||'—')+'</b> by <b>'+esc(q.archivedBy||'—')+'</b>. Read-only — approval and issuance actions are no longer available.</div></div>'+
     detailHeaderHTML(q)+
-    '<div class="detail-grid" style="grid-template-columns:1fr 320px;margin-bottom:18px">'+
+    '<div class="detail-grid" style="margin-bottom:18px">'+
       '<div>'+itemDetailCard()+'</div>'+
       block('Activity log','history','<div class="timeline">'+activityHTML(q.activity)+'</div>')+
     '</div>'+

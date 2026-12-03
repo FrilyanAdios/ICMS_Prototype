@@ -6,7 +6,6 @@ function renderCategories(){
     '<div class="tab '+(catTab==='categories'?'active':'')+'" onclick="catTab=\'categories\';renderCategories()">Categories</div></div>'+
     (catTab==='categories'?catsView():seriesView()));
 }
-function seriesName(id){ const s=SERIES.find(x=>x.id===id); return s?s.name:'—'; }
 function catsView(){
   const groups={};
   SERIES.forEach(s=>groups[s.id]=[]);
@@ -21,7 +20,7 @@ function catsView(){
         '<div class="fmt-row"><span class="fmt-k">Structure</span><code>1XXXXXXX-A0</code></div>'+
         '<div class="fmt-row"><span class="fmt-k">Example</span><code>10011111-A0</code></div>'+
         '<div class="fmt-row"><span class="fmt-k"></span><span class="t-sub">A0 is the default version — change the digits behind if needed.</span></div></div>'+
-      '<div class="fmt-card"><div class="fmt-h"><span class="b-type" style="background:#efe7fb;color:#6b3fa0">8-series</span> Software</div>'+
+      '<div class="fmt-card"><div class="fmt-h"><span class="b-type b-sw">8-series</span> Software</div>'+
         '<div class="fmt-row"><span class="fmt-k">Format</span><span>starts with 8, fixed version</span></div>'+
         '<div class="fmt-row"><span class="fmt-k">Structure</span><code>8XXXXXXXXX-A0</code></div>'+
         '<div class="fmt-row"><span class="fmt-k">Example</span><code>80011111-A0</code></div>'+
@@ -35,9 +34,9 @@ function catsView(){
     b+='<div class="empty" style="padding:28px;line-height:1.6">No series has <b>Item Categories</b> enabled yet.<br>Go to <b>Series &amp; forms</b>, create or edit a series, and turn on <b>Item Categories</b> to manage its codes here.</div>';
   } else catSeries.forEach(s=>{
     const list=groups[s.id]||[];
-    b+='<div class="cat-section">'+ic(s.group==='Finished goods'?'pkg':'layers',16)+' '+s.name+' <span class="pill">'+s.group+'</span></div>';
+    b+='<div class="cat-section">'+s.name+' <span class="pill">'+s.group+'</span></div>';
     if(!list.length){ b+='<div class="empty" style="padding:18px">No categories in this series yet — click “Add category”.</div>'; return; }
-    b+='<div class="cat-grid">'+list.map(o=>{const main=o.c.name||o.c.desc;return '<div class="cat-card"><div><div class="cat-code">'+o.c.code+'</div><div class="cat-label">'+esc(main)+'</div>'+(o.c.name?'<div class="cat-desc">'+esc(o.c.desc)+'</div>':'')+(o.c.entity?'<div class="t-sub" style="margin-top:3px">'+o.c.entity+'</div>':'')+(o.c.note?'<div class="t-sub" style="margin-top:5px;display:flex;gap:5px;align-items:flex-start;color:var(--fg-3)">'+ic('mail',13)+'<span style="font-style:italic">'+esc(o.c.note)+'</span></div>':'')+'</div>'+
+    b+='<div class="cat-grid">'+list.map(o=>{const main=o.c.name||o.c.desc;return '<div class="cat-card"><div><div class="cat-code">'+o.c.code+'</div><div class="cat-label">'+esc(main)+'</div>'+(o.c.name?'<div class="cat-desc">'+esc(o.c.desc)+'</div>':'')+(o.c.entity?'<div class="t-sub" style="margin-top:3px">'+o.c.entity+'</div>':'')+(o.c.note?'<div class="t-sub" style="margin-top:5px;color:var(--fg-3);font-style:italic">'+esc(o.c.note)+'</div>':'')+'</div>'+
       '<div class="cat-acts"><button class="icon-btn" title="Edit" onclick="openCatForm('+o.idx+')">'+ic('pencil',15)+'</button>'+
       '<button class="icon-btn danger" title="Delete" onclick="deleteCat('+o.idx+')">'+ic('trash',15)+'</button></div></div>';}).join('')+'</div>';
   });
@@ -55,7 +54,7 @@ function openCatForm(idx){
     '<div class="field" style="margin-bottom:18px"><label>BC display label</label><input class="input" id="cf_label" value="'+esc(c.label||'')+'" placeholder="e.g. 201* BSC"></div>'+
     '<div class="field" style="margin-bottom:18px"><label>Personal note</label><textarea class="input" id="cf_note" placeholder="Private note for admins — e.g. mapping rules, naming caveats, who to ask…">'+esc(c.note||'')+'</textarea><div class="hint">Internal note shown to admins on this category. Not visible to requestors.</div></div>'+
     '<div class="line-sec">Live preview</div><div class="preview-box"><div class="pc" id="cf_pvc">'+(c.code||'Code')+'</div><div class="cat-desc" id="cf_pvd">'+esc(c.name||c.desc||'—')+'</div></div></div>'+
-    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveCat('+(isEdit?idx:'null')+')">'+ic('check',16)+' '+(isEdit?'Save changes':'Add category')+'</button></div></div>');
+    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveCat('+(isEdit?idx:'null')+')">'+(isEdit?'Save changes':'Add category')+'</button></div></div>');
 }
 function catPreview(){ document.getElementById('cf_pvc').textContent=(document.getElementById('cf_code').value||'Code').toUpperCase(); document.getElementById('cf_pvd').textContent=document.getElementById('cf_desc').value||'—'; }
 function saveCat(idx){

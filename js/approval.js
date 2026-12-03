@@ -6,8 +6,8 @@ function editorStepHTML(r){
   const type=(r.types||[]).find(g=>groupEditor(g)); if(!type) return '';
   const e=reqEditorName(r); const nm=(e&&e.name&&e.name!=='To be assigned')?e.name:'Site editor';
   const open=r.status==='generated', closed=r.status==='issued';
-  const state = closed?'<span class="hier-state" style="color:#15803d">Edited · closed</span>'
-    : (open?'<span class="hier-state" style="color:#6b3fa0">Editing open</span>':'<span class="hier-state" style="color:var(--fg-3)">After code</span>');
+  const state = closed?'<span class="hier-state done">Edited · closed</span>'
+    : (open?'<span class="hier-state ed">Editing open</span>':'<span class="hier-state">After code</span>');
   return '<div class="hier-step"><span class="hier-dot ed">'+ic('pencil',12)+'</span><div class="hier-info"><div class="hier-name">'+esc(nm)+'</div><div class="hier-role">Editor ('+((e&&e.sellable)?'Sellable':'Non-sellable')+') — edits item line after code, cannot approve</div></div>'+state+'</div>';
 }
 function hierRows(r,opts){
@@ -15,7 +15,7 @@ function hierRows(r,opts){
   return r.hierarchy.map((s,idx)=>{
     const cls=s.state==='done'?'done':(s.state==='cur'?'cur':'');
     const icon=s.state==='done'?ic('check',13):(idx+1);
-    const st=s.state==='done'?'<span class="hier-state" style="color:#15803d">Approved</span>':(s.state==='cur'?'<span class="hier-state" style="color:var(--primary)">Current</span>':'<span class="hier-state" style="color:var(--fg-3)">Waiting</span>');
+    const st=s.state==='done'?'<span class="hier-state done">Approved</span>':(s.state==='cur'?'<span class="hier-state cur">Current</span>':'<span class="hier-state">Waiting</span>');
     let action='';
     if(opts.qi!=null && s.state==='done' && opts.canRevert){
       const mid='hm_'+opts.qi+'_'+idx;
@@ -27,17 +27,17 @@ function hierRows(r,opts){
 }
 function hierCard(r,opts){
   opts=opts||{};
-  const head=(opts.forceAll)?'<button class="btn btn-sm btn-success" onclick="forceApproveAll('+opts.qi+')">'+ic('check',15)+' Force approve all</button>':'';
+  const head=(opts.forceAll)?'<button class="btn btn-sm btn-success" onclick="forceApproveAll('+opts.qi+')">Force approve all</button>':'';
   let foot='';
   if(opts.showApprove){
     foot='<div class="hier-actions">'+
-      (opts.isFinal?'<span class="hier-final">'+ic('shield',15)+' You are the final approver</span>':'<span class="hier-final">'+ic('clock',15)+' Your approval is required</span>')+
+      (opts.isFinal?'<span class="hier-final">You are the final approver</span>':'<span class="hier-final">Your approval is required</span>')+
       '<div style="display:flex;gap:10px;margin-left:auto">'+
-        '<button class="btn btn-danger" onclick="returnCurrent('+opts.qi+')">'+ic('rotate',16)+' Return for revision</button>'+
-        '<button class="btn btn-success" onclick="approveCurrent('+opts.qi+')">'+ic('check',16)+' Approve'+(opts.isFinal?' (final)':'')+'</button>'+
+        '<button class="btn btn-danger" onclick="returnCurrent('+opts.qi+')">Return for revision</button>'+
+        '<button class="btn btn-success" onclick="approveCurrent('+opts.qi+')">Approve'+(opts.isFinal?' (final)':'')+'</button>'+
       '</div></div>';
   } else if(opts.waitNote){
-    foot='<div class="hier-actions"><span class="hier-wait">'+ic('clock',15)+' '+opts.waitNote+'</span></div>';
+    foot='<div class="hier-actions"><span class="hier-wait">'+opts.waitNote+'</span></div>';
   }
   const note=(opts.canRevert)?'<div class="t-sub" style="margin-top:12px">System Admin: use the ⋯ menu on an approved step to revert or send the request back to it.</div>':'';
   const type0=(r.types||[])[0], site0=siteById(r.site)||SITES.find(s=>s.name===r.entity);
@@ -53,11 +53,11 @@ function commentModal(title,sub,btn,onConfirm){
   openModal('<div class="modal" style="max-width:480px"><div class="modal-head"><div class="mt">'+title+'</div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body"><div class="section-sub" style="margin-bottom:12px">'+sub+'</div>'+
     '<div class="field"><label>Comment <span class="req">*</span></label><textarea class="input" id="cmtBox" placeholder="Explain what needs to change / why you are reverting…"></textarea></div></div>'+
-    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="cmtBtn">'+ic('check',16)+' '+btn+'</button></div></div>');
+    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="cmtBtn">'+btn+'</button></div></div>');
   document.getElementById('cmtBtn').onclick=function(){ const v=(document.getElementById('cmtBox').value||'').trim(); if(!v){ toast('Comment is required',false); return; } onConfirm(v); };
 }
-function stepApprove(qi,idx){ closeHMenus(); const q=QUEUE[qi], s=q.hierarchy[idx]; const next=q.hierarchy.slice(idx+1).find(x=>x.state==='pending'); if(next) resultModal('checkc','#e7f6ed','#15803d','Approved',q.no+' approved by '+s.name+'. It now moves to '+next.name+' — '+next.role+'.'); else resultModal('checkc','#e7f6ed','#15803d','Item code generated',q.no+' is fully approved — the item code has been generated automatically. The Admin can now issue it in Business Central; Item Code Manager '+qIcm(q)+' is notified.'); }
-function stepReturn(qi,idx){ closeHMenus(); const q=QUEUE[qi]; commentModal('Return for revision','Send '+q.no+' back to the requestor for changes.','Return for revision',function(){ resultModal('rotate','#fdf2e1','#b45309','Returned for revision',q.no+' sent back to '+q.requestor+'. Status is now Revision required.'); }); }
+function stepApprove(qi,idx){ closeHMenus(); const q=QUEUE[qi], s=q.hierarchy[idx]; const next=q.hierarchy.slice(idx+1).find(x=>x.state==='pending'); if(next) resultModal('checkc','var(--success-bg)','var(--success)','Approved',q.no+' approved by '+s.name+'. It now moves to '+next.name+' — '+next.role+'.'); else resultModal('checkc','var(--success-bg)','var(--success)','Item code generated',q.no+' is fully approved — the item code has been generated automatically. The Admin can now issue it in Business Central; Item Code Manager '+qIcm(q)+' is notified.'); }
+function stepReturn(qi,idx){ closeHMenus(); const q=QUEUE[qi]; commentModal('Return for revision','Send '+q.no+' back to the requestor for changes.','Return for revision',function(){ resultModal('rotate','var(--warning-bg)','var(--warning)','Returned for revision',q.no+' sent back to '+q.requestor+'. Status is now Revision required.'); }); }
 let REVERT_QI=null;
 function stepRevert(qi,idx){
   closeHMenus(); REVERT_QI=qi;
@@ -70,7 +70,7 @@ function stepRevert(qi,idx){
     '<div class="modal-body"><div class="field"><label>Return this request to <span class="req">*</span></label><select class="select" id="revSel" onchange="updateRevertInfo()">'+opts+'</select></div>'+
       '<div id="revertInfo"></div>'+
       '<div class="field" style="margin-top:14px"><label>Reason <span class="req">*</span></label><textarea class="input" id="revReason" placeholder="e.g. Approver 1 approved by mistake — rolling back at their request."></textarea><div class="hint">Shared with the requestor and the affected approver(s).</div></div></div>'+
-    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="confirmRevert()">'+ic('rotate',16)+' Revert to selected step</button></div></div>');
+    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="confirmRevert()">Revert to selected step</button></div></div>');
   updateRevertInfo();
 }
 function updateRevertInfo(){
@@ -92,6 +92,6 @@ function confirmRevert(){
   const reason=(document.getElementById('revReason').value||'').trim();
   if(!reason){ toast('Reason is required',false); return; }
   const s=q.hierarchy[target];
-  resultModal('rotate','#fdf2e1','#b45309','Approval reverted',q.no+' has been rolled back to '+s.name+' — '+s.role+'. Their earlier approval is undone and they must approve again. The requestor and affected approvers have been notified with your reason.');
+  resultModal('rotate','var(--warning-bg)','var(--warning)','Approval reverted',q.no+' has been rolled back to '+s.name+' — '+s.role+'. Their earlier approval is undone and they must approve again. The requestor and affected approvers have been notified with your reason.');
 }
-function forceApproveAll(qi){ closeHMenus(); const q=QUEUE[qi]; confirmModal('Force approve all steps?','Every step in the approval chain for '+q.no+' will be marked Approved. Use only to correct a stuck request.','Force approve all',function(){ resultModal('checkc','#e7f6ed','#15803d','All steps approved',q.no+' fully approved by System Admin override. Ready for item code assignment.'); }); }
+function forceApproveAll(qi){ closeHMenus(); const q=QUEUE[qi]; confirmModal('Force approve all steps?','Every step in the approval chain for '+q.no+' will be marked Approved. Use only to correct a stuck request.','Force approve all',function(){ resultModal('checkc','var(--success-bg)','var(--success)','All steps approved',q.no+' fully approved by System Admin override. Ready for item code assignment.'); }); }

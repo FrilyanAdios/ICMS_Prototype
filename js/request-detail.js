@@ -1,7 +1,6 @@
 /* Request detail header + item detail panel (shared) */
 /* ── shared request-detail building blocks (used by My Requests, Approver & Admin queues) ── */
 let CUR_REQ=null, detailTab=null;
-function dlItem(label,val){ return '<div class="dl-item"><div class="meta-label">'+label+'</div><div class="meta-val">'+val+'</div></div>'; }
 function detailHeaderHTML(r){
   const hdr=r.header||{};
   // header block: request no. + status in the title, meta as SMS kv pairs

@@ -28,12 +28,12 @@ function renderEmail(){
   if(!EMAILS.some(e=>e.id===emailSel)) emailSel=EMAILS[0].id;
   const t=EMAILS.find(e=>e.id===emailSel);
   setView(block('Email notifications','mail',
-    '<div class="email-tabs">'+EMAILS.map(e=>'<div class="etab '+(e.id===emailSel?'active':'')+'" onclick="emailSel=\''+e.id+'\';renderEmail()">'+esc(e.label)+'</div>').join('')+'</div>'+
+    '<div class="tabs">'+EMAILS.map(e=>'<div class="tab '+(e.id===emailSel?'active':'')+'" onclick="emailSel=\''+e.id+'\';renderEmail()">'+esc(e.label)+'</div>').join('')+'</div>'+
     '<div class="email-card"><div class="email-subj"><span style="color:var(--primary)">'+ic('mail',16)+'</span><div><b>Subject:</b> '+fillVars(esc(t.subj))+'</div></div>'+
       '<div class="email-body">'+fillVars(esc(t.body)).replace(/\n/g,'<br>')+
-      '<br><br><div class="t-sub" style="display:flex;align-items:center;gap:6px">'+ic('info',13)+' Highlighted values are <b>placeholders</b> auto-filled from the request when the email is sent.</div></div>'+
-      '<div class="email-foot" style="gap:8px"><button class="btn btn-sm" onclick="openEmailForm(\''+t.id+'\')">'+ic('pencil',15)+' Edit template</button>'+
-        '<button class="btn btn-sm btn-primary" onclick="toast(\'Opening Gmail…\')">'+ic('mail',16)+' Send via Gmail</button></div></div>',
+      '<br><br><div class="t-sub">Highlighted values are <b>placeholders</b> auto-filled from the request when the email is sent.</div></div>'+
+      '<div class="email-foot" style="gap:8px"><button type="button" class="btn btn-sm" onclick="openEmailForm(\''+t.id+'\')">Edit template</button>'+
+        '<button type="button" class="btn btn-sm btn-primary" onclick="toast(\'Opening Gmail…\')">Send via Gmail</button></div></div>',
     {sub:'Templates sent at each stage of the request lifecycle. Admins can edit the wording of any template.'}));
 }
 function openEmailForm(id){
@@ -46,7 +46,7 @@ function openEmailForm(id){
     '<div class="var-box"><div class="var-head">'+ic('hash',14)+' Add request details with <code>{{ }}</code></div>'+
       '<div class="hint" style="margin:3px 0 9px">Type any tag below into the subject or body — it\'s replaced with the real value when the email is sent. Example: <code>Your item code {{item_code}} is ready.</code></div>'+
       '<div class="var-legend">'+EMAIL_VARS.map(function(v){return '<span class="vl"><code>'+v[0]+'</code> '+v[1]+'</span>';}).join('')+'</div></div>'+
-    '</div><div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveEmail('+(isEdit?'\''+id+'\'':'null')+')">'+ic('check',16)+' '+(isEdit?'Save template':'Add template')+'</button></div></div>');
+    '</div><div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveEmail('+(isEdit?'\''+id+'\'':'null')+')">'+(isEdit?'Save template':'Add template')+'</button></div></div>');
 }
 function saveEmail(id){
   const label=(document.getElementById('em_label').value||'').trim();
@@ -56,9 +56,4 @@ function saveEmail(id){
   if(id===null||id==='null'){ const nid='tpl'+Date.now(); EMAILS.push({id:nid,label,subj,body}); emailSel=nid; }
   else { const t=EMAILS.find(e=>e.id===id); t.label=label; t.subj=subj; t.body=body; }
   closeModal(); renderEmail(); toast('Template saved');
-}
-function deleteEmail(){
-  if(EMAILS.length<=1){ toast('At least one template is required',false); return; }
-  const t=EMAILS.find(e=>e.id===emailSel);
-  confirmModal('Delete template?','“'+t.label+'” will be removed from the templates list.','Delete template',()=>{ EMAILS=EMAILS.filter(e=>e.id!==emailSel); emailSel=EMAILS[0].id; renderEmail(); toast('Template deleted'); });
 }

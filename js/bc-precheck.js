@@ -5,25 +5,35 @@ let BC_QI=null;
 
 /* ── audit ───────────────────────────────────────────────────────────── */
 /* Required fields for a request type, in template order, tagged with their section. */
-function bcRequiredFields(typeId){
-  const kind=typeKind(typeId), hasCats=groupHasCats(typeId), out=[];
+function bcRequiredFields(typeId,kindOverride){
+  const kind=kindOverride||typeKind(typeId), hasCats=groupHasCats(typeId), out=[];
   (FORM_FIELDS[kind]||[]).forEach(sec=>sec.fields.forEach(f=>{
-    if(!f.req) return;
+    if(f.sub || !f.req) return;
     if(f.t==='cat' && !hasCats) return;      // category only exists for series that use item categories
     out.push({k:f.k,sec:sec.sec});
   }));
   return out;
 }
 /* Two template fields live on the line itself, the rest in line.vals. */
+const BC_FIELD_ALIASES={
+  'Sales Unit of Measure':'Sales UOM',
+  'Lead Time Calculation (Weeks)':'Lead time (weeks)'
+};
 function bcFieldValue(l,f){
   if(f.k==='SKU category code') return (l.cat && l.cat!=='—')?l.cat:'';
   if(f.k==='SKU description 1') return (l.title && l.title!=='(pending details)')?l.title:'';
-  return (l.vals||{})[f.k]??'';
+  const vals=l.vals||{};
+  if(vals[f.k]!==undefined) return vals[f.k];
+  const alias=BC_FIELD_ALIASES[f.k];
+  if(alias && vals[alias]!==undefined) return vals[alias];
+  const lk=f.k.toLowerCase();
+  const match=Object.keys(vals).find(k=>k.toLowerCase()===lk);
+  return match?vals[match]:'';
 }
 function bcAudit(q){
   const lines=(q.lines||[]).map((l,idx)=>({
     idx, line:l,
-    missing:bcRequiredFields(l.type).filter(f=>!String(bcFieldValue(l,f)??'').trim())
+    missing:bcRequiredFields(l.type,l.kind).filter(f=>!String(bcFieldValue(l,f)??'').trim())
   }));
   const incomplete=lines.filter(o=>o.missing.length);
   return {lines, incomplete, ready:lines.filter(o=>!o.missing.length), total:lines.length,

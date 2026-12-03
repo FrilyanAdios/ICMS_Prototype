@@ -8,6 +8,7 @@ const ROLE_INFO={
   superadmin:{name:'Maya Iskandar',role:'System Admin',av:'MI',home:'pending'},
   editor:{name:'Chua Wira Dirgantara',role:'Editor',av:'CW',home:'pending'}
 };
+try{ const savedRole=localStorage.getItem('icms.role'); if(savedRole&&ROLE_INFO[savedRole]) ROLE=savedRole; }catch(e){}
 const NAVS={
   requestor:[
     {g:'Overview'}, {p:'dashboard',i:'dashboard',t:'Dashboard'},
@@ -61,12 +62,13 @@ function buildNav(){
   document.getElementById('nbSearchBtn').innerHTML = ic('search',18);
   applySidebarCollapsed(sidebarCollapsed);
   document.getElementById('rdEye').innerHTML = ic('eye',15);
+  const rdHide = document.getElementById('rdHide'); if (rdHide) rdHide.innerHTML = ic('x', 15);
   document.getElementById('brandLogo').src = LOGO;
   updateBell();
 }
-function setRole(r){ ROLE=r; closeNotif(); queueReset_state(); myReset_state(); archReset_state(); buildNav(); go(ROLE_INFO[r].home); }
-function queueReset_state(){ queueFilter='all'; queueQuery=''; queueTypeF='all'; queueSiteF='all'; if(typeof FB!=='undefined'){FB.qStatus.length=0;FB.qType.length=0;FB.qSite.length=0;} }
-function myReset_state(){ myQuery=''; if(typeof FB!=='undefined'){FB.myStatus.length=0;FB.myType.length=0;} }
+function setRole(r){ ROLE=r; try{ localStorage.setItem('icms.role',r); }catch(e){} closeNotif(); queueReset_state(); myReset_state(); archReset_state(); buildNav(); go(ROLE_INFO[r].home); }
+function queueReset_state(){ queueFilter='all'; queueQuery=''; queueTypeF='all'; queueSiteF='all'; queuePage=1; if(typeof FB!=='undefined'){FB.qStatus.length=0;FB.qType.length=0;FB.qSite.length=0;} }
+function myReset_state(){ myQuery=''; myPage=1; if(typeof FB!=='undefined'){FB.myStatus.length=0;FB.myType.length=0;} }
 function toggleDock(){ document.getElementById('roleDock').classList.toggle('open'); }
 
 /* ════════ SHELL: sidebar collapse, mobile drawer, mobile search (mirrors SMS_Prototype) ════════ */
