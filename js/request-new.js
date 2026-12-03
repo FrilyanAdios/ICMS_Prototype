@@ -325,6 +325,7 @@ function openEditLine(lineIdx) {
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + (pending ? 'Save details' : 'Save changes') + '</button></div></div>');
   if (!pending) { setSel('f_cat', ex.cat); for (const k in ex.vals) setSel('f_' + k, ex.vals[k]); }
   else if (ex.cat && ex.cat !== '—') setSel('f_cat', ex.cat);
+  if (typeof bindFormPaneScroll === 'function') bindFormPaneScroll();
 }
 function saveEditLine(lineIdx) {
   const r = CUR_REQ; const ex = r.lines[lineIdx]; const typeId = ex.type, kind = ex.kind || typeKind(typeId), hasCats = groupHasCats(typeId);

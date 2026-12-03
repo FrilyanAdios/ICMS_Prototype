@@ -70,10 +70,37 @@
   scrollbar-gutter: stable
 }
 
+.line-form-pane::-webkit-scrollbar,
+.line-form-pane::-webkit-scrollbar-track {
+  background: transparent
+}
+
+.line-form-pane::-webkit-scrollbar-thumb {
+  background: transparent
+}
+
+.line-form-pane.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb)
+}
+
+.line-form-pane.is-scrolling::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover)
+}
+
 .modal.has-ref .line-form-pane {
   flex: 0 0 42%;
   max-width: 440px;
   border-right: 1px solid var(--border)
+}
+
+.modal.has-ref .line-form-pane.line-stack {
+  padding: var(--sp-4) calc(var(--sp-4) - 9px) var(--sp-4) var(--sp-4)
+}
+
+.modal.has-ref .ref-pane-h,
+.modal.has-ref .ref-pane-b {
+  padding-left: var(--sp-4);
+  padding-right: var(--sp-4)
 }
 
 .modal.has-ref.ref-expanded .line-form-pane {
@@ -173,7 +200,7 @@
 }
 
 .line-stack {
-  background: var(--muted);
+  background: var(--bg);
   padding: var(--sp-4) calc(var(--sp-5) - 9px) var(--sp-4) var(--sp-5)
 }
 
@@ -299,17 +326,20 @@
 
 .mh-title {
   display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2)
+  align-items: center;
+  gap: var(--sp-3)
 }
 
 .mh-ic {
+  width: var(--h-lg);
+  height: var(--h-lg);
+  border-radius: var(--radius-field);
+  background: var(--primary-50);
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary);
-  flex-shrink: 0;
-  margin-top: 2px
+  flex-shrink: 0
 }
 
 .mh-txt {

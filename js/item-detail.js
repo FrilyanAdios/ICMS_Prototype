@@ -109,6 +109,17 @@ function openSeriesRef(typeId) {
     : '<div class="empty">No category codes configured for this series.</div>';
   openSideRef('series:' + typeId, 'Reference — ' + esc(typeShort(typeId)), body);
 }
+let _scrollFadeT = null;
+function bindFormPaneScroll() {
+  const pane = document.getElementById('lineFormPane');
+  if (!pane || pane.dataset.sb) return;
+  pane.dataset.sb = '1';
+  pane.addEventListener('scroll', () => {
+    pane.classList.add('is-scrolling');
+    clearTimeout(_scrollFadeT);
+    _scrollFadeT = setTimeout(() => pane.classList.remove('is-scrolling'), 800);
+  }, { passive: true });
+}
 let _curLineVals = {};
 function onSeriesCatChange(typeId, catVal) {
   const box = document.getElementById('lineDynFields');
@@ -148,6 +159,7 @@ function openLineForm(typeId, idx) {
     '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane">' + body + '</div></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="lineSubmitBtn"' + dis + ' onclick="saveLine(\'' + typeId + '\',' + (isEdit ? idx : 'null') + ')">' + (isEdit ? 'Save changes' : 'Add Line') + '</button></div></div>');
   if (isEdit) { setSel('f_cat', ex.cat); for (const k in ex.vals) setSel('f_' + k, ex.vals[k]); }
+  bindFormPaneScroll();
 }
 function setSel(id, val) { const el = document.getElementById(id); if (el && el.tagName === 'SELECT') { el.value = val; if (typeof syncSelect === 'function') syncSelect(el); } }
 function saveLine(typeId, idx) {
