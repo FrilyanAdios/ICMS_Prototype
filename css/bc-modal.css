@@ -1,0 +1,73 @@
+/* Business Central review: compact summary, grouped field list, persistent actions. */
+.bc-modal{width:min(680px,calc(100vw - 36px));max-width:680px;max-height:min(760px,calc(100dvh - 76px));display:flex;flex-direction:column;overflow:hidden;border-radius:var(--radius-card)}
+.modal[tabindex="-1"]:focus{outline:none}
+.bc-modal .modal-head{padding:var(--sp-4) var(--sp-5);flex-shrink:0}
+.bc-modal .modal-head .mt{font-size:var(--fs-section);font-weight:600;letter-spacing:0}
+.bc-modal .modal-head .ms{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:7px;font-size:var(--fs-label)}
+.bc-request{color:var(--primary);font-weight:600;padding-right:10px;border-right:1px solid var(--border)}
+.bc-modal .modal-body{padding:var(--sp-4) var(--sp-5) 18px;max-height:none;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.bc-state{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3) var(--sp-4);border-radius:var(--radius-field);border:1px solid}
+.bc-state.ok{background:var(--success-bg);border-color:var(--success-line);color:var(--success)}
+.bc-state.warn{background:var(--warning-bg);border-color:var(--warning-line);color:var(--warning)}
+.bc-state-ic{display:flex;padding-top:2px;flex-shrink:0}
+.bc-state-h{font-size:var(--fs-card);font-weight:600;line-height:1.4}
+.bc-state-p{font-size:var(--fs-sub);color:var(--fg-2);line-height:1.55;margin-top:var(--sp-1);max-width:65ch}
+.bc-stats{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 0;margin-bottom:4px;border-bottom:1px solid var(--border)}
+.bc-stat{display:flex;align-items:baseline;gap:8px;padding:0 18px;border-right:1px solid var(--border)}
+.bc-stat:first-child{padding-left:0}.bc-stat:last-child{border:0}
+.bc-stat .n{font-size:22px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--fg)}
+.bc-stat .n.ok{color:var(--success)}.bc-stat .n.warn{color:var(--warning)}
+.bc-stat .l{font-size:var(--fs-label);color:var(--fg-2)}
+.bc-group{font-size:var(--fs-label);font-weight:600;color:var(--fg-2);margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.bc-group-count{font-size:var(--fs-help);min-width:22px;text-align:center;background:var(--muted-2);border-radius:var(--radius-xs);padding:1px 6px}
+.bc-item{border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);margin-bottom:var(--sp-2);overflow:hidden}
+.bc-item.open{border-color:var(--border-input)}
+.bc-bar{display:flex;width:100%;align-items:center;gap:12px;padding:11px 12px;border:none;background:none;font-family:inherit;color:inherit;text-align:left}
+button.bc-bar{cursor:pointer}button.bc-bar:hover{background:var(--muted)}
+.bc-modal button:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}
+.bc-dot{width:28px;height:28px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bc-dot.ok{background:var(--success-bg);color:var(--success)}.bc-dot.miss{background:var(--warning-bg);color:var(--warning)}
+.bc-txt{flex:1;min-width:0}
+.bc-name{font-size:var(--fs-body);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.bc-name.untitled{font-weight:400;color:var(--fg-3)}
+.bc-sub{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.bc-sub .code-final{font-size:var(--fs-label);font-weight:500;color:var(--fg-2)}
+.bc-modal .b-wait{font-size:var(--fs-help);font-weight:600;background:var(--warning-bg);color:var(--warning);white-space:nowrap}
+.bc-disclosure{display:inline-flex;align-items:center;gap:var(--sp-1);min-width:82px;justify-content:flex-end;color:var(--primary);font-size:var(--fs-help);font-weight:600;white-space:nowrap}
+.bc-chev{color:var(--fg-3);display:flex;flex-shrink:0;transition:transform .18s}
+.bc-item.open .bc-chev{transform:rotate(180deg)}
+.bc-panel{display:none;padding:var(--sp-4) var(--sp-5) var(--sp-4) 56px;border-top:1px solid var(--border-2);background:var(--surface-2)}
+.bc-item.open .bc-panel{display:block}
+.bc-panel-h{font-size:var(--fs-label);font-weight:600;color:var(--fg-2);margin-bottom:var(--sp-3)}
+.bc-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.bc-sec{display:flex;align-items:center;gap:7px;font-size:var(--fs-label);font-weight:600;color:var(--primary);margin-bottom:8px}
+.bc-sec span{font-size:var(--fs-help);color:var(--fg-2);font-weight:500;background:var(--muted-2);border-radius:var(--radius-xs);padding:0 5px}
+.bc-fields{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bc-fields li{font-size:var(--fs-label);line-height:1.5;color:var(--fg-2);padding-left:12px;position:relative;overflow-wrap:anywhere}
+.bc-fields li::before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:var(--warning)}
+.bc-modal .modal-foot{padding:var(--sp-3) var(--sp-5) var(--sp-4);display:block;flex-shrink:0;background:var(--bg)}
+.bc-foot-note{display:flex;align-items:center;gap:7px;font-size:var(--fs-help);color:var(--fg-2);line-height:1.5;margin-bottom:var(--sp-3)}
+.bc-foot-note svg{color:var(--warning);flex-shrink:0}
+.bc-foot-actions{display:flex;justify-content:flex-end;gap:9px;align-items:center}
+.bc-foot-actions .btn{min-height:var(--h-lg);font-size:var(--fs-sub)}
+.bc-foot-note.ok svg{color:var(--success)}
+.bc-foot-actions .bc-proceed:disabled{background:var(--muted-2);border-color:var(--muted-2);color:var(--fg-4);cursor:not-allowed;opacity:1;box-shadow:none}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+
+@media(max-width:640px){
+  .bc-modal{max-height:calc(100dvh - 76px)}
+  .bc-modal .modal-head{padding:var(--sp-4)}
+  .bc-modal .modal-head .mt{font-size:var(--fs-section)}
+  .bc-modal .modal-body{padding:16px}
+  .bc-stat{display:block;padding:0 10px}.bc-stat .l{margin-top:4px;font-size:var(--fs-help)}
+  .bc-bar{padding:12px;gap:8px;flex-wrap:wrap}
+  .bc-txt{flex-basis:calc(100% - 40px)}
+  .bc-bar>.badge{margin-left:36px}.bc-disclosure{margin-left:auto}
+  .bc-panel{padding:14px}.bc-field-grid{grid-template-columns:1fr;gap:16px}
+  .bc-modal .modal-foot{padding:12px 16px 16px}
+  .bc-foot-actions{flex-wrap:wrap}.bc-foot-actions .btn{flex:1;white-space:nowrap}
+  .bc-foot-actions .bc-cancel{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.bc-modal{animation:none}.bc-chev{transition:none}}

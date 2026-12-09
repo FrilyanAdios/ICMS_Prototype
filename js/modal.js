@@ -1,0 +1,9 @@
+/* Modal + overlay wiring */
+/* ════════ MODAL ════════ */
+function openModal(html){ const mc=document.getElementById('modalContent'); mc.innerHTML=html; document.getElementById('overlay').classList.add('open'); if(typeof initSelects==='function') initSelects(mc); }
+function closeModal(){ if(typeof closeDSelect==='function') closeDSelect(); document.getElementById('overlay').classList.remove('open'); }
+function openModal2(html){ const mc=document.getElementById('modalContent2'); mc.innerHTML=html; document.getElementById('overlay2').classList.add('open'); if(typeof initSelects==='function') initSelects(mc); }
+function closeModal2(){ if(typeof closeDSelect==='function') closeDSelect(); document.getElementById('overlay2').classList.remove('open'); }
+document.getElementById('overlay2').addEventListener('click',e=>{ if(e.target.id==='overlay2') closeModal2(); });
+document.getElementById('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(typeof closeSideRef==='function'&&closeSideRef()) return; closeModal(); } });
