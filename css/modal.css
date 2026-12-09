@@ -6,7 +6,7 @@
   background: var(--scrim);
   backdrop-filter: blur(2px);
   display: none;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   z-index: 60;
   padding: 38px 18px;

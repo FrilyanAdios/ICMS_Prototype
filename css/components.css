@@ -279,6 +279,16 @@
    color: var(--editor)
 }
 
+.b-sell {
+   font-size: var(--fs-help);
+   font-weight: 600;
+   padding: 2px var(--sp-2);
+   border-radius: var(--radius-control);
+   background: var(--editor-bg);
+   color: var(--editor);
+   white-space: nowrap
+}
+
 .b-bulk {
    display: inline-flex;
    align-items: center;

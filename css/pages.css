@@ -349,6 +349,7 @@ textarea.input {
    display: flex;
    justify-content: flex-end;
    gap: 10px;
+   flex-wrap: wrap;
    margin-top: 22px;
    padding-top: 18px;
    border-top: 1px solid var(--border-2)
@@ -1082,6 +1083,17 @@ textarea.input {
    border-bottom: 1px solid var(--border-2);
    white-space: nowrap;
    background: var(--bg)
+}
+
+.reg-table td.my-type-td {
+   white-space: normal;
+   min-width: 220px
+}
+
+.reg-table td.my-type-td .b-type {
+   white-space: normal;
+   line-height: 1.35;
+   display: inline-block
 }
 
 .reg-table tbody tr:last-child td {

@@ -28,7 +28,9 @@ function bcFieldValue(l,f){
   if(alias && vals[alias]!==undefined) return vals[alias];
   const lk=f.k.toLowerCase();
   const match=Object.keys(vals).find(k=>k.toLowerCase()===lk);
-  return match?vals[match]:'';
+  if(match) return vals[match];
+  if(f.k==='Buy Free Stock' && typeKind(l.type)==='rm') return 'Yes';
+  return '';
 }
 function bcAudit(q){
   const lines=(q.lines||[]).map((l,idx)=>({

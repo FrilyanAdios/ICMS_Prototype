@@ -1,6 +1,6 @@
 /* New Request page: type/site pickers, flow, item lines, submit */
 /* ════════ NEW REQUEST ════════ */
-let reqLines = []; let reqTypes = []; let reqSite = ''; let activeTab = null; let reqSellable = false; let reqBulk = false; let reqShot = false; let reqApprover = ''; let reqBulkPIC = '';
+let reqLines = []; let reqTypes = []; let reqSite = ''; let activeTab = null; let reqSellable = false; let reqBulk = false; let reqShot = false; let reqApprover = ''; let reqBulkPIC = ''; let reqTypeLocked = false;
 const SITES = [
   { id: 'bintan', name: 'Bintan', tag: 'EM', pm: 'Indra Setiawan', icm: 'Antonitte', editorSellable: 'Indra Setiawan', editorNonSellable: 'Wisnu Aditya Samiadji', bcInput: 'Antonitte' },
   { id: 'tc', name: 'Taicang', tag: 'TC', pm: 'Chen Wei', icm: 'Next (TBD)', editorSellable: 'Next Zuo', editorNonSellable: 'Chua Wira Dirgantara', bcInput: 'Antonitte' },
@@ -49,6 +49,37 @@ function seedFlow() {
 function renderNew() {
   reqLines = []; reqTypes = []; reqSite = ''; activeTab = null; reqSellable = false; reqBulk = false; reqShot = false; reqApprover = ''; reqBulkPIC = '';
   paintNew();
+}
+function loadRequestToNew(r, isDraft) {
+  if (!r) return;
+  go('new');
+  reqSite = r.site || 'bintan';
+  reqTypes = (r.types || []).slice(0, 1);
+  activeTab = reqTypes[0] || null;
+  reqSellable = !!r.sellable;
+  reqBulk = false; reqShot = false;
+  reqTypeLocked = !!isDraft;
+  reqApprover = defaultApprover();
+  reqBulkPIC = defaultEditorPIC();
+  reqLines = (r.lines || []).map(l => Object.assign({}, l, {
+    code: isDraft ? (l.code || '—') : '—',
+    temp: '—',
+    booked: false,
+    filled: false,
+    vals: Object.assign({}, l.vals || {})
+  }));
+  paintNew();
+  if (isDraft) {
+    const v = document.getElementById('view');
+    if (v) v.insertAdjacentHTML('afterbegin', '<div style="position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 14px;margin-top:-8px"><button type="button" class="btn btn-sm" onclick="go(\'my\')">' + ic('aleft', 15) + ' Back to my requests</button></div>');
+  }
+}
+function duplicateRequestToNew(r) {
+  loadRequestToNew(r, false);
+  if (r) toast('Duplicated ' + r.no + ' into New Request');
+}
+function editDraftInNew(r) {
+  loadRequestToNew(r, true);
 }
 function setBulk(b) { reqBulk = b; reqLines = []; activeTab = reqTypes[0] || null; reqShot = false; reqBulkPIC = defaultEditorPIC(); paintNew(); }
 function defaultApprover() { if (!reqTypes[0] || !reqSite) return ''; const f = flowForGroup(reqTypes[0], reqSite); return (f && f.siteApproval) ? f.siteApproval : ''; }
@@ -138,6 +169,29 @@ function reqFlowBlock(r) {
   const e = reqEditorName(r);
   return flowChainBlock(type, { site, editorName: e ? e.name : null, bulk: !!r.bulk });
 }
+function newFormState() {
+  const sel = reqTypes[0] || '';
+  const bulkOK = (reqSite && sel) ? bulkAvailable(sel, reqSite) : false;
+  const isBulk = !!(reqBulk && bulkOK);
+  const fcfg = (reqSite && sel) ? (flowForGroup(sel, reqSite) || {}) : {};
+  const hasLines = reqLines.length > 0;
+  const canDraft = hasLines;
+  const canSubmit = hasLines && (isBulk ? !!reqShot : (!fcfg.siteApprovalOn || !!reqApprover));
+  return { canDraft, canSubmit };
+}
+function syncNewFormActions() {
+  const st = newFormState();
+  const d = document.getElementById('newDraftBtn');
+  const s = document.getElementById('newSubmitBtn');
+  if (d) d.disabled = !st.canDraft;
+  if (s) s.disabled = !st.canSubmit;
+}
+function newFormActionsHTML(draftMsg) {
+  const st = newFormState();
+  return '<div class="form-actions"><button type="button" class="btn" onclick="go(\'new\')">Cancel</button>' +
+    '<button type="button" class="btn" id="newDraftBtn" onclick="toast(\'' + draftMsg + '\')"' + (st.canDraft ? '' : ' disabled') + '>' + ic('save', 16) + ' Save as draft</button>' +
+    '<button type="button" class="btn btn-primary" id="newSubmitBtn" onclick="submitRequest()"' + (st.canSubmit ? '' : ' disabled') + '>' + ic('send', 16) + ' Submit request</button></div>';
+}
 function paintNew() {
   const site = siteById(reqSite);
   const sel = reqTypes[0] || '';
@@ -149,7 +203,7 @@ function paintNew() {
     '<div class="field" style="margin:0"><select class="select" aria-label="Site" onchange="setSite(this.value)"><option value="" disabled hidden' + (reqSite ? '' : ' selected') + '>Select a site…</option>' + SITES.map(s => '<option value="' + s.id + '"' + (reqSite === s.id ? ' selected' : '') + '>' + s.name + ' (' + s.tag + ')</option>').join('') + '</select></div>',
     { sub: 'Select the requesting site — this sets the approval and editor flow.' });
   const typeCard = block('Request type', 'layers',
-    '<div class="field" style="margin:0"><select class="select" aria-label="Request type" ' + (reqSite ? '' : 'disabled ') + 'onchange="setType(this.value)"><option value="" disabled hidden' + (sel ? '' : ' selected') + '>' + (reqSite ? 'Select a request type…' : 'Select a site first…') + '</option>' +
+    '<div class="field" style="margin:0"><select class="select" aria-label="Request type" ' + ((reqSite && !reqTypeLocked) ? '' : 'disabled ') + 'onchange="setType(this.value)"><option value="" disabled hidden' + (sel ? '' : ' selected') + '>' + (reqSite ? 'Select a request type…' : 'Select a site first…') + '</option>' +
     reqTypeOptions().map(g => '<option value="' + g + '"' + (sel === g ? ' selected' : '') + '>' + typeLabel(g) + ' (' + typeSeriesText(g) + ((reqSite && requestSteps(g, reqSite, false).length) ? ' · needs approval' : ' · auto-approved') + ')</option>').join('') + '</select></div>',
     { sub: 'Pick what you\'re requesting. Available options depend on the selected site.' });
   const topRow = '<div class="np-grid" style="margin-bottom:18px">' + siteCard + typeCard + '</div>';
@@ -174,9 +228,7 @@ function paintNew() {
       const linesCard = block('Item lines', 'list',
         '<div id="bulkLines" class="' + (n > 10 ? 'lines-scroll' : '') + '"></div>' +
         '<button type="button" class="add-line" onclick="openReserveRange()">' + ic('plus', 16) + ' Reserve a range</button>' +
-        '<div class="form-actions"><button type="button" class="btn" onclick="go(\'dashboard\')">Cancel</button>' +
-        '<button type="button" class="btn" onclick="toast(\'Saved to drafts\')" ' + (n ? '' : 'disabled') + '>Save as draft</button>' +
-        '<button type="button" class="btn btn-primary" onclick="submitRequest()">' + ic('send', 16) + ' Submit request</button></div>',
+        newFormActionsHTML('Saved to drafts'),
         { actions: '<span class="t-sub">' + n + ' item' + (n !== 1 ? 's' : '') + '</span>' });
       const bs = requestSteps(sel, reqSite, true);
       const stepsHtml = bs.length
@@ -223,8 +275,7 @@ function paintNew() {
       }
       const linesCard = block('Item lines', 'list',
         '<div id="lineTabs"></div><div id="lines"></div><div id="addLineWrap"></div>' +
-        '<div class="form-actions"><button type="button" class="btn" onclick="toast(\'Saved to drafts — appears in My Requests as Draft\')">Save as draft</button>' +
-        '<button type="button" class="btn btn-primary" onclick="submitRequest()">' + ic('send', 16) + ' Submit request</button></div>',
+        newFormActionsHTML('Saved to drafts — appears in My Requests as Draft'),
         { actions: '<span class="t-sub" id="lineCount">0 items</span>' });
       rest = bulkCard + sellableCard + hierBlock + headerCard(!needApproval) + linesCard;
     }
@@ -284,6 +335,7 @@ function renderLinesArea() {
   linesBox.innerHTML = rows || '<div class="empty">No ' + typeShort(activeTab) + ' lines yet. Click “Add item line” below.</div>';
   addBox.innerHTML = '<button class="add-line" onclick="openLineForm(\'' + activeTab + '\',null)">' + ic('plus', 16) + ' Add ' + typeShort(activeTab) + ' line</button>';
   const tot = reqLines.length; document.getElementById('lineCount').textContent = tot + ' item' + (tot !== 1 ? 's' : '');
+  syncNewFormActions();
 }
 function lineDetailBody(l) {
   const kind = l.kind || typeKind(l.type), v = l.vals || {}, hasCat = l.cat && l.cat !== '—';
@@ -305,32 +357,204 @@ function lineDetailBody(l) {
 function lineCard(l, i, num, ro) {
   const short = typeShort(l.type), kind = l.kind || typeKind(l.type), hasCat = l.cat && l.cat !== '—';
   const pending = l.booked && !l.filled;
-  const acts = ro ? '' : '<div class="line-acts"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();openLineForm(\'' + l.type + '\',' + i + ')">Edit</button>' +
-    '<button type="button" class="btn btn-sm btn-ghost danger" onclick="event.stopPropagation();reqLines.splice(' + i + ',1);renderLinesArea()">Remove</button></div>';
-  const canEdit = ro && CUR_REQ && ((ROLE === 'editor' && CUR_REQ.status === 'generated') || (ROLE === 'approver' && CUR_REQ.stage === 'approve'));
-  const editorBtn = canEdit ? '<button type="button" class="btn btn-sm btn-primary" style="margin-right:8px" onclick="event.stopPropagation();openEditLine(' + i + ')">' + (pending ? 'Fill in details' : 'Edit') + '</button>' : '';
+  const acts = '';
+  const draftActs = ro ? '' : '<span class="line-bar-acts" style="display:inline-flex;align-items:center;gap:4px;margin-right:6px" onclick="event.stopPropagation()">' +
+    '<button type="button" class="icon-btn" title="Edit line" aria-label="Edit line ' + num + '" onclick="openLineForm(\'' + l.type + '\',' + i + ')">' + ic('pencil', 15) + '</button>' +
+    '<button type="button" class="icon-btn danger" title="Delete line" aria-label="Delete line ' + num + '" onclick="deleteLineConfirm(' + i + ')">' + ic('trash', 15) + '</button></span>';
+  const showBC = ro && CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status) && (typeof hasPerm === 'function' ? hasPerm('createInBC') : false);
+  const canEdit = ro && CUR_REQ && CUR_REQ.status !== 'rejected' && (typeof hasPerm !== 'function' || hasPerm('editItem'));
+  const missFields = (typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
+    ? bcRequiredFields(l.type, l.kind).filter(f => !String(bcFieldValue(l, f) ?? '').trim())
+    : [];
+  const hasMiss = missFields.length > 0;
+  const bcLineRec = (ro && CUR_REQ && CUR_REQ.bcIntegration) ? (CUR_REQ.bcIntegration.lines || []).find(rec => rec.lineIndex === i) : null;
+  const bcFailRec = bcLineRec && bcLineRec.status === 'failed' ? bcLineRec : null;
+  const hasBcFail = !!bcFailRec;
+  const firstTargetField = bcFailRec && bcFailRec.errors && bcFailRec.errors[0]
+    ? bcFailRec.errors[0].field
+    : (missFields[0] ? missFields[0].k : '');
+  const btnLabel = (pending || hasMiss || (showBC && hasBcFail)) ? 'Fill in details' : 'Edit';
+  const targetArg = firstTargetField ? ',\'' + esc(firstTargetField).replace(/'/g, '\\\'') + '\'' : '';
+  const editorBtn = canEdit
+    ? '<button type="button" class="btn btn-sm" style="margin-right:8px" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
+    : (ro ? '<button type="button" class="btn btn-sm" style="margin-right:8px" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
   const title = pending ? '<span class="code-final">' + esc(l.code) + '</span>' : esc(l.title);
-  const meta = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + (pending ? '<span class="badge b-wait">Pending details</span>' : (l.booked ? '<span class="badge b-approved">Details filled</span>' : ''));
-  return '<div class="line"><div class="line-bar" onclick="this.parentElement.classList.toggle(\'open\')">' +
+  const codeBadge = (l.code && l.code !== '—') ? '<span class="code-final" style="background:var(--success-bg);color:var(--success);border:1px solid var(--success-line);padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600">' + esc(l.code) + '</span>' : '';
+  const compBadge = hasMiss
+    ? '<span class="badge b-wait">Incomplete</span>'
+    : '<span class="badge b-approved">Complete</span>';
+  const bcStatusBadge = ro
+    ? ((CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
+      ? '<span class="badge b-approved">' + ic('check', 12) + ' Created in BC</span>'
+      : (bcFailRec
+        ? '<span class="badge" style="background:var(--error-bg);color:var(--error);border:1px solid var(--error-line)">' + ((bcFailRec.errors || []).length || 1) + ' issue to fix</span>'
+        : '<span class="badge" style="background:var(--muted);color:var(--fg-2);border:1px solid var(--border)">Not sent yet</span>'))
+    : '';
+  const descTxt = (l.vals && (l.vals['Description 2'] || l.vals['SKU description 1'])) || (!pending && l.title && l.title !== '—' ? l.title : '');
+  const descLine = descTxt ? '<div style="border-left:2px solid var(--border);padding-left:8px;margin-top:6px;font-size:var(--fs-sub);color:var(--fg-2)">' + esc(descTxt) + '</div>' : '';
+  const meta = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge + compBadge + bcStatusBadge;
+  const missingDropBox = (ro && hasMiss)
+    ? '<div style="padding:4px 0 14px;border-bottom:1px solid var(--border);margin-bottom:12px">' +
+        '<div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-body);color:var(--fg);margin-bottom:10px"><span style="color:var(--warning);display:inline-flex">' + ic('alert', 16) + '</span><span>' + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</span></div>' +
+        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
+          missFields.map(f => '<span style="display:inline-flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);color:var(--fg);line-height:1.35"><span style="color:var(--warning);display:inline-flex;flex-shrink:0;margin-top:2px">' + ic('alert', 13) + '</span><span>' + esc(f.k) + '</span></span>').join('') +
+        '</div>' +
+      '</div>'
+    : '';
+  const lineAccent = (ro && CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
+    ? ' style="border-left:3px solid var(--success)"'
+    : ((showBC && bcFailRec) ? ' style="border-left:3px solid var(--error)"' : '');
+  return '<div class="line"' + lineAccent + '><div class="line-bar" onclick="this.parentElement.classList.toggle(\'open\')">' +
     '<span class="line-num">' + num + '</span><div class="line-info"><div class="line-title">' + title + '</div>' +
-    '<div class="line-meta">' + meta + '</div></div>' +
-    editorBtn + ic('chev', 18) + '</div><div class="line-body">' + lineDetailBody(l) + acts + '</div></div>';
+    '<div class="line-meta">' + meta + '</div>' + descLine + '</div>' +
+    draftActs + editorBtn + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + lineDetailBody(l) + acts + '</div></div>';
 }
-function openEditLine(lineIdx) {
+function deleteLineConfirm(i) {
+  openModal('<div class="modal" style="max-width:440px"><div class="modal-head"><div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+    '<div class="modal-body"><p style="margin:0;color:var(--fg-2);line-height:1.5">This item line will be permanently deleted and cannot be recovered.</p></div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn" style="background:var(--error);border-color:var(--error);color:#fff" onclick="confirmDeleteLine(' + i + ')">Delete</button></div></div>');
+}
+function confirmDeleteLine(i) {
+  reqLines.splice(i, 1);
+  closeModal();
+  renderLinesArea();
+  toast('Item line deleted');
+}
+function openEditLine(lineIdx, focusField) {
   const r = CUR_REQ; if (!r) return; const ex = r.lines[lineIdx]; const typeId = ex.type;
   const pending = ex.booked && !ex.filled;
   const v = pending ? {} : Object.assign({ __title: ex.title }, ex.vals);
-  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head"><div><div class="mt">' + (pending ? 'Fill in details' : 'Edit item line') + ' — ' + typeLabel(typeId) + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + (pending ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.' : 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.') + '</div></div>' + lineFieldHTML(typeId, v, ex.kind) + '</div></div>' +
+  const scats = typeof seriesCatsFor === 'function' ? seriesCatsFor(typeId) : [];
+  const curScat = ex.seriesCat || (scats[0] ? scats[0].id : '');
+  const scatSec = scats.length
+    ? secCardHTML('Item fields',
+      '<div class="field"><label>Series category <span class="req">*</span></label>' +
+      '<select class="select" id="f_seriesCat" disabled>' +
+      scats.map(c => '<option value="' + esc(c.id) + '"' + (curScat === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('') +
+      '</select></div>')
+    : '';
+  const effKind = ex.kind || (curScat ? seriesCatKind(typeId, curScat) : null);
+  const serShortTitle = 'Series ' + (typeKind(typeId) === 'rm' ? '1' : '2');
+  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head"><div><div class="mt">' + (pending ? 'Fill in details ' : 'Edit item line ') + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + (pending ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.' : 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.') + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + (pending ? 'Save details' : 'Save changes') + '</button></div></div>');
   if (!pending) { setSel('f_cat', ex.cat); for (const k in ex.vals) setSel('f_' + k, ex.vals[k]); }
   else if (ex.cat && ex.cat !== '—') setSel('f_cat', ex.cat);
   if (typeof bindFormPaneScroll === 'function') bindFormPaneScroll();
+  const pane = document.getElementById('lineFormPane');
+  if (pane) {
+    pane.addEventListener('input', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
+    pane.addEventListener('change', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
+  }
+  setTimeout(() => {
+    syncEditLineMissing(typeId, effKind, !focusField, lineIdx);
+    if (focusField) {
+      const els = editLineProblemFieldEls(focusField);
+      const el = els[0] || null;
+      const fd = el ? el.closest('.field') : null;
+      if (fd) {
+        fd.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (el && typeof el.focus === 'function') el.focus();
+    }
+  }, 40);
+}
+const BC_PROBLEM_FIELD_MAP = {
+  'ROP': ['ROP (BC: Reorder Point)'],
+  'Vendor no.': ['Vendor No.', 'Vendor no.'],
+  'Units of measure': ['Sales Unit of Measure', 'Purch. Unit of Measure'],
+  'Product category': ['Product Category', 'Product category']
+};
+function editLineProblemFieldEls(fieldName) {
+  const names = BC_PROBLEM_FIELD_MAP[fieldName] || [fieldName];
+  const out = [];
+  names.forEach(n => {
+    const el = editLineFieldEl({ k: n });
+    if (el && out.indexOf(el) === -1) out.push(el);
+  });
+  return out;
+}
+function editLineReqFields(typeId, kind) {
+  if (typeof bcRequiredFields === 'function') return bcRequiredFields(typeId, kind);
+  const k = kind || typeKind(typeId), hasCats = groupHasCats(typeId), out = [];
+  (FORM_FIELDS[k] || []).forEach(sec => sec.fields.forEach(f => { if (!f.sub && f.req && !(f.t === 'cat' && !hasCats)) out.push({ k: f.k, t: f.t }); }));
+  return out;
+}
+function editLineFieldEl(f) {
+  if (f.t === 'cat' || f.k === 'SKU category code') return document.getElementById('f_cat');
+  if (f.k === 'SKU description 1') return document.getElementById('f_title');
+  const exact = document.getElementById('f_' + f.k);
+  if (exact) return exact;
+  const alias = (typeof BC_FIELD_ALIASES !== 'undefined' && BC_FIELD_ALIASES[f.k]) ? BC_FIELD_ALIASES[f.k] : null;
+  if (alias) {
+    const aEl = document.getElementById('f_' + alias);
+    if (aEl) return aEl;
+  }
+  const lk = f.k.toLowerCase();
+  const pane = document.getElementById('lineFormPane');
+  if (!pane) return null;
+  const all = pane.querySelectorAll('[id^="f_"]');
+  for (let i = 0; i < all.length; i++) {
+    if (all[i].id.slice(2).toLowerCase() === lk) return all[i];
+  }
+  return null;
+}
+function syncEditLineMissing(typeId, kind, doScroll, lineIdx) {
+  const pane = document.getElementById('lineFormPane'); if (!pane) return [];
+  pane.querySelectorAll('.edit-req-warn').forEach(el => el.remove());
+  pane.querySelectorAll('.field[data-miss]').forEach(fd => {
+    fd.removeAttribute('data-miss');
+    fd.style.background = ''; fd.style.border = ''; fd.style.borderRadius = ''; fd.style.padding = '';
+  });
+  const missing = [];
+  let firstField = null;
+  editLineReqFields(typeId, kind).forEach(f => {
+    const el = editLineFieldEl(f);
+    const val = el ? el.value : '';
+    if (!val || !String(val).trim()) {
+      missing.push(f.k);
+      const fd = el ? el.closest('.field') : null;
+      if (fd) {
+        fd.setAttribute('data-miss', '1');
+        fd.style.background = 'var(--warning-bg)';
+        fd.style.border = '1px solid var(--warning-line)';
+        fd.style.borderRadius = 'var(--radius-field)';
+        fd.style.padding = '10px 12px';
+        const lbl = fd.querySelector('label');
+        if (lbl) lbl.insertAdjacentHTML('beforeend', '<span class="edit-req-warn" style="float:right;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--warning)">' + ic('alert', 13) + ' Required</span>');
+        if (!firstField) firstField = fd;
+      }
+    }
+  });
+  if (typeof lineIdx === 'number' && CUR_REQ && CUR_REQ.bcIntegration) {
+    const rec = (CUR_REQ.bcIntegration.lines || []).find(x => x.lineIndex === lineIdx && x.status === 'failed');
+    if (rec && rec.errors) {
+      rec.errors.forEach(err => {
+        editLineProblemFieldEls(err.field).forEach(el => {
+          const fd = el ? el.closest('.field') : null;
+          if (!fd || fd.hasAttribute('data-miss')) return;
+          fd.setAttribute('data-miss', 'bc');
+          fd.style.background = 'var(--warning-bg)';
+          fd.style.border = '1px solid var(--warning-line)';
+          fd.style.borderRadius = 'var(--radius-field)';
+          fd.style.padding = '10px 12px';
+          const lbl = fd.querySelector('label');
+          if (lbl) lbl.insertAdjacentHTML('beforeend', '<span class="edit-req-warn" style="float:right;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--warning)">' + ic('alert', 13) + ' Issue to fix</span>');
+          if (!firstField) firstField = fd;
+        });
+      });
+    }
+  }
+  if (doScroll && firstField) {
+    firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return missing;
 }
 function saveEditLine(lineIdx) {
-  const r = CUR_REQ; const ex = r.lines[lineIdx]; const typeId = ex.type, kind = ex.kind || typeKind(typeId), hasCats = groupHasCats(typeId);
-  const missing = [];
-  FORM_FIELDS[kind].forEach(sec => sec.fields.forEach(f => { if (f.sub || !f.req) return; if (f.t === 'cat' && !hasCats) return; let val; if (f.t === 'cat') val = (document.getElementById('f_cat') || {}).value; else if (f.k === 'SKU description 1') val = (document.getElementById('f_title') || {}).value; else val = (document.getElementById('f_' + f.k) || {}).value; if (!val || !String(val).trim()) missing.push(f.k); }));
+  const r = CUR_REQ; const ex = r.lines[lineIdx]; const typeId = ex.type;
+  const scEl = document.getElementById('f_seriesCat');
+  const kind = ex.kind || (scEl && scEl.value ? seriesCatKind(typeId, scEl.value) : typeKind(typeId));
+  const missing = syncEditLineMissing(typeId, kind, true);
   if (missing.length) { toast('Please fill in required fields (' + missing.length + '): ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : ''), false); return; }
   const title = document.getElementById('f_title').value.trim();
   const catEl = document.getElementById('f_cat'); const cat = catEl && catEl.value ? catEl.value : ex.cat;

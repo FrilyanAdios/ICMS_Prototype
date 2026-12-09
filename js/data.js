@@ -229,7 +229,7 @@ let CATEGORIES = [
 
 const MY_REQUESTS = [
   {
-    no: 'REQ-2026-047', due: '—', types: ['Raw materials'], items: 2, status: 'issued', submitted: '26 May 2026', requested: '26 May 2026', approved: '26 May 2026', issued: '27 May 2026',
+    no: 'REQ-2026-047', site: 'bintan', sellable: false, due: '—', types: ['Raw materials'], items: 2, status: 'issued', submitted: '26 May 2026', requested: '26 May 2026', approved: '26 May 2026', issued: '27 May 2026',
     header: { ref: 'EMS-69188B', remarks: 'Replacement parts for BSC line.' },
     hierarchy: [],
     lines: [
@@ -239,7 +239,7 @@ const MY_REQUESTS = [
     activity: [{ t: 'Issued in BC', m: '27 May · Antonitte', s: '2 item records created in Business Central' }, { t: 'Item line edited', m: '26 May · Chua Wira Dirgantara', s: 'Edited “BRACKET MOUNT SS304” · 2 fields changed', changes: [{ f: 'Description 2', from: 'SS304 BRKT', to: 'SS304 BRACKET MNT' }, { f: 'Unit of measure', from: 'PCS', to: 'SET' }] }, { t: 'Email Sent', m: '27 May · System', s: 'Sent to Item Code Manager — code issued in BC' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Editor — item line ready to edit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — item code generated' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Antonitte — daily 1-series review' }, { t: 'Item code generated', m: '26 May · System', s: 'Auto-approved (1-series) — codes generated on submit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — submission received' }, { t: 'Submitted', m: '26 May · Hussein M.' }]
   },
   {
-    no: 'REQ-2026-038', due: '—', types: ['Raw materials'], items: 2, status: 'generated', submitted: '20 May 2026', requested: '20 May 2026', approved: '20 May 2026', issued: '—',
+    no: 'REQ-2026-038', site: 'bintan', sellable: true, due: '—', types: ['Raw materials'], items: 2, status: 'generated', submitted: '20 May 2026', requested: '20 May 2026', approved: '20 May 2026', issued: '—',
     header: { ref: 'EMS-70011', remarks: '' },
     hierarchy: [],
     lines: [
@@ -279,7 +279,7 @@ const MY_REQUESTS = [
     activity: [{ t: 'Revision required', m: '14 May · Indra Setiawan', s: 'Returned to requestor with comments' }, { t: 'Submitted', m: '14 May · Hussein M.' }]
   },
   {
-    no: 'REQ-2026-052', due: '—', types: ['Raw materials'], items: 1, status: 'draft', submitted: '—', requested: '21 May 2026', approved: '—', issued: '—',
+    no: 'REQ-2026-052', site: 'tc', sellable: false, due: '—', types: ['Raw materials'], items: 1, status: 'draft', submitted: '—', requested: '21 May 2026', approved: '—', issued: '—',
     header: { ref: '', remarks: 'Draft — still gathering vendor info.' },
     hierarchy: [],
     lines: [
@@ -420,7 +420,7 @@ const STATUS = {
   pendingfinal: ['Pending Approval (Antonitte)', 'b-wait'],
   revision: ['Revision required', 'b-rev'],
   generated: ['Item code generated', 'b-upd'],
-  bc_partial: ['BC action required', 'b-rev'],
+  bc_partial: ['Issue to fix', 'b-rev'],
   issued: ['Issued in BC', 'b-issued']
 };
 const statusBadge = s => { const x = STATUS[s] || STATUS.pending; return '<span class="badge ' + x[1] + '">' + x[0] + '</span>'; };

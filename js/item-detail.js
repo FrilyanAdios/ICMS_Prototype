@@ -160,6 +160,30 @@ function openLineForm(typeId, idx) {
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="lineSubmitBtn"' + dis + ' onclick="saveLine(\'' + typeId + '\',' + (isEdit ? idx : 'null') + ')">' + (isEdit ? 'Save changes' : 'Add Line') + '</button></div></div>');
   if (isEdit) { setSel('f_cat', ex.cat); for (const k in ex.vals) setSel('f_' + k, ex.vals[k]); }
   bindFormPaneScroll();
+  const pane = document.getElementById('lineFormPane');
+  if (pane) {
+    pane.addEventListener('input', () => syncLineSubmitBtn(typeId));
+    pane.addEventListener('change', () => syncLineSubmitBtn(typeId));
+  }
+  syncLineSubmitBtn(typeId);
+}
+function syncLineSubmitBtn(typeId) {
+  const btn = document.getElementById('lineSubmitBtn'); if (!btn) return;
+  const scEl = document.getElementById('f_seriesCat');
+  if (scEl && !scEl.value) { btn.disabled = true; return; }
+  const seriesCat = scEl ? scEl.value : '';
+  const kind = seriesCat ? seriesCatKind(typeId, seriesCat) : typeKind(typeId), hasCats = groupHasCats(typeId);
+  let missing = false;
+  (FORM_FIELDS[kind] || []).forEach(sec => sec.fields.forEach(f => {
+    if (missing || f.sub || !f.req) return;
+    if (f.t === 'cat' && !hasCats) return;
+    let v;
+    if (f.t === 'cat') v = (document.getElementById('f_cat') || {}).value;
+    else if (f.k === 'SKU description 1') v = (document.getElementById('f_title') || {}).value;
+    else v = (document.getElementById('f_' + f.k) || {}).value;
+    if (!v || !String(v).trim()) missing = true;
+  }));
+  btn.disabled = missing;
 }
 function setSel(id, val) { const el = document.getElementById(id); if (el && el.tagName === 'SELECT') { el.value = val; if (typeof syncSelect === 'function') syncSelect(el); } }
 function saveLine(typeId, idx) {

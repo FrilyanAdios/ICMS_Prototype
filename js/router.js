@@ -3,7 +3,7 @@ const TITLES = { dashboard: 'Dashboard', new: 'New Request', my: 'My Requests', 
 /* ════════ ROUTER ════════ */
 function go(page) {
   if (!TITLES[page]) page = ROLE_INFO[ROLE].home;
-  try { localStorage.setItem('icms.page', page); } catch (e) { }
+  try { sessionStorage.setItem('icms.page', page); sessionStorage.removeItem('icms.subview'); } catch (e) { }
   document.querySelectorAll('.nav-item').forEach(n => { n.classList.toggle('active', n.dataset.page === page); n.toggleAttribute('aria-current', n.dataset.page === page); });
   document.getElementById('pageTitle').textContent = TITLES[page] || '';
   // one primary per region: the New request form owns its submit, so the header action hides there

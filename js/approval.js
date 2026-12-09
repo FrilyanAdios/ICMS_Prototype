@@ -15,21 +15,27 @@ function hierRows(r,opts){
   return r.hierarchy.map((s,idx)=>{
     const cls=s.state==='done'?'done':(s.state==='cur'?'cur':'');
     const icon=s.state==='done'?ic('check',13):(idx+1);
-    const st=s.state==='done'?'<span class="hier-state done">Approved</span>':(s.state==='cur'?'<span class="hier-state cur">Current</span>':'<span class="hier-state">Waiting</span>');
+    const st=s.state==='done'?'<span class="hier-state done">Approved</span>':(s.state==='cur'?'<span class="hier-state cur" style="text-transform:uppercase;letter-spacing:.03em;font-weight:600;color:var(--fg-2)">PENDING</span>':'<span class="hier-state" style="text-transform:uppercase;letter-spacing:.03em;font-weight:600">PENDING</span>');
     let action='';
     if(opts.qi!=null && s.state==='done' && opts.canRevert){
       const mid='hm_'+opts.qi+'_'+idx;
       action='<div class="hmenu-wrap"><button class="hmenu-btn" title="Actions" onclick="toggleHMenu(\''+mid+'\',event)">'+ic('dots',18)+'</button>'+
         '<div class="hmenu" id="'+mid+'"><button class="danger" onclick="stepRevert('+opts.qi+','+idx+')">'+ic('rotate',15)+' Revert / send back to this step…</button></div></div>';
     }
-    return '<div class="hier-step"><span class="hier-dot '+cls+'">'+icon+'</span><div class="hier-info"><div class="hier-name">'+s.name+'</div><div class="hier-role">'+s.role+'</div></div>'+st+action+'</div>';
+    const rowBg = s.state==='cur' ? ' style="background:color-mix(in srgb,var(--warning-bg) 60%,var(--bg));border-radius:var(--radius-field);padding:10px 12px"' : ' style="padding:10px 12px"';
+    return '<div class="hier-step"'+rowBg+'><span class="hier-dot '+cls+'">'+icon+'</span><div class="hier-info"><div class="hier-name">'+s.name+' <span style="font-weight:400;color:var(--fg-2)">('+s.role+')</span></div>'+(s.email?'<div class="hier-role">'+esc(s.email)+'</div>':'')+'</div>'+st+action+'</div>';
   }).join('') + editorStepHTML(r);
 }
 function hierCard(r,opts){
   opts=opts||{};
-  const head=(opts.forceAll)?'<button class="btn btn-sm btn-success" onclick="forceApproveAll('+opts.qi+')">Force approve all</button>':'';
+  const head=(opts.forceAll)
+    ? '<div style="display:inline-flex;align-items:center;gap:8px">' +
+        '<button type="button" class="btn btn-sm" style="border-color:var(--error-line);color:var(--error);background:var(--bg)" onclick="returnCurrent('+opts.qi+')">'+ic('rotate',14)+' Override return</button>' +
+        '<button type="button" class="btn btn-sm btn-success" onclick="forceApproveAll('+opts.qi+')">'+ic('shield',14)+' Force approve all</button>' +
+      '</div>'
+    : '';
   let foot='';
-  if(opts.showApprove){
+  if(opts.showApprove && !opts.forceAll){
     foot='<div class="hier-actions">'+
       (opts.isFinal?'<span class="hier-final">You are the final approver</span>':'<span class="hier-final">Your approval is required</span>')+
       '<div style="display:flex;gap:10px;margin-left:auto">'+
@@ -43,7 +49,8 @@ function hierCard(r,opts){
   const type0=(r.types||[])[0], site0=siteById(r.site)||SITES.find(s=>s.name===r.entity);
   const notif=(type0&&site0)?notifiedFor(type0,site0.id):((seriesByGroup(type0)||{}).reviewer||'');
   const bell=(!r.bulk&&notif)?bellLine(notif,'of this request'):'';
-  return block('Approval hierarchy','shield',hierRows(r,opts)+bell+reqFlowBlock(r)+note+foot,{actions:head});
+  const flowCard = '<section class="block" style="margin-bottom:18px"><div class="block-b">' + reqFlowBlock(r) + '</div></section>';
+  return flowCard + block('Approval hierarchy','shield',hierRows(r,opts)+bell+note+foot,{actions:head});
 }
 function approveCurrent(qi){ const q=QUEUE[qi]; let idx=q.hierarchy.findIndex(s=>s.state==='cur'); if(idx<0) idx=q.hierarchy.length-1; stepApprove(qi,idx); }
 function returnCurrent(qi){ stepReturn(qi,0); }
