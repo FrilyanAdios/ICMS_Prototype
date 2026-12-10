@@ -458,11 +458,18 @@ function openEditLine(lineIdx, focusField) {
       scats.map(c => '<option value="' + esc(c.id) + '"' + (curScat === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('') +
       '</select></div>')
     : '';
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   const effKind = ex.kind || (curScat ? seriesCatKind(typeId, curScat) : null);
   const serShortTitle = 'Series ' + (typeKind(typeId) === 'rm' ? '1' : '2');
-  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head"><div><div class="mt">' + (pending ? 'Fill in details ' : 'Edit item line ') + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + (pending ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.' : 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.') + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
-    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + (pending ? 'Save details' : 'Save changes') + '</button></div></div>');
+  const modalTitle = (canBC && pending) ? 'Fill in details ' : 'Edit item line ';
+  const bannerTxt = (canBC && pending)
+    ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.'
+    : (canBC
+      ? 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.'
+      : 'Edit item-line details to fix typos or update information. The item code itself stays the same.');
+  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head"><div><div class="mt">' + modalTitle + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + bannerTxt + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + ((canBC && pending) ? 'Save details' : 'Save changes') + '</button></div></div>');
   if (!pending) {
     setSel('f_cat', ex.cat);
     const LEGACY_PREFILL = {
@@ -482,13 +489,12 @@ function openEditLine(lineIdx, focusField) {
   else if (ex.cat && ex.cat !== '—') setSel('f_cat', ex.cat);
   if (typeof bindFormPaneScroll === 'function') bindFormPaneScroll();
   const pane = document.getElementById('lineFormPane');
-  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   const bcRec = (canBC && r.bcIntegration && r.bcIntegration.lines) ? (r.bcIntegration.lines || []).find(x => x.lineIndex === lineIdx && x.status === 'failed') : null;
   const missFields = (canBC && typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
     ? bcRequiredFields(typeId, effKind).filter(f => !String(bcFieldValue(ex, f) ?? '').trim())
     : [];
   const isFillMode = canBC && !!(pending || focusField || missFields.length || (bcRec && !bcRec.fixed));
-  if (pane) {
+  if (pane && canBC) {
     pane.addEventListener('input', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
     pane.addEventListener('change', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
   }
@@ -523,7 +529,7 @@ function openEditLine(lineIdx, focusField) {
         }
       }
     }
-    syncEditLineMissing(typeId, effKind, !focusField, lineIdx);
+    if (canBC) syncEditLineMissing(typeId, effKind, !focusField, lineIdx);
     if (focusField) {
       const els = editLineProblemFieldEls(focusField);
       const el = els[0] || null;
@@ -645,10 +651,14 @@ function saveEditLine(lineIdx) {
   const r = CUR_REQ; const ex = r.lines[lineIdx]; const typeId = ex.type;
   const scEl = document.getElementById('f_seriesCat');
   const kind = ex.kind || (scEl && scEl.value ? seriesCatKind(typeId, scEl.value) : typeKind(typeId));
-  const missing = syncEditLineMissing(typeId, kind, true, lineIdx);
-  if (missing.length) { toast('Please fill in required fields (' + missing.length + '): ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : ''), false); return; }
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
+  if (canBC) {
+    const missing = syncEditLineMissing(typeId, kind, true, lineIdx);
+    if (missing.length) { toast('Please fill in required fields (' + missing.length + '): ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : ''), false); return; }
+  }
   const titleEl = document.getElementById('f_title');
   const title = titleEl ? titleEl.value.trim() : (ex.title || '');
+  if (!canBC && !title) { toast('SKU description 1 is required', false); return; }
   const catEl = document.getElementById('f_cat'); const cat = catEl && catEl.value ? catEl.value : ex.cat;
   const vals = Object.assign({}, ex.vals || {});
   document.querySelectorAll('[id^="f_"]').forEach(el => {

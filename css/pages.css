@@ -488,19 +488,22 @@ textarea.input {
    }
 }
 
-.chev {
-   transition: .2s;
-   color: var(--fg-3)
+.chev,
+.line-bar > .ic:last-child {
+   transition: transform .2s;
+   color: var(--fg-3);
+   flex-shrink: 0
 }
 
-.line.open .chev {
+.line.open .chev,
+.line.open .line-bar > .ic:last-child {
    transform: rotate(180deg)
 }
 
 .line-body {
    display: none;
-   padding: 2px var(--sp-4) var(--sp-4);
-   border-top: 1px solid var(--border-2)
+   padding: var(--sp-3) var(--sp-4) var(--sp-4);
+   border-top: 0
 }
 
 .line.open .line-body {

@@ -41,7 +41,8 @@ function toggleActCard(btn, forceOpen) {
   const open = forceOpen !== undefined ? forceOpen : (body.style.display === 'none');
   body.style.display = open ? 'block' : 'none';
   const bb = body.closest('.block-b'); if (bb) bb.style.display = open ? '' : 'none';
-  if (btn) btn.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
+  const chev = btn && btn.id === 'actCardChev' ? btn : document.getElementById('actCardChev');
+  if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
 }
 function activityLogCard(a) {
   const list = Array.isArray(a) ? a : [];
@@ -49,10 +50,11 @@ function activityLogCard(a) {
     '<div id="qActBody" style="display:none">' +
       '<div class="timeline" id="qTimelineBox">' + activityHTML(list, null, 'status') + '</div>' +
     '</div>',
-    { bodyCls: 'act-collapsed-b', actions: '<div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">' +
-      '<select id="actFilterSel" onchange="document.getElementById(\'qTimelineBox\').innerHTML=activityHTML(CUR_REQ.activity, null, this.value);toggleActCard(document.getElementById(\'actCardChev\'), true)" style="height:30px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);color:var(--fg);font-family:var(--font);font-size:var(--fs-label);padding:0 10px;cursor:pointer;width:auto"><option value="status">Archived &amp; Status</option><option value="code">Code updates</option><option value="email">Emails</option><option value="edit">Item edits</option></select>' +
-      '<button type="button" id="actCardChev" aria-label="Expand activity log" title="Expand / collapse" onclick="toggleActCard(this)" style="border:0;background:transparent;padding:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-2);cursor:pointer;transition:transform .15s;transform:rotate(-90deg);flex-shrink:0">' + ic('chev', 16) + '</button>' +
+    { bodyCls: 'act-collapsed-b', actions: '<div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;padding-right:4px" onclick="event.stopPropagation()">' +
+      '<select id="actFilterSel" onchange="document.getElementById(\'qTimelineBox\').innerHTML=activityHTML(CUR_REQ.activity, null, this.value);toggleActCard(document.getElementById(\'actCardChev\'), true)" style="height:32px;border:1px solid var(--border-input);border-radius:var(--radius-field);background:var(--bg) url(\'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2214%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%234d4d4f%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path d=%22m6 9 6 6 6-6%22/></svg>\') no-repeat right 10px center;appearance:none;-webkit-appearance:none;color:var(--fg);font-family:var(--font);font-size:var(--fs-label);padding:0 32px 0 12px;cursor:pointer;width:auto"><option value="status">Archived &amp; Status</option><option value="code">Code updates</option><option value="email">Emails</option><option value="edit">Item edits</option></select>' +
+      '<button type="button" id="actCardChev" aria-label="Expand activity log" title="Expand / collapse" onclick="toggleActCard(this)" style="border:0;background:transparent;width:30px;height:30px;padding:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-2);cursor:pointer;transition:transform .2s;transform:rotate(0deg);flex-shrink:0">' + ic('chev', 16) + '</button>' +
     '</div>' }
-  ).replace('class="block-b act-collapsed-b"', 'class="block-b" style="display:none"');
+  ).replace('class="block-h"', 'class="block-h" style="cursor:pointer" onclick="toggleActCard(document.getElementById(\'actCardChev\'))"')
+   .replace('class="block-b act-collapsed-b"', 'class="block-b" style="display:none"');
 }
 function actToggle(id) { const el = document.getElementById(id); if (!el) return; const open = el.style.display === 'none'; el.style.display = open ? 'block' : 'none'; const c = document.getElementById('chev_' + id); if (c) c.style.transform = open ? 'rotate(180deg)' : ''; }

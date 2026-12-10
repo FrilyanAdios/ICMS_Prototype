@@ -23,7 +23,7 @@ function queueAction(q, i) {
   }
   return '';
 }
-function roNote(msg) { return '<div class="card card-pad" style="display:flex;gap:10px;align-items:flex-start">' + ic('info', 16) + '<div style="font-size:var(--fs-body);color:var(--fg-2)">' + msg + '</div></div>'; }
+function roNote(msg) { return '<div class="banner" style="margin:0">' + ic('info', 16) + '<div>' + msg + '</div></div>'; }
 let queueFilter = 'all', queueQuery = '', queueTypeF = 'all', queueSiteF = 'all', queuePage = 1, queuePer = 10;
 let qFilterOpen = false, qFilterCat = 'Status', qFilterQ = '';
 const Q_FILTER_CATS = ['Status', 'Type', 'Series Category', 'Bulk Request', 'Sellable', 'Site', 'Requestor'];
@@ -284,7 +284,7 @@ function review(i) {
     '</div></section>';
   const pt = document.getElementById('pageTitle');
   if (pt) pt.innerHTML = '<button type="button" class="btn btn-sm" onclick="go(\'pending\')">' + ic('aleft', 15) + ' Back to Request Queue</button>';
-  const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && canViewBC;
+  const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && canBC;
   const topSection = '<div style="margin-bottom:18px">' + itemDetailCard({ withBC: hasUnifiedBC, qi: i }) + '</div>' +
     (!hasUnifiedBC && codePanel ? '<div style="margin-bottom:18px">' + codePanel + '</div>' : '');
   setView(detailHeaderHTML(q) +
