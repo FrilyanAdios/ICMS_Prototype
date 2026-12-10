@@ -23,19 +23,17 @@ function detailHeaderHTML(r) {
 function itemDetailCard(opts) {
   opts = opts || {};
   const hasBC = opts.withBC && CUR_REQ && typeof bcCodeInnerHTML === 'function';
-  if (!hasBC) ITEM_VIEW_TAB = 'item';
+  if (!hasBC || ITEM_VIEW_TAB === 'create') ITEM_VIEW_TAB = 'item';
   ITEM_VIEW_QI = hasBC ? opts.qi : null;
   const issued = CUR_REQ && CUR_REQ.status === 'issued';
-  const isUpdateMode = CUR_REQ && (CUR_REQ.status === 'issued' || CUR_REQ.status === 'bc_partial');
   const logCnt = (CUR_REQ && CUR_REQ.bcIntegration && CUR_REQ.bcIntegration.log) ? CUR_REQ.bcIntegration.log.length : (issued ? 1 : 0);
   const bcBtns = hasBC
     ? '<div class="viewsw" style="margin-right:4px">' +
     '<button type="button" class="' + (ITEM_VIEW_TAB === 'item' ? 'active' : '') + '" style="' + (ITEM_VIEW_TAB === 'item' ? 'background:var(--bg);color:var(--primary);box-shadow:var(--shadow-sm)' : '') + '" onclick="setItemViewTab(\'item\')">Item</button>' +
-    '<button type="button" class="' + (ITEM_VIEW_TAB === 'create' ? 'active' : '') + '" style="' + (ITEM_VIEW_TAB === 'create' ? 'background:var(--bg);color:var(--primary);box-shadow:var(--shadow-sm)' : '') + '" onclick="setItemViewTab(\'create\')">' + (isUpdateMode ? 'Update BC data' : 'Create in BC') + '</button>' +
     '<button type="button" class="' + (ITEM_VIEW_TAB === 'log' ? 'active' : '') + '" style="' + (ITEM_VIEW_TAB === 'log' ? 'background:var(--bg);color:var(--primary);box-shadow:var(--shadow-sm)' : '') + '" onclick="setItemViewTab(\'log\')">BC log (' + logCnt + ')</button>' +
     '</div>'
     : '';
-  const cardTitle = ITEM_VIEW_TAB === 'create' ? (isUpdateMode ? 'Update BC data' : 'Create in BC') : (ITEM_VIEW_TAB === 'log' ? 'BC log' : 'Item');
+  const cardTitle = ITEM_VIEW_TAB === 'log' ? 'BC log' : 'Item';
   return block(cardTitle, 'list', '<div id="itemDetailBox" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>', {
     id: 'unifiedItemCard',
     style: 'width:100%;display:flex;flex-direction:column',
@@ -89,12 +87,15 @@ function renderItemDetail() {
   }
   const types = r.types || [];
   if (!detailTab || !types.includes(detailTab)) detailTab = types[0];
-  let html = '';
+  /* Create in BC is merged into the Item tab: BC status header (desc, banner, stats, issues) above the lines, push action below. */
+  const withBC = ITEM_VIEW_QI != null && typeof bcpUnifiedHeaderHTML === 'function';
+  let html = withBC ? bcpUnifiedHeaderHTML(r, ITEM_VIEW_QI) : '';
   if (types.length) html += '<div class="tabs">' + types.map(t => { const n = r.lines.filter(l => l.type === t).length; return '<div class="tab ' + (t === detailTab ? 'active' : '') + '" onclick="setDetailTab(\'' + t + '\')">' + typeShort(t) + (n ? ' (' + n + ')' : '') + '</div>'; }).join('') + '</div>';
   let num = 0, rows = '';
   r.lines.forEach((l, j) => { if (l.type === detailTab) { num++; rows += lineCard(l, j, num, true); } });
   const body = rows || '<div class="empty">No item lines for this type.</div>';
   html += rows ? '<div class="lines-scroll" style="max-height:655px;overflow-y:auto;padding:0 6px 0 0;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;gap:8px">' + body + '</div>' : body;
+  if (withBC) html += bcpUnifiedFooterHTML(r, ITEM_VIEW_QI);
   box.innerHTML = html;
 }
 function setDetailTab(t) { detailTab = t; renderItemDetail(); }

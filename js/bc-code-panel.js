@@ -256,6 +256,16 @@ function bcpToggleWarnMore(btn) {
   const moreLabel = btn.getAttribute('data-more') || 'Show more';
   btn.textContent = open ? moreLabel : 'Show less';
 }
+/* Summary card on the Item tab: tinted status head + four count tiles. Zero counts are muted so the live ones stand out. */
+function bcpSummaryHTML(tone, icon, title, sub, chip, stats) {
+  return '<div class="bcp-sum ' + tone + '" role="status">' +
+    '<div class="bcp-sum-head"><span class="bcp-sum-ic">' + ic(icon, 18) + '</span>' +
+    '<div class="bcp-sum-txt"><b>' + title + '</b><span>' + sub + '</span></div>' + (chip || '') + '</div>' +
+    '<div class="bcp-sum-stats">' + stats.map(([n, label, dot]) =>
+      '<div class="bcp-sum-stat"><div class="bcp-sum-num' + (n ? '' : ' zero') + '">' + n + '</div>' +
+      '<div class="bcp-sum-lbl"><span class="bcp-sum-dot" style="background:' + dot + '"></span>' + label + '</div></div>').join('') +
+    '</div></div>';
+}
 function bcpUnifiedHeaderHTML(q, qi) {
   const st = bcpState(q);
   const n = st.a.total;
@@ -300,25 +310,38 @@ function bcpUnifiedHeaderHTML(q, qi) {
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + esc(l.code || '—') + '</span><span class="badge" style="background:var(--bg);border:1px solid var(--error-line);color:var(--error)">' + errs.length + ' issue to fix</span></div>' +
         '</div>' +
         errList +
+        '<div style="font-size:var(--fs-label);color:var(--fg-2);margin:10px 0 8px">Fix the line with Fill in details, save it, then send again. BC kept its previous values for this item.</div>' +
+        '<div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;background:var(--bg)">' +
+          '<table class="bcp-table" style="margin:0"><thead><tr><th style="width:36%">Field</th><th style="width:34%">Previous (last BC sync)</th><th style="width:30%">New</th></tr></thead><tbody>' +
+          errs.map(e => {
+            const curVal = (typeof bcFieldValue === 'function') ? bcFieldValue(l, { k: e.field }) : ((l.vals && l.vals[e.field]) || '');
+            return '<tr style="border-top:1px solid var(--border)"><td>' + esc(e.field) + '</td><td style="color:var(--error);font-style:italic">Empty</td><td style="font-weight:600;color:var(--fg)">' + esc(curVal || '—') + '</td></tr>';
+          }).join('') +
+          '</tbody></table>' +
+        '</div>' +
       '</div>';
     }).join('');
     const showMoreBtn = failRows.length > 2
       ? '<button type="button" class="btn btn-sm" style="margin-top:4px" data-more="Show more (' + (failRows.length - 2) + ' more items)" onclick="bcpToggleWarnMore(this)">Show more (' + (failRows.length - 2) + ' more items)</button>'
       : '';
     return '<div class="bcp" style="margin-bottom:14px">' +
-      '<div class="bcp-banner" role="status" style="background:var(--error-bg);border-color:var(--error-line)">' + ic('alert', 16) + '<div><b style="color:var(--error)">' + bcPlural(failCnt, 'line') + ' has an issue to fix</b>Fix the incompatible fields below using Fill in details, then send again.</div></div>' +
-      '<div class="bcp-stats"><div class="bcp-stat"><b>' + notYetCnt + '</b>Not sent yet</div><div class="bcp-stat ok"><b>' + okCnt + '</b>Created in BC</div><div class="bcp-stat"><b>0</b>Updated</div><div class="bcp-stat"><b style="color:var(--error)">' + failCnt + '</b>Issue to fix</div></div>' +
+      bcpSummaryHTML('err', 'alert', bcPlural(failCnt, 'line') + ' ' + (failCnt === 1 ? 'has' : 'have') + ' an issue to fix', 'Business Central rejected some values. Fix them below with Fill in details, then send again.',
+        '<span class="badge" style="background:var(--bg);color:var(--error);border:1px solid var(--error-line)">' + failCnt + ' to fix</span>',
+        [[notYetCnt, 'Not sent yet', 'var(--fg-4)'], [okCnt, 'Created in BC', 'var(--success-solid)'], [0, 'Updated', 'var(--info)'], [failCnt, 'Issue to fix', 'var(--error)']]) +
       '<div id="bcpWarnBox" data-expanded="0" style="margin-top:10px">' + issueCards + showMoreBtn + '</div>' +
     '</div>';
   }
   if (st.issued) {
     return '<div class="bcp" style="margin-bottom:14px">' +
-      '<div class="bcp-banner ok" role="status">' + ic('checkc', 16) + '<div><b>Every line is in sync with Business Central</b>All ' + n + ' items have been created in Business Central. Editing a line saves it in ICMS first.</div></div>' +
-      '<div class="bcp-stats"><div class="bcp-stat"><b>0</b>Not sent yet</div><div class="bcp-stat ok"><b>' + n + '</b>Created in BC</div><div class="bcp-stat"><b>0</b>Updated</div><div class="bcp-stat"><b>0</b>Issue to fix</div></div>' +
+      bcpSummaryHTML('ok', 'checkc', 'Every line is in sync with Business Central', 'All ' + bcPlural(n, 'item') + ' are created in BC. Edits are saved in ICMS first, then sent with Send data to BC.',
+        '<span class="badge b-approved">' + ic('check', 12) + ' In sync</span>',
+        [[0, 'Not sent yet', 'var(--fg-4)'], [n, 'Created in BC', 'var(--success-solid)'], [0, 'Updated', 'var(--info)'], [0, 'Issue to fix', 'var(--error)']]) +
     '</div>';
   }
   return '<div class="bcp" style="margin-bottom:14px">' +
-    '<div class="bcp-stats"><div class="bcp-stat"><b>' + n + '</b>Not sent yet</div><div class="bcp-stat"><b>0</b>Created in BC</div><div class="bcp-stat"><b>0</b>Updated</div><div class="bcp-stat"><b>0</b>Issue to fix</div></div>' +
+    bcpSummaryHTML('', 'send', bcPlural(n, 'item') + ' will be sent to Business Central', 'ICMS checks each value against BC first. Items that pass are created; anything BC rejects is listed here to fix and send again.',
+      st.blocked.length ? '<span class="badge b-wait">' + st.blocked.length + ' incomplete</span>' : '<span class="badge b-approved">' + ic('check', 12) + ' Ready to send</span>',
+      [[n, 'Not sent yet', 'var(--fg-4)'], [0, 'Created in BC', 'var(--success-solid)'], [0, 'Updated', 'var(--info)'], [0, 'Issue to fix', 'var(--error)']]) +
   '</div>';
 }
 function bcpUnifiedFooterHTML(q, qi) {
