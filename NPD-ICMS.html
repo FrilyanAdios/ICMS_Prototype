@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/bc-modal.css?v=20261202f">
   <link rel="stylesheet" href="css/bc-integration.css?v=20261202f">
   <link rel="stylesheet" href="css/bc-code-panel.css?v=20261209g">
+  <link rel="stylesheet" href="css/phase3-bc.css?v=20261210a">
 </head>
 
 <body>
@@ -76,9 +77,10 @@
       <div class="rd-seg" id="roleSwitch">
         <button data-role="requestor" class="active" onclick="setRole('requestor')">Requestor</button>
         <button data-role="approver" onclick="setRole('approver')">Approver</button>
-        <button data-role="admin" onclick="setRole('admin')">Admin</button>
+        <button data-role="admin" onclick="setRole('admin')">BC Admin</button>
         <button data-role="superadmin" onclick="setRole('superadmin')">System Admin</button>
         <button data-role="editor" onclick="setRole('editor')">Editor</button>
+        <button data-role="entity" onclick="setRole('entity')">Entity Admin</button>
       </div>
       <button type="button" class="rd-hide" id="rdHide" onclick="toggleDock()" title="Hide"
         aria-label="Hide demo view"></button>
@@ -113,6 +115,7 @@
   <script src="js/bc-precheck.js?v=20261209h"></script>
   <script src="js/bc-integration.js?v=20261202f"></script>
   <script src="js/bc-code-panel.js?v=20261209h"></script>
+  <script src="js/phase3-bc.js?v=20261210a"></script>
   <script src="js/archive.js?v=20261202g"></script>
   <script src="js/categories.js?v=20261202g"></script>
   <script src="js/series.js?v=20261202g"></script>

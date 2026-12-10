@@ -34,10 +34,12 @@ function itemDetailCard(opts) {
     '</div>'
     : '';
   const cardTitle = ITEM_VIEW_TAB === 'log' ? 'BC log' : 'Item';
+  const canCoEd = typeof hasPerm !== 'function' || hasPerm('assignCoEditor');
+  const coEdBtn = canCoEd ? '<button type="button" class="btn btn-sm" onclick="openAssignCoEditors()">' + ic('users', 14) + ' Assign editor</button>' : '';
   return block(cardTitle, 'list', '<div id="itemDetailBox" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>', {
     id: 'unifiedItemCard',
     style: 'width:100%;display:flex;flex-direction:column',
-    actions: '<div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + bcBtns + '<button type="button" class="btn btn-sm" onclick="openAssignCoEditors()">' + ic('users', 14) + ' Assign editor</button></div>'
+    actions: (bcBtns || coEdBtn) ? '<div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + bcBtns + coEdBtn + '</div>' : ''
   });
 }
 function setItemViewTab(tab) {
@@ -55,6 +57,7 @@ const CO_EDITOR_OPTS = [
   'Wisnu Aditya Samiadji · Editor'
 ];
 function openAssignCoEditors() {
+  if (typeof hasPerm === 'function' && !hasPerm('assignCoEditor')) { toast('You do not have permission to assign co-editors', false); return; }
   const r = CUR_REQ; if (!r) return;
   r.coEditors = r.coEditors || [];
   renderCoEditorModal();
@@ -90,7 +93,7 @@ function renderItemDetail() {
   /* Create in BC is merged into the Item tab: BC status header (desc, banner, stats, issues) above the lines, push action below. */
   const withBC = ITEM_VIEW_QI != null && typeof bcpUnifiedHeaderHTML === 'function';
   let html = withBC ? bcpUnifiedHeaderHTML(r, ITEM_VIEW_QI) : '';
-  if (types.length) html += '<div class="tabs">' + types.map(t => { const n = r.lines.filter(l => l.type === t).length; return '<div class="tab ' + (t === detailTab ? 'active' : '') + '" onclick="setDetailTab(\'' + t + '\')">' + typeShort(t) + (n ? ' (' + n + ')' : '') + '</div>'; }).join('') + '</div>';
+  if (types.length > 1) html += '<div class="tabs">' + types.map(t => { const n = r.lines.filter(l => l.type === t).length; return '<div class="tab ' + (t === detailTab ? 'active' : '') + '" onclick="setDetailTab(\'' + t + '\')">' + typeShort(t) + (n ? ' (' + n + ')' : '') + '</div>'; }).join('') + '</div>';
   let num = 0, rows = '';
   r.lines.forEach((l, j) => { if (l.type === detailTab) { num++; rows += lineCard(l, j, num, true); } });
   const body = rows || '<div class="empty">No item lines for this type.</div>';

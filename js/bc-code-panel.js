@@ -184,7 +184,7 @@ function bcpPartialRows(q) {
         '<div style="padding-left:28px">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
         '<button type="button" onclick="bcpToggleValid(\'' + uid + '\',this)" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--primary);border-radius:var(--radius-field);background:var(--bg);color:var(--primary);font-size:var(--fs-label);font-weight:500;cursor:pointer">' + ic('list', 13) + ' <span>Show valid values</span> ' + ic('chev', 13) + '</button>' +
-        '<button type="button" class="btn btn-sm btn-primary" onclick="event.stopPropagation();openEditLine(' + rec.lineIndex + ',\'' + esc(e.field).replace(/'/g, '\\\'') + '\')">Fill in details</button>' +
+        '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + rec.lineIndex + ',\'' + esc(e.field).replace(/'/g, '\\\'') + '\')">Fill in details</button>' +
         '</div>' +
         '<div id="' + uid + '" style="display:none;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);overflow:hidden">' +
         '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border)">' + ic('search', 14) + '<input type="text" placeholder="Search code or name…" oninput="bcpFilterValid(\'' + uid + '\',this.value)" style="border:0;outline:none;width:100%;font-size:var(--fs-sub);background:transparent;color:var(--fg)"></div>' +
@@ -219,7 +219,7 @@ function bcpPartialRows(q) {
 }
 function bcCodeInnerHTML(q, qi, tab) {
   const st = bcpState(q);
-  const canAct = ['admin', 'superadmin'].includes(ROLE);
+  const canAct = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   const n = st.a.total;
   if (tab === 'log') {
     return '<p class="bcp-desc">Every push to Business Central and every change to BC data creates a new log entry. Created records are locked and never overwritten; changes are recorded here with previous and new values.</p>' + bcpLogTable(q, st);
@@ -266,6 +266,66 @@ function bcpSummaryHTML(tone, icon, title, sub, chip, stats) {
       '<div class="bcp-sum-lbl"><span class="bcp-sum-dot" style="background:' + dot + '"></span>' + label + '</div></div>').join('') +
     '</div></div>';
 }
+function bcpLineIssueBoxHTML(l, rec) {
+  const errs = (rec && rec.errors) || [];
+  if (!errs.length) return '';
+  if (rec.fixed) {
+    return '<div style="padding:12px;border:1px solid var(--success-line);border-radius:var(--radius-field);background:var(--success-bg);margin-bottom:14px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + esc(l.code || '—') + '</span><span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span></div>' +
+      '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + rec.lineIndex + ')">Edit</button>' +
+      '</div>' +
+      '<div style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:10px">All ' + errs.length + ' issue' + (errs.length === 1 ? '' : 's') + ' on this line have been updated in ICMS. Click <b>Send data to BC</b> below to push these changes to Business Central.</div>' +
+      '<div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;background:var(--bg)">' +
+      '<table class="bcp-table" style="margin:0"><thead><tr><th style="width:36%">Field</th><th style="width:34%">Previous (rejected)</th><th style="width:30%">Updated (ICMS)</th></tr></thead><tbody>' +
+      errs.map(e => {
+        const mapped = (typeof BC_PROBLEM_FIELD_MAP !== 'undefined' && BC_PROBLEM_FIELD_MAP[e.field]) ? BC_PROBLEM_FIELD_MAP[e.field][0] : e.field;
+        const curVal = (typeof bcFieldValue === 'function') ? bcFieldValue(l, { k: mapped }) : ((l.vals && (l.vals[mapped] || l.vals[e.field])) || '');
+        return '<tr style="border-top:1px solid var(--border)"><td>' + esc(e.field) + '</td><td style="color:var(--fg-3)">' + esc(e.problem || 'Rejected') + '</td><td style="font-weight:600;color:var(--success)">' + esc(curVal || 'Updated') + '</td></tr>';
+      }).join('') +
+      '</tbody></table></div></div>';
+  }
+  const errList = errs.map((e, idx) => {
+    const uid = 'bcpVal_' + rec.lineIndex + '_' + idx;
+    const vals = bcpValidValuesFor(e.field);
+    return '<div style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);margin-bottom:8px">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
+      '<div style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--fg);font-size:var(--fs-body)">' +
+      '<span style="width:20px;height:20px;border-radius:999px;background:var(--error-bg);color:var(--error);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' + (idx + 1) + '</span>' +
+      '<span>' + esc(e.field) + '</span>' +
+      '</div>' +
+      '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + rec.lineIndex + ',\'' + esc(e.field).replace(/'/g, '\\\'') + '\')">Fill in details</button>' +
+      '</div>' +
+      '<div style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:6px;padding-left:28px">' + esc(e.problem) + '</div>' +
+      '<div style="padding-left:28px">' +
+      '<button type="button" onclick="bcpToggleValid(\'' + uid + '\',this)" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--primary);border-radius:var(--radius-field);background:var(--bg);color:var(--primary);font-size:var(--fs-label);font-weight:500;cursor:pointer">' + ic('list', 13) + ' <span>Show valid values</span> ' + ic('chev', 13) + '</button>' +
+      '<div id="' + uid + '" style="display:none;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);overflow:hidden">' +
+      '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border)">' + ic('search', 14) + '<input type="text" placeholder="Search code or name…" oninput="bcpFilterValid(\'' + uid + '\',this.value)" style="border:0;outline:none;width:100%;font-size:var(--fs-sub);background:transparent;color:var(--fg)"></div>' +
+      '<div class="bcp-val-cnt" style="padding:6px 12px;font-size:var(--fs-label);color:var(--fg-3)">' + vals.length + ' values</div>' +
+      '<div style="max-height:170px;overflow-y:auto;padding:0 12px 8px">' +
+      vals.map(([c, nm]) => '<div class="bcp-val-row" data-q="' + esc((c + ' ' + nm).toLowerCase()) + '" style="padding:4px 0;font-size:var(--fs-sub)"><b style="color:var(--fg)">' + esc(c) + '</b>' + (nm ? ' <span style="color:var(--fg-2);margin-left:8px">' + esc(nm) + '</span>' : '') + '</div>').join('') +
+      '</div>' +
+      '<div style="padding:8px 12px;border-top:1px solid var(--border);font-size:var(--fs-label);color:var(--fg-3)">Use one of these on the item. If the field is a dropdown, a System Admin can correct its options under Admin → Series.</div>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+  }).join('');
+  return '<div style="padding:12px;border:1px solid var(--error-line);border-radius:var(--radius-field);background:var(--error-bg);margin-bottom:14px">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + esc(l.code || '—') + '</span><span class="badge" style="background:var(--bg);border:1px solid var(--error-line);color:var(--error)">' + errs.length + ' issue to fix</span></div>' +
+    '</div>' +
+    errList +
+    '<div style="font-size:var(--fs-label);color:var(--fg-2);margin:10px 0 8px">Fix the line with Fill in details, save it, then send again. BC kept its previous values for this item.</div>' +
+    '<div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;background:var(--bg)">' +
+    '<table class="bcp-table" style="margin:0"><thead><tr><th style="width:36%">Field</th><th style="width:34%">Previous (last BC sync)</th><th style="width:30%">New</th></tr></thead><tbody>' +
+    errs.map(e => {
+      const curVal = (typeof bcFieldValue === 'function') ? bcFieldValue(l, { k: e.field }) : ((l.vals && l.vals[e.field]) || '');
+      return '<tr style="border-top:1px solid var(--border)"><td>' + esc(e.field) + '</td><td style="color:var(--error);font-style:italic">Empty</td><td style="font-weight:600;color:var(--fg)">' + esc(curVal || '—') + '</td></tr>';
+    }).join('') +
+    '</tbody></table>' +
+    '</div>' +
+    '</div>';
+}
 function bcpUnifiedHeaderHTML(q, qi) {
   const st = bcpState(q);
   const n = st.a.total;
@@ -274,75 +334,34 @@ function bcpUnifiedHeaderHTML(q, qi) {
     const okCnt = rows.filter(x => x.status === 'success').length;
     const failRows = rows.filter(x => x.status === 'failed');
     const failCnt = failRows.length;
+    const fixedCnt = failRows.filter(x => x.fixed).length;
+    const unfixedCnt = failCnt - fixedCnt;
     const notYetCnt = Math.max(0, n - okCnt - failCnt);
-    const issueCards = failRows.map((rec, rIdx) => {
-      const l = q.lines[rec.lineIndex] || {};
-      const errs = rec.errors || [];
-      const extraCls = rIdx >= 2 ? ' bcp-warn-extra' : '';
-      const extraHide = rIdx >= 2 ? 'display:none;' : '';
-      const errList = errs.map((e, idx) => {
-        const uid = 'bcpVal_' + rec.lineIndex + '_' + idx;
-        const vals = bcpValidValuesFor(e.field);
-        return '<div style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);margin-bottom:8px">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">' +
-            '<div style="display:flex;align-items:center;gap:8px;font-weight:600;color:var(--fg);font-size:var(--fs-body)">' +
-              '<span style="width:20px;height:20px;border-radius:999px;background:var(--error-bg);color:var(--error);font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' + (idx + 1) + '</span>' +
-              '<span>' + esc(e.field) + '</span>' +
-            '</div>' +
-            '<button type="button" class="btn btn-sm btn-primary" onclick="event.stopPropagation();openEditLine(' + rec.lineIndex + ',\'' + esc(e.field).replace(/'/g, '\\\'') + '\')">Fill in details</button>' +
-          '</div>' +
-          '<div style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:6px;padding-left:28px">' + esc(e.problem) + '</div>' +
-          '<div style="padding-left:28px">' +
-            '<button type="button" onclick="bcpToggleValid(\'' + uid + '\',this)" style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--primary);border-radius:var(--radius-field);background:var(--bg);color:var(--primary);font-size:var(--fs-label);font-weight:500;cursor:pointer">' + ic('list', 13) + ' <span>Show valid values</span> ' + ic('chev', 13) + '</button>' +
-            '<div id="' + uid + '" style="display:none;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);overflow:hidden">' +
-              '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border)">' + ic('search', 14) + '<input type="text" placeholder="Search code or name…" oninput="bcpFilterValid(\'' + uid + '\',this.value)" style="border:0;outline:none;width:100%;font-size:var(--fs-sub);background:transparent;color:var(--fg)"></div>' +
-              '<div class="bcp-val-cnt" style="padding:6px 12px;font-size:var(--fs-label);color:var(--fg-3)">' + vals.length + ' values</div>' +
-              '<div style="max-height:170px;overflow-y:auto;padding:0 12px 8px">' +
-                vals.map(([c, nm]) => '<div class="bcp-val-row" data-q="' + esc((c + ' ' + nm).toLowerCase()) + '" style="padding:4px 0;font-size:var(--fs-sub)"><b style="color:var(--fg)">' + esc(c) + '</b>' + (nm ? ' <span style="color:var(--fg-2);margin-left:8px">' + esc(nm) + '</span>' : '') + '</div>').join('') +
-              '</div>' +
-              '<div style="padding:8px 12px;border-top:1px solid var(--border);font-size:var(--fs-label);color:var(--fg-3)">Use one of these on the item. If the field is a dropdown, a System Admin can correct its options under Admin → Series.</div>' +
-            '</div>' +
-          '</div>' +
+    if (unfixedCnt === 0 && fixedCnt > 0) {
+      return '<div class="bcp" style="margin-bottom:14px">' +
+        bcpSummaryHTML('ok', 'checkc', 'All ' + bcPlural(fixedCnt, 'line') + ' fixed — ready to send to Business Central', 'Updated values are saved in ICMS. Click Send data to BC below to push them to Business Central.',
+          '<span class="badge b-approved">' + ic('check', 12) + ' Ready to send</span>',
+          [[notYetCnt, 'Not sent yet', 'var(--fg-4)'], [okCnt, 'Created in BC', 'var(--success-solid)'], [fixedCnt, 'Ready to send', 'var(--info)'], [0, 'Issue to fix', 'var(--error)']]) +
         '</div>';
-      }).join('');
-      return '<div class="' + extraCls + '" style="' + extraHide + 'padding:12px;border:1px solid var(--error-line);border-radius:var(--radius-field);background:var(--error-bg);margin-bottom:8px">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
-          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + esc(l.code || '—') + '</span><span class="badge" style="background:var(--bg);border:1px solid var(--error-line);color:var(--error)">' + errs.length + ' issue to fix</span></div>' +
-        '</div>' +
-        errList +
-        '<div style="font-size:var(--fs-label);color:var(--fg-2);margin:10px 0 8px">Fix the line with Fill in details, save it, then send again. BC kept its previous values for this item.</div>' +
-        '<div style="border:1px solid var(--border);border-radius:var(--radius-field);overflow:hidden;background:var(--bg)">' +
-          '<table class="bcp-table" style="margin:0"><thead><tr><th style="width:36%">Field</th><th style="width:34%">Previous (last BC sync)</th><th style="width:30%">New</th></tr></thead><tbody>' +
-          errs.map(e => {
-            const curVal = (typeof bcFieldValue === 'function') ? bcFieldValue(l, { k: e.field }) : ((l.vals && l.vals[e.field]) || '');
-            return '<tr style="border-top:1px solid var(--border)"><td>' + esc(e.field) + '</td><td style="color:var(--error);font-style:italic">Empty</td><td style="font-weight:600;color:var(--fg)">' + esc(curVal || '—') + '</td></tr>';
-          }).join('') +
-          '</tbody></table>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-    const showMoreBtn = failRows.length > 2
-      ? '<button type="button" class="btn btn-sm" style="margin-top:4px" data-more="Show more (' + (failRows.length - 2) + ' more items)" onclick="bcpToggleWarnMore(this)">Show more (' + (failRows.length - 2) + ' more items)</button>'
-      : '';
+    }
     return '<div class="bcp" style="margin-bottom:14px">' +
-      bcpSummaryHTML('err', 'alert', bcPlural(failCnt, 'line') + ' ' + (failCnt === 1 ? 'has' : 'have') + ' an issue to fix', 'Business Central rejected some values. Fix them below with Fill in details, then send again.',
-        '<span class="badge" style="background:var(--bg);color:var(--error);border:1px solid var(--error-line)">' + failCnt + ' to fix</span>',
-        [[notYetCnt, 'Not sent yet', 'var(--fg-4)'], [okCnt, 'Created in BC', 'var(--success-solid)'], [0, 'Updated', 'var(--info)'], [failCnt, 'Issue to fix', 'var(--error)']]) +
-      '<div id="bcpWarnBox" data-expanded="0" style="margin-top:10px">' + issueCards + showMoreBtn + '</div>' +
-    '</div>';
+      bcpSummaryHTML('err', 'alert', bcPlural(unfixedCnt, 'line') + ' ' + (unfixedCnt === 1 ? 'has' : 'have') + ' an issue to fix', 'Business Central rejected some values. Open the flagged line below to fix with Fill in details, then send again.',
+        '<span class="badge" style="background:var(--bg);color:var(--error);border:1px solid var(--error-line)">' + unfixedCnt + ' to fix</span>',
+        [[notYetCnt, 'Not sent yet', 'var(--fg-4)'], [okCnt, 'Created in BC', 'var(--success-solid)'], [fixedCnt, 'Updated', 'var(--info)'], [unfixedCnt, 'Issue to fix', 'var(--error)']]) +
+      '</div>';
   }
   if (st.issued) {
     return '<div class="bcp" style="margin-bottom:14px">' +
       bcpSummaryHTML('ok', 'checkc', 'Every line is in sync with Business Central', 'All ' + bcPlural(n, 'item') + ' are created in BC. Edits are saved in ICMS first, then sent with Send data to BC.',
         '<span class="badge b-approved">' + ic('check', 12) + ' In sync</span>',
         [[0, 'Not sent yet', 'var(--fg-4)'], [n, 'Created in BC', 'var(--success-solid)'], [0, 'Updated', 'var(--info)'], [0, 'Issue to fix', 'var(--error)']]) +
-    '</div>';
+      '</div>';
   }
   return '<div class="bcp" style="margin-bottom:14px">' +
     bcpSummaryHTML('', 'send', bcPlural(n, 'item') + ' will be sent to Business Central', 'ICMS checks each value against BC first. Items that pass are created; anything BC rejects is listed here to fix and send again.',
       st.blocked.length ? '<span class="badge b-wait">' + st.blocked.length + ' incomplete</span>' : '<span class="badge b-approved">' + ic('check', 12) + ' Ready to send</span>',
       [[n, 'Not sent yet', 'var(--fg-4)'], [0, 'Created in BC', 'var(--success-solid)'], [0, 'Updated', 'var(--info)'], [0, 'Issue to fix', 'var(--error)']]) +
-  '</div>';
+    '</div>';
 }
 function bcpUnifiedFooterHTML(q, qi) {
   const st = bcpState(q);
@@ -350,25 +369,31 @@ function bcpUnifiedFooterHTML(q, qi) {
   const canAct = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   if (!canAct) return '';
   if (q.status === 'bc_partial' && q.bcIntegration) {
-    const failCnt = (q.bcIntegration.lines || []).filter(x => x.status === 'failed').length;
+    const failRows = (q.bcIntegration.lines || []).filter(x => x.status === 'failed');
+    const failCnt = failRows.length;
+    const fixedCnt = failRows.filter(x => x.fixed).length;
+    const unfixedCnt = failCnt - fixedCnt;
+    const footLabel = unfixedCnt > 0
+      ? '<span style="font-size:var(--fs-sub);color:var(--error);font-weight:600">' + unfixedCnt + ' to fix</span>'
+      : '<span style="font-size:var(--fs-sub);color:var(--success);font-weight:600;display:inline-flex;align-items:center;gap:5px">' + ic('check', 14) + ' ' + fixedCnt + ' ready to send</span>';
     return '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">' +
-      '<span style="font-size:var(--fs-sub);color:var(--error);font-weight:600">' + failCnt + ' to fix</span>' +
+      footLabel +
       '<button type="button" class="btn btn-md btn-success" onclick="bcRetryConfirm(' + qi + ')">' + ic('send', 15) + ' Send ' + failCnt + ' data to BC</button>' +
-    '</div>';
+      '</div>';
   }
   if (st.issued) {
     return '<div style="display:flex;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">' +
       '<button type="button" class="btn btn-md" disabled>' + ic('send', 15) + ' Send data to BC</button>' +
-    '</div>';
+      '</div>';
   }
   const can = n > 0 && !st.blocked.length;
   return '<div style="display:flex;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">' +
     '<button type="button" class="btn btn-md btn-success"' + (can ? ' onclick="bcPrecheck(' + qi + ')"' : ' disabled') + '>' + ic('send', 15) + ' Create in BC</button>' +
-  '</div>';
+    '</div>';
 }
 function bcCodePanelHTML(q, qi) {
   const st = bcpState(q);
-  const canAct = ['admin', 'superadmin'].includes(ROLE);
+  const canAct = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   const tab = BCP_TAB[q.no] === 'log' ? 'log' : 'main';
   const firstLabel = st.issued ? 'Update BC data' : 'Create in BC';
   const tabs = '<div class="bcp-tabs" role="tablist">' +

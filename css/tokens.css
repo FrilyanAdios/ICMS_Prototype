@@ -70,7 +70,7 @@
   --pending-bg: #eef1f5;
   --pending-fg: #4a5b69;
   --success: #15803d;
-  --success-solid: #16a34a;
+  --success-solid: #15803d;
   --success-bg: #e7f6ed;
   --success-line: #b5e0c4;
   --warning: #b45309;
@@ -123,7 +123,7 @@
   --fs-page: 19px;
   --focus-ring: 2px solid var(--primary);
   --focus-offset: 2px;
-  --error-700: #a92c26;
+  --error-700: #c2362f;
   --info: #146196;
   --info-bg: #e6f0fa;
   --neutral: #4a5b69;

@@ -1,47 +1,193 @@
-/* Role switching + sidebar nav */
+/* Role switching + permissions + sidebar nav */
+/* ════════ PERMISSIONS (single source of truth matching User Management – Role Permissions) ════════ */
+const PERMS_CATALOG = [
+  { group: 'ADMINISTRATION', sub: 'User Management', items: [
+    ['manageUsers', 'Manage Users & Roles'],
+    ['updateUserRoles', 'Update User Roles'],
+    ['managePermissions', 'Manage Permissions'],
+    ['approvalSetup', 'Approval Setup']
+  ]},
+  { group: 'ADMINISTRATION', sub: 'Series and Categories', items: [
+    ['manageSeries', 'Manage Series Configuration'],
+    ['manageCategories', 'Manage Categories']
+  ]},
+  { group: 'ADMINISTRATION', sub: 'Email Templates', items: [
+    ['editEmailTemplates', 'Edit Email Templates']
+  ]},
+  { group: 'ADMINISTRATION', sub: 'Admin Panel', items: [
+    ['accessAdminPanel', 'Access Admin Panel'],
+    ['manageBcFieldLinks', 'Manage BC Field Links'],
+    ['manageBcEntities', 'Manage BC Entities Connections'],
+    ['viewSurveyResults', 'View Survey Results']
+  ]},
+  { group: 'ITEM CODES & REGISTRATIONS', sub: '', items: [
+    ['registerItemCodes', 'Register Item Codes to BC'],
+    ['viewFieldsSent', 'View Fields Sent to BC'],
+    ['resendSkippedFields', 'Resend Skipped Fields'],
+    ['viewAllRegistrations', 'View All Entity Registrations']
+  ]},
+  { group: 'REQUEST ACTIONS', sub: '', items: [
+    ['createInBC', 'Create in BC'],
+    ['overrideApproval', 'Override Approval (Force-approve / Return / Revert)'],
+    ['editItem', 'Edit Line After Code Generation'],
+    ['assignCoEditor', 'Assign / Reassign Co-Editor'],
+    ['deleteRequest', 'Delete Request'],
+    ['archiveRequests', 'Archive / Restore Requests'],
+    ['viewItemCodeDetails', 'View Item Code Details']
+  ]},
+  { group: 'DASHBOARD & NOTIFICATIONS', sub: '', items: [
+    ['viewDashboardCharts', 'View Dashboard Charts'],
+    ['sendOverdueReminders', 'Send Overdue Reminders Manually']
+  ]}
+];
+const ALL_ADMIN_SUB_PERMS = ['manageUsers', 'updateUserRoles', 'managePermissions', 'approvalSetup', 'manageSeries', 'manageCategories', 'editEmailTemplates'];
+const ADMIN_PANEL_PERMS = ['accessAdminPanel', 'manageBcFieldLinks', 'manageBcEntities', 'viewSurveyResults'];
+const PHASE3_REG_PERMS = ['registerItemCodes', 'viewFieldsSent', 'resendSkippedFields', 'viewAllRegistrations'];
+const ROLE_LOCKED_PERMS = {
+  requestor: [...ALL_ADMIN_SUB_PERMS, ...ADMIN_PANEL_PERMS, ...PHASE3_REG_PERMS],
+  approver: [...ALL_ADMIN_SUB_PERMS, ...ADMIN_PANEL_PERMS, ...PHASE3_REG_PERMS],
+  editor: [...ALL_ADMIN_SUB_PERMS, ...ADMIN_PANEL_PERMS, ...PHASE3_REG_PERMS],
+  entity: [...ALL_ADMIN_SUB_PERMS, ...ADMIN_PANEL_PERMS, 'overrideApproval', 'deleteRequest', 'archiveRequests', 'createInBC', 'sendOverdueReminders'],
+  admin: [...ADMIN_PANEL_PERMS, 'viewAllRegistrations'],
+  superadmin: []
+};
+const ROLE_PERMS = {
+  requestor: {
+    editItem: true
+  },
+  approver: {
+    editItem: true,
+    assignCoEditor: true,
+    viewDashboardCharts: true
+  },
+  editor: {
+    editItem: true,
+    assignCoEditor: true
+  },
+  entity: {
+    registerItemCodes: true,
+    viewFieldsSent: true,
+    resendSkippedFields: true,
+    viewItemCodeDetails: true
+  },
+  admin: {
+    createInBC: true,
+    editItem: true,
+    assignCoEditor: true,
+    archiveRequests: true,
+    viewItemCodeDetails: true,
+    viewDashboardCharts: true,
+    registerItemCodes: true,
+    viewFieldsSent: true,
+    resendSkippedFields: true
+  },
+  superadmin: {
+    manageUsers: true, updateUserRoles: true, managePermissions: true, approvalSetup: true,
+    manageSeries: true, manageCategories: true, editEmailTemplates: true,
+    accessAdminPanel: true, manageBcFieldLinks: true, manageBcEntities: true, viewSurveyResults: true,
+    registerItemCodes: true, viewFieldsSent: true, resendSkippedFields: true, viewAllRegistrations: true,
+    createInBC: true, overrideApproval: true, editItem: true, assignCoEditor: true,
+    deleteRequest: true, archiveRequests: true, viewItemCodeDetails: true,
+    viewDashboardCharts: true, sendOverdueReminders: true
+  }
+};
+function isPermLocked(role, key) {
+  return (ROLE_LOCKED_PERMS[role] || []).includes(key);
+}
+function roleDefaultPerm(role, key) {
+  if (isPermLocked(role, key)) return false;
+  return !!(ROLE_PERMS[role] && ROLE_PERMS[role][key]);
+}
+function currentRoleUser() {
+  if (typeof USERS === 'undefined') return null;
+  const info = ROLE_INFO[ROLE];
+  return info ? USERS.find(u => u.name === info.name && u.roles && u.roles[0] === ROLE) : null;
+}
+function hasPerm(key) {
+  if (isPermLocked(ROLE, key)) return false;
+  const u = currentRoleUser();
+  if (u && u.permOverrides && Object.prototype.hasOwnProperty.call(u.permOverrides, key)) {
+    return !!u.permOverrides[key];
+  }
+  return roleDefaultPerm(ROLE, key);
+}
+function canAccessPage(page) {
+  if (!page) return false;
+  if (page === 'users') return hasPerm('manageUsers') || hasPerm('updateUserRoles') || hasPerm('managePermissions') || hasPerm('approvalSetup');
+  if (page === 'categories') return hasPerm('manageSeries') || hasPerm('manageCategories');
+  if (page === 'email') return hasPerm('editEmailTemplates');
+  if (page === 'archive') return hasPerm('archiveRequests');
+  if (page === 'registrations') return hasPerm('registerItemCodes') || hasPerm('viewAllRegistrations');
+  if (page === 'entities') return hasPerm('manageBcFieldLinks') || hasPerm('manageBcEntities');
+  if (page === 'pending') return (NAVS[ROLE] || []).some(n => n.p === 'pending');
+  return true;
+}
+
 /* ════════ NAV ════════ */
 let ROLE = 'requestor';
 const ROLE_INFO = {
   requestor: { name: 'Hussein Maulana', role: 'Requestor', av: 'HM', home: 'dashboard' },
   approver: { name: 'Dewi Lestari', role: 'Approver', av: 'DL', home: 'pending' },
-  admin: { name: 'Antonitte', role: 'Admin · Final Approver', av: 'AN', home: 'pending' },
+  admin: { name: 'Antonitte', role: 'BC Admin · Final Approver', av: 'AN', home: 'pending' },
   superadmin: { name: 'Maya Iskandar', role: 'System Admin', av: 'MI', home: 'pending' },
-  editor: { name: 'Chua Wira Dirgantara', role: 'Editor', av: 'CW', home: 'pending' }
+  editor: { name: 'Chua Wira Dirgantara', role: 'Editor', av: 'CW', home: 'pending' },
+  entity: { name: 'Nur Aisyah', role: 'Entity Admin · Esco Malaysia', av: 'NA', home: 'summary' }
 };
 try { const savedRole = localStorage.getItem('icms.role'); if (savedRole && ROLE_INFO[savedRole]) ROLE = savedRole; } catch (e) { }
 const NAVS = {
   requestor: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' }
   ],
   approver: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }
   ],
   admin: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
+    { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 3 }, { p: 'archive', i: 'archive', t: 'Archive' },
-    { g: 'Admin' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'email', i: 'mail', t: 'Email Templates' }
+    { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' }
+  ],
+  entity: [
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { g: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' }
   ],
   // s:1 = page not built yet → rendered as a "Soon" item (SMS pattern), never routed
   superadmin: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { p: 'summary', i: 'barcode', t: 'Item Code Summary', s: 1 }, { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 4 }, { p: 'archive', i: 'archive', t: 'Archive' },
-    { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'email', i: 'mail', t: 'Email Templates' },
+    { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' },
     { p: 'alerts', i: 'alert', t: 'Alerts', s: 1 }, { p: 'adminpanel', i: 'wrench', t: 'Admin Panel', s: 1 },
     { g: 'Account' }, { p: 'signout', i: 'logout', t: 'Sign out', s: 1 }
   ],
   editor: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { g: 'Editing' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 2 }
+    { g: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
+    { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 2 }
   ]
 };
 const LOGO = 'assets/logo-blue.png'; // navbar is white (SMS shell), so the blue mark is used
+function visibleNavItems(role) {
+  const raw = NAVS[role] || [];
+  const filtered = raw.filter(n => n.g || n.s || canAccessPage(n.p));
+  return filtered.filter((n, idx) => !n.g || (filtered[idx + 1] && !filtered[idx + 1].g));
+}
 function buildNav() {
-  document.getElementById('nav').innerHTML = NAVS[ROLE].map(n => {
+  document.getElementById('nav').innerHTML = visibleNavItems(ROLE).map(n => {
     if (n.g) return '<div class="nav-group">' + n.g + '</div>';
     if (n.s) return '<div class="nav-item is-soon" role="link" aria-disabled="true" tabindex="0" data-soon="' + n.t + '" title="' + n.t + ' — coming soon">' + ic(n.i, 18) + '<span>' + n.t + '</span><em class="nav-soon">Soon</em></div>';
     return '<div class="nav-item" role="link" tabindex="0" data-page="' + n.p + '" title="' + n.t + '">' + ic(n.i, 18) + '<span>' + n.t + '</span>' + (n.b ? '<span class="nav-badge" aria-label="' + n.b + ' waiting">' + n.b + '</span>' : '') + '</div>';

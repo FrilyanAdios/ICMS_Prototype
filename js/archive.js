@@ -4,7 +4,7 @@
 /* Antonitte (Admin) and the System Admin are the only roles that may archive a
    request or open the Archive. Everyone else gets no nav entry and a blocked page. */
 const ARCHIVE_ROLES = ['admin', 'superadmin'];
-function canArchive() { return ARCHIVE_ROLES.indexOf(ROLE) >= 0; }
+function canArchive() { return typeof hasPerm === 'function' ? hasPerm('archiveRequests') : ARCHIVE_ROLES.indexOf(ROLE) >= 0; }
 
 const ARCH_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function archToday() { const d = new Date(); return ('0' + d.getDate()).slice(-2) + ' ' + ARCH_MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }

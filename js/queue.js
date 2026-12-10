@@ -11,8 +11,9 @@ function queueAction(q, i) {
   const btn = (lbl) => '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();review(' + i + ')">' + lbl + '</button>';
   if (ROLE === 'requestor') return '';
   if (ROLE === 'editor') return q.status === 'generated' ? btn(ic('pencil', 14) + ' Edit') : '';
-  if (q.status === 'bc_partial') return (ROLE === 'admin' || ROLE === 'superadmin') ? btn('Review BC status') : '';
-  if (q.status === 'generated') return (ROLE === 'admin' || ROLE === 'superadmin') ? btn('Issue in BC') : '';
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : (ROLE === 'admin' || ROLE === 'superadmin');
+  if (q.status === 'bc_partial') return canBC ? btn('Review BC status') : '';
+  if (q.status === 'generated') return canBC ? btn('Issue in BC') : '';
   if (q.status === 'issued') return '';
   if (q.stage === 'approve') {
     const cur = q.hierarchy.find(s => s.state === 'cur'); const isFinal = !!(cur && /final/i.test(cur.role));
@@ -153,8 +154,9 @@ function renderPending() {
 }
 function qPrimaryLabel(q) {
   if (ROLE === 'editor' && q.status === 'generated') return 'Edit';
-  if (q.status === 'bc_partial' && (ROLE === 'admin' || ROLE === 'superadmin')) return 'Review BC status';
-  if (q.status === 'generated' && (ROLE === 'admin' || ROLE === 'superadmin')) return 'Issue in BC';
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : (ROLE === 'admin' || ROLE === 'superadmin');
+  if (q.status === 'bc_partial' && canBC) return 'Review BC status';
+  if (q.status === 'generated' && canBC) return 'Issue in BC';
   if (q.stage === 'approve') return 'Review';
   return 'View details';
 }
@@ -223,9 +225,12 @@ function review(i) {
   const canAct = ROLE === 'approver' || ROLE === 'admin' || ROLE === 'superadmin';
   const cur = q.hierarchy.find(s => s.state === 'cur');
   const isFinal = !!(cur && /final/i.test(cur.role));
+  const canOverride = typeof hasPerm === 'function' ? hasPerm('overrideApproval') : (ROLE === 'superadmin');
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : (ROLE === 'admin' || ROLE === 'superadmin');
+  const canViewBC = typeof hasPerm === 'function' ? (hasPerm('viewItemCodeDetails') || canBC) : (ROLE === 'admin' || ROLE === 'superadmin');
   let canApproveNow = false;
   if (q.stage === 'approve' && cur) {
-    if (ROLE === 'superadmin') canApproveNow = true;
+    if (canOverride) canApproveNow = true;
     else if (ROLE === 'admin') canApproveNow = isFinal;        // Admin = final approver (step 2)
     else if (ROLE === 'approver') canApproveNow = !isFinal;    // Approver = intermediate (step 1)
   }
@@ -233,7 +238,7 @@ function review(i) {
   if (q.stage === 'approve' && cur && !canApproveNow && ROLE !== 'requestor') {
     waitNote = 'Waiting for ' + cur.name + ' — ' + cur.role + '. This step isn\'t yours to approve.';
   }
-  const hopts = ROLE === 'requestor' ? {} : { qi: i, canAct: canApproveNow, canRevert: ROLE === 'superadmin' && q.stage === 'approve', forceAll: ROLE === 'superadmin' && q.stage === 'approve', showApprove: canApproveNow, isFinal: isFinal, waitNote: waitNote };
+  const hopts = ROLE === 'requestor' ? {} : { qi: i, canAct: canApproveNow, canRevert: canOverride && q.stage === 'approve', forceAll: canOverride && q.stage === 'approve', showApprove: canApproveNow, isFinal: isFinal, waitNote: waitNote };
   let codePanel = '';
   if (q.bcIntegration) {
     codePanel = bcIntegrationPanelHTML(q, i);
@@ -247,11 +252,11 @@ function review(i) {
   } else if (ROLE === 'approver' && q.stage === 'approve') {
     codePanel = roNote('As the approver, you can <b>edit the item-line inputs</b> the requestor submitted — open a line above and tap <b>Edit</b> — before you approve. Your changes are logged in the activity timeline.');
   } else if (q.status === 'generated') {
-    codePanel = (ROLE === 'admin' || ROLE === 'superadmin')
+    codePanel = canViewBC
       ? bcCodePanelHTML(q, i)
       : roNote('Item code generated. Awaiting the Admin to issue the codes in Business Central.');
   } else if (q.status === 'issued') {
-    codePanel = (ROLE === 'admin' || ROLE === 'superadmin')
+    codePanel = canViewBC
       ? bcCodePanelHTML(q, i)
       : roNote('Completed — item codes have been issued in Business Central. No further actions available.');
   }
@@ -279,7 +284,7 @@ function review(i) {
     '</div></section>';
   const pt = document.getElementById('pageTitle');
   if (pt) pt.innerHTML = '<button type="button" class="btn btn-sm" onclick="go(\'pending\')">' + ic('aleft', 15) + ' Back to Request Queue</button>';
-  const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && (ROLE === 'admin' || ROLE === 'superadmin');
+  const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && canViewBC;
   const topSection = '<div style="margin-bottom:18px">' + itemDetailCard({ withBC: hasUnifiedBC, qi: i }) + '</div>' +
     (!hasUnifiedBC && codePanel ? '<div style="margin-bottom:18px">' + codePanel + '</div>' : '');
   setView(detailHeaderHTML(q) +
@@ -316,7 +321,8 @@ function issuePanelHTML(q, i) {
 function qIcm(q) { const s = SITES.find(x => x.id === q.site) || SITES.find(x => x.name === q.entity) || SITES[0]; return s ? s.icm : 'the site Item Code Manager'; }
 function issueInBC(i) {
   const q = QUEUE[i];
-  if (!q || q.status !== 'generated' || !['admin', 'superadmin'].includes(ROLE)) return;
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
+  if (!q || q.status !== 'generated' || !canBC) return;
   const audit = bcAudit(q);
   if (!audit.total || audit.incomplete.length) { bcPrecheck(i); return; }
   // Simulate BC creation and notifications in this in-memory prototype.

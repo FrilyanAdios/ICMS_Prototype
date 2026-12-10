@@ -118,13 +118,15 @@
 }
 
 .btn-success {
-   background: var(--success-solid);
+   background: var(--success);
    color: var(--bg);
-   border-color: var(--success-solid)
+   border-color: var(--success)
 }
 
 .btn-success:hover {
-   background: var(--success)
+   background: var(--success);
+   border-color: var(--success);
+   filter: brightness(0.92)
 }
 
 .btn-danger {
