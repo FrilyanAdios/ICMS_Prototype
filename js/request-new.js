@@ -369,30 +369,34 @@ function lineCard(l, i, num, ro) {
   const draftActs = ro ? '' : '<span class="line-bar-acts" style="display:inline-flex;align-items:center;gap:4px;margin-right:6px" onclick="event.stopPropagation()">' +
     '<button type="button" class="icon-btn" title="Edit line" aria-label="Edit line ' + num + '" onclick="openLineForm(\'' + l.type + '\',' + i + ')">' + ic('pencil', 15) + '</button>' +
     '<button type="button" class="icon-btn danger" title="Delete line" aria-label="Delete line ' + num + '" onclick="deleteLineConfirm(' + i + ')">' + ic('trash', 15) + '</button></span>';
-  const showBC = ro && CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status) && (typeof hasPerm === 'function' ? hasPerm('createInBC') : false);
-  const canEdit = ro && CUR_REQ && CUR_REQ.status !== 'rejected' && (typeof hasPerm !== 'function' || hasPerm('editItem'));
-  const missFields = (typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
+  const showBC = ro && canBC && CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status);
+  const showMissingInfo = ro && canBC;
+  const canEditAfterGen = CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status) && (typeof hasPerm !== 'function' || hasPerm('editItem'));
+  const canEditApproval = ROLE === 'approver' && CUR_REQ && CUR_REQ.stage === 'approve';
+  const canEdit = ro && CUR_REQ && CUR_REQ.status !== 'rejected' && (canBC || canEditAfterGen || canEditApproval);
+  const missFields = (showMissingInfo && typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
     ? bcRequiredFields(l.type, l.kind).filter(f => !String(bcFieldValue(l, f) ?? '').trim())
     : [];
   const hasMiss = missFields.length > 0;
-  const bcLineRec = (ro && CUR_REQ && CUR_REQ.bcIntegration) ? (CUR_REQ.bcIntegration.lines || []).find(rec => rec.lineIndex === i) : null;
+  const bcLineRec = (showBC && CUR_REQ && CUR_REQ.bcIntegration) ? (CUR_REQ.bcIntegration.lines || []).find(rec => rec.lineIndex === i) : null;
   const bcFailRec = bcLineRec && bcLineRec.status === 'failed' ? bcLineRec : null;
   const hasBcFail = !!bcFailRec;
   const firstTargetField = bcFailRec && bcFailRec.errors && bcFailRec.errors[0]
     ? bcFailRec.errors[0].field
     : (missFields[0] ? missFields[0].k : '');
   const isFixedBC = !!(showBC && bcFailRec && bcFailRec.fixed);
-  const btnLabel = (pending || hasMiss || (showBC && hasBcFail && !isFixedBC)) ? 'Fill in details' : 'Edit';
-  const targetArg = firstTargetField ? ',\'' + esc(firstTargetField).replace(/'/g, '\\\'') + '\'' : '';
+  const btnLabel = (showMissingInfo && (pending || hasMiss || (showBC && hasBcFail && !isFixedBC))) ? 'Fill in details' : 'Edit';
+  const targetArg = (showMissingInfo && firstTargetField) ? ',\'' + esc(firstTargetField).replace(/'/g, '\\\'') + '\'' : '';
   const editorBtn = canEdit
     ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
     : (ro ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
   const title = pending ? '<span class="code-final">' + esc(l.code) + '</span>' : esc(l.title);
   const codeBadge = (l.code && l.code !== '—') ? '<span class="code-final" style="background:var(--success-bg);color:var(--success);border:1px solid var(--success-line);padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600">' + esc(l.code) + '</span>' : '';
-  const compBadge = hasMiss
-    ? '<span class="badge b-wait">Incomplete</span>'
-    : '<span class="badge b-approved">Complete</span>';
-  const bcStatusBadge = ro
+  const compBadge = showMissingInfo
+    ? (hasMiss ? '<span class="badge b-wait">Incomplete</span>' : '<span class="badge b-approved">Complete</span>')
+    : '';
+  const bcStatusBadge = showMissingInfo
     ? ((CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
       ? '<span class="badge b-approved">' + ic('check', 12) + ' Created in BC</span>'
       : (bcFailRec
@@ -404,11 +408,11 @@ function lineCard(l, i, num, ro) {
   const descTxt = (l.vals && (l.vals['Description 2'] || l.vals['SKU description 1'])) || (!pending && l.title && l.title !== '—' ? l.title : '');
   const descLine = descTxt ? '<div style="border-left:2px solid var(--border);padding-left:8px;margin-top:6px;font-size:var(--fs-sub);color:var(--fg-2)">' + esc(descTxt) + '</div>' : '';
   const tags = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge;
-  const statusGroup = '<span class="line-side"><span class="line-tags">' + tags + '</span><span class="line-status">' + compBadge + bcStatusBadge + '</span></span>';
+  const statusGroup = '<span class="line-side"><span class="line-tags">' + tags + '</span>' + (compBadge || bcStatusBadge ? '<span class="line-status">' + compBadge + bcStatusBadge + '</span>' : '') + '</span>';
   const actGroup = editorBtn ? '<span class="line-act">' + editorBtn + '</span>' : '';
-  const missingDropBox = (ro && hasMiss)
+  const missingDropBox = (showMissingInfo && hasMiss)
     ? '<div style="padding:4px 0 14px;border-bottom:1px solid var(--border);margin-bottom:12px">' +
-    '<div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-body);color:var(--fg);margin-bottom:10px"><span style="color:var(--warning);display:inline-flex">' + ic('alert', 16) + '</span><span>' + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</span></div>' +
+    '<div style="font-weight:600;font-size:var(--fs-body);color:var(--fg);margin-bottom:10px">' + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</div>' +
     '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
     missFields.map(f => '<span style="display:inline-flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);color:var(--fg);line-height:1.35"><span style="color:var(--warning);display:inline-flex;flex-shrink:0;margin-top:2px">' + ic('alert', 13) + '</span><span>' + esc(f.k) + '</span></span>').join('') +
     '</div>' +
@@ -478,11 +482,12 @@ function openEditLine(lineIdx, focusField) {
   else if (ex.cat && ex.cat !== '—') setSel('f_cat', ex.cat);
   if (typeof bindFormPaneScroll === 'function') bindFormPaneScroll();
   const pane = document.getElementById('lineFormPane');
-  const bcRec = (r.bcIntegration && r.bcIntegration.lines) ? (r.bcIntegration.lines || []).find(x => x.lineIndex === lineIdx && x.status === 'failed') : null;
-  const missFields = (typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
+  const bcRec = (canBC && r.bcIntegration && r.bcIntegration.lines) ? (r.bcIntegration.lines || []).find(x => x.lineIndex === lineIdx && x.status === 'failed') : null;
+  const missFields = (canBC && typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
     ? bcRequiredFields(typeId, effKind).filter(f => !String(bcFieldValue(ex, f) ?? '').trim())
     : [];
-  const isFillMode = !!(pending || focusField || missFields.length || (bcRec && !bcRec.fixed));
+  const isFillMode = canBC && !!(pending || focusField || missFields.length || (bcRec && !bcRec.fixed));
   if (pane) {
     pane.addEventListener('input', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
     pane.addEventListener('change', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
