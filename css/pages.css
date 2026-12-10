@@ -438,6 +438,56 @@ textarea.input {
    gap: 7px
 }
 
+/* Line card right side: identity tags, then status, then the hover-revealed action */
+.line-side {
+   display: inline-flex;
+   align-items: center;
+   justify-content: flex-end;
+   flex-wrap: wrap;
+   gap: var(--sp-2) var(--sp-4);
+   flex-shrink: 1;
+   min-width: 0
+}
+
+.line-tags,
+.line-status {
+   display: inline-flex;
+   align-items: center;
+   gap: 6px
+}
+
+.line-act {
+   display: inline-flex;
+   align-items: center;
+   max-width: 0;
+   padding: 3px 0;
+   overflow: hidden;
+   opacity: 0;
+   transform: translateX(10px);
+   border-left: 1px solid transparent;
+   transition: max-width .32s cubic-bezier(.22, .8, .24, 1), padding .32s cubic-bezier(.22, .8, .24, 1), opacity .22s ease, transform .32s cubic-bezier(.22, .8, .24, 1), border-color .22s ease
+}
+
+.line:hover .line-act,
+.line:focus-within .line-act,
+.line.open .line-act {
+   max-width: 200px;
+   padding-left: var(--sp-3);
+   opacity: 1;
+   transform: none;
+   border-left-color: var(--border)
+}
+
+@media (hover: none) {
+   .line-act {
+      max-width: none;
+      padding-left: var(--sp-3);
+      opacity: 1;
+      transform: none;
+      border-left-color: var(--border)
+   }
+}
+
 .chev {
    transition: .2s;
    color: var(--fg-3)
@@ -1043,6 +1093,30 @@ textarea.input {
    border: 1px solid var(--border);
    border-radius: var(--radius-card) var(--radius-card) 0 0;
    box-shadow: var(--shadow-sm)
+}
+
+/* Auto-hide scrollbar on register frames: invisible at rest, shows while hovering the table */
+.reg-frame {
+   scrollbar-width: thin;
+   scrollbar-color: transparent transparent
+}
+
+.reg-frame:hover {
+   scrollbar-color: var(--scrollbar-thumb) transparent
+}
+
+.reg-frame::-webkit-scrollbar {
+   width: 6px;
+   height: 6px
+}
+
+.reg-frame::-webkit-scrollbar-thumb {
+   background: transparent;
+   border-radius: var(--radius-full)
+}
+
+.reg-frame:hover::-webkit-scrollbar-thumb {
+   background: var(--scrollbar-thumb)
 }
 
 .reg-table {

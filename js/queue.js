@@ -189,8 +189,8 @@ function renderQueueTable() {
   const items = all.slice((queuePage - 1) * queuePer, queuePage * queuePer);
   const cnt = document.getElementById('queueCount'); if (cnt) cnt.textContent = total + ' of ' + activeQueue().length;
   const wrap = document.getElementById('queueWrap'); if (!wrap) return;
-  wrap.style.overflow = 'hidden';
-  wrap.style.maxHeight = 'none';
+  /* Frame scrolls (overflow:auto from .reg-frame). The row menu is position:fixed, so close it on scroll. */
+  wrap.onscroll = () => { const f = document.getElementById('qFloatMenu'); if (f) f.remove(); qOpenMenu = null; };
   const dotsSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
   wrap.innerHTML = '<table class="reg-table" style="width:100%;table-layout:fixed"><colgroup><col style="width:12%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:16%"><col style="width:10%"><col style="width:18%"><col style="width:7%"></colgroup><thead><tr><th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
     (items.length ? items.map(({ q, i }) => '<tr class="clickable" tabindex="0" onclick="review(' + i + ')" onkeydown="if(event.key===\'Enter\')review(' + i + ')" title="Open ' + esc(q.no) + '">' +

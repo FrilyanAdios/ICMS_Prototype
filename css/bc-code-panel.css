@@ -338,3 +338,26 @@
   text-align: right;
   color: var(--fg-3)
 }
+/* Item tab BC summary card */
+.bcp-sum { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); overflow: hidden; margin-bottom: var(--sp-4); box-shadow: var(--shadow-sm) }
+.bcp-sum-head { display: flex; align-items: center; gap: var(--sp-3); padding: 14px var(--sp-4); background: var(--info-bg); border-bottom: 1px solid var(--border) }
+.bcp-sum-ic { width: 36px; height: 36px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--info); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm) }
+.bcp-sum-txt { flex: 1; min-width: 0 }
+.bcp-sum-txt b { display: block; font-size: var(--fs-card); font-weight: 600; color: var(--info); line-height: 1.35 }
+.bcp-sum-txt span { display: block; margin-top: 2px; font-size: var(--fs-sub); color: var(--fg-2); line-height: 1.5 }
+.bcp-sum.ok .bcp-sum-head { background: var(--success-bg) }
+.bcp-sum.ok .bcp-sum-ic, .bcp-sum.ok .bcp-sum-txt b { color: var(--success) }
+.bcp-sum.err .bcp-sum-head { background: var(--error-bg) }
+.bcp-sum.err .bcp-sum-ic, .bcp-sum.err .bcp-sum-txt b { color: var(--error) }
+.bcp-sum-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.bcp-sum-stat { padding: var(--sp-3) var(--sp-4); border-left: 1px solid var(--border-2) }
+.bcp-sum-stat:first-child { border-left: 0 }
+.bcp-sum-num { font-size: var(--fs-page); font-weight: 700; color: var(--fg); line-height: 1.2; font-variant-numeric: tabular-nums }
+.bcp-sum-num.zero { color: var(--fg-4); font-weight: 600 }
+.bcp-sum-lbl { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--fs-label); color: var(--fg-2) }
+.bcp-sum-dot { width: 7px; height: 7px; border-radius: var(--radius-full); flex-shrink: 0 }
+@media (max-width: 720px) {
+  .bcp-sum-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .bcp-sum-stat:nth-child(3) { border-left: 0 }
+  .bcp-sum-stat:nth-child(n+3) { border-top: 1px solid var(--border-2) }
+}

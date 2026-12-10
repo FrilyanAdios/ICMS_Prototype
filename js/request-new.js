@@ -392,7 +392,10 @@ function lineCard(l, i, num, ro) {
     : '';
   const descTxt = (l.vals && (l.vals['Description 2'] || l.vals['SKU description 1'])) || (!pending && l.title && l.title !== '—' ? l.title : '');
   const descLine = descTxt ? '<div style="border-left:2px solid var(--border);padding-left:8px;margin-top:6px;font-size:var(--fs-sub);color:var(--fg-2)">' + esc(descTxt) + '</div>' : '';
-  const meta = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge + compBadge + bcStatusBadge;
+  const meta = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge;
+  /* Right side: identity tags (series, code), then status (completeness, BC state). The action reveals on hover/focus. */
+  const statusGroup = '<span class="line-side"><span class="line-tags">' + meta + '</span><span class="line-status">' + compBadge + bcStatusBadge + '</span></span>';
+  const actGroup = editorBtn ? '<span class="line-act">' + editorBtn + '</span>' : '';
   const missingDropBox = (ro && hasMiss)
     ? '<div style="padding:4px 0 14px;border-bottom:1px solid var(--border);margin-bottom:12px">' +
         '<div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-body);color:var(--fg);margin-bottom:10px"><span style="color:var(--warning);display:inline-flex">' + ic('alert', 16) + '</span><span>' + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</span></div>' +
@@ -406,8 +409,8 @@ function lineCard(l, i, num, ro) {
     : ((showBC && bcFailRec) ? ' style="border-left:3px solid var(--error)"' : '');
   return '<div class="line"' + lineAccent + '><div class="line-bar" onclick="this.parentElement.classList.toggle(\'open\')">' +
     '<span class="line-num">' + num + '</span><div class="line-info"><div class="line-title">' + title + '</div>' +
-    '<div class="line-meta">' + meta + '</div>' + descLine + '</div>' +
-    draftActs + editorBtn + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + lineDetailBody(l) + acts + '</div></div>';
+    descLine + '</div>' +
+    statusGroup + draftActs + actGroup + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + lineDetailBody(l) + acts + '</div></div>';
 }
 function deleteLineConfirm(i) {
   openModal('<div class="modal" style="max-width:440px"><div class="modal-head"><div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
