@@ -81,8 +81,8 @@ function openUserPermsModal(i) {
     }).join('');
     return h;
   }).join('');
-  openModal('<div class="modal wide"><div class="modal-head"><div><div class="mt" style="display:flex;align-items:center;gap:8px">' + ic('shield', 18) + ' Permissions — ' + esc(u.name) + (hasOvr ? ' <span class="badge b-wait">Override</span>' : '') + '</div>' +
-    '<div class="ms">Role: <b>' + esc(roleLabel) + '</b> · Locked permissions are unavailable to this role.</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('shield') + '<div><div class="mt">Permissions — ' + esc(u.name) + (hasOvr ? ' <span class="badge b-wait">Override</span>' : '') + '</div>' +
+    '<div class="ms">Role: <b>' + esc(roleLabel) + '</b></div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body" style="max-height:62vh;overflow-y:auto">' + body + '</div>' +
     '<div class="modal-foot" style="justify-content:space-between">' +
       '<button type="button" class="btn" ' + (hasOvr ? '' : 'disabled ') + 'onclick="resetUserPerms(' + i + ')">Reset to role defaults</button>' +
@@ -111,7 +111,7 @@ function resetUserPerms(i) {
 }
 function removeUser(i) { const u = USERS[i]; confirmModal('Remove user?', '“' + u.name + '” will lose all access to the system.', 'Remove user', () => { USERS.splice(i, 1); renderUsers(); toast('User removed'); }); }
 function openUserForm() {
-  openModal('<div class="modal"><div class="modal-head"><div class="mt">Add user</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal"><div class="modal-head">' + mhIc('user') + '<div class="mt">Add user</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body"><div class="form-row"><div class="field"><label>Full name <span class="req">*</span></label><input class="input" id="uf_name" placeholder="e.g. Andi Wijaya"></div>' +
     '<div class="field"><label>Email <span class="req">*</span></label><input class="input" id="uf_email" placeholder="name@escolifesciences.com"></div></div>' +
     '<div class="form-row"><div class="field"><label>ESCO entity <span class="req">*</span></label><select class="select" id="uf_entity">' + escoOpts('') + '</select></div>' +
@@ -216,7 +216,7 @@ function openSiteAssign(seriesId, siteId) {
       '<div class="field"><label>Editor (Non-sellable)</label><select class="select" id="sa_edn">' + selOpts(edPool, f.editorNonSellable) + '</select></div></div>';
   }
   body += '<div class="field" style="margin-top:18px"><label>Input in BC ' + infoTip('Business Central PIC who creates the item records once codes are generated.') + '</label><select class="select" id="sa_bc">' + selOpts(adminPool, f.bcInput) + '</select>' + bellLine(f.bcInput, 'when codes are issued in BC') + '</div>';
-  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head"><div><div class="mt">Request flow — ' + esc(st.name) + ' (' + esc(st.tag) + ')</div><div class="ms">' + esc(s.name) + ' · ' + esc(GROUP_LABEL[s.group] || s.group) + '</div></div><button class="x-btn" onclick="closeModal2()">' + ic('x', 18) + '</button></div>' +
+  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head">' + mhIc('route') + '<div><div class="mt">Request flow — ' + esc(st.name) + ' (' + esc(st.tag) + ')</div><div class="ms">' + esc(s.name) + ' · ' + esc(GROUP_LABEL[s.group] || s.group) + '</div></div><button class="x-btn" onclick="closeModal2()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body">' + body + '</div><div class="modal-foot"><button class="btn" onclick="closeModal2()">Cancel</button><button class="btn btn-primary" onclick="saveSiteAssign(\'' + seriesId + '\',\'' + siteId + '\')">Save</button></div></div>');
 }
 function saveSiteAssign(seriesId, siteId) {
@@ -254,7 +254,7 @@ function fChk(sid, stid, onKey, dis) { return '<input type="checkbox" class="ck"
 function selOpts(pool, val) { return '<option value="">Select…</option>' + pool.map(u => '<option' + (val === u.name ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + ((val && !pool.some(u => u.name === val)) ? '<option selected>' + esc(val) + '</option>' : ''); }
 function openSiteForm(idx) {
   const isEdit = idx !== null && idx !== 'null', s = isEdit ? SITES[idx] : {};
-  openModal('<div class="modal"><div class="modal-head"><div class="mt">' + (isEdit ? 'Edit site' : 'Add site') + '</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal"><div class="modal-head">' + mhIc('mappin') + '<div class="mt">' + (isEdit ? 'Edit site' : 'Add site') + '</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body">' +
     '<div class="form-row"><div class="field"><label>Site name <span class="req">*</span></label><input class="input" id="st_name" value="' + esc(s.name || '') + '" placeholder="e.g. Jakarta"></div>' +
     '<div class="field"><label>Site tag <span class="req">*</span></label><input class="input" id="st_tag" value="' + esc(s.tag || '') + '" placeholder="e.g. JKT"></div></div>' +

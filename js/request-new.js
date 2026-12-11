@@ -294,7 +294,7 @@ function renderBulkLines() {
 function openReserveRange() {
   const sel = reqTypes[0], s = seriesByGroup(sel);
   if (!s) { toast('Pick a request type first', false); return; }
-  openModal('<div class="modal"><div class="modal-head"><div><div class="mt">Reserve a range</div><div class="ms">Book a contiguous block of running codes. Details are filled in later by the Editor.</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal"><div class="modal-head">' + mhIc('hash') + '<div><div class="mt">Reserve a range</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body">' +
     '<div class="field" style="margin-bottom:16px"><label>Series</label><input class="input" value="' + typeShort(s.group) + ' — ' + esc(GROUP_LABEL[s.group] || s.group) + '" disabled></div>' +
     '<div id="rr_catwrap"></div>' +
@@ -340,7 +340,8 @@ function renderLinesArea() {
 function lineDetailBody(l) {
   const kind = l.kind || typeKind(l.type), v = l.vals || {}, hasCat = l.cat && l.cat !== '—';
   const codeVal = (l.code && l.code !== '—') ? l.code : '<span class="t-sub">Auto-generated</span>';
-  let h = '<div class="dsec">Codes</div><div class="kv">' + (l.seriesCat ? '<div><div class="k">Series category</div><div class="v">' + esc(l.seriesCat) + '</div></div>' : '') + (hasCat ? '<div><div class="k">SKU category code</div><div class="v">' + esc(catLabel(l.cat)) + '</div></div>' : '') + '<div><div class="k">Item code</div><div class="v">' + codeVal + '</div></div>' + (l.version ? '<div><div class="k">Version suffix</div><div class="v">-' + esc(l.version) + '</div></div>' : '') + '</div>';
+  // each group is a segmented .fsec card (grey header bar), same as the Item Code Details modal
+  let h = '<div class="lspec-secs">' + secCardHTML('Codes', '<div class="kv">' + (l.seriesCat ? '<div><div class="k">Series category</div><div class="v">' + esc(l.seriesCat) + '</div></div>' : '') + (hasCat ? '<div><div class="k">SKU category code</div><div class="v">' + esc(catLabel(l.cat)) + '</div></div>' : '') + '<div><div class="k">Item code</div><div class="v">' + codeVal + '</div></div>' + (l.version ? '<div><div class="k">Version suffix</div><div class="v">-' + esc(l.version) + '</div></div>' : '') + '</div>');
   FORM_FIELDS[kind].forEach(sec => {
     const fs = sec.fields.filter(f => !f.sub && f.t !== 'cat');
     if (!fs.length) return;
@@ -350,9 +351,9 @@ function lineDetailBody(l) {
       else val = v[f.k] || '—';
       return '<div><div class="k">' + f.k + '</div><div class="v">' + esc(String(val)) + '</div></div>';
     }).join('');
-    h += '<div class="dsec">' + sec.sec + '</div><div class="kv">' + rows + '</div>';
+    h += secCardHTML(sec.sec, '<div class="kv">' + rows + '</div>');
   });
-  return h;
+  return h + '</div>';
 }
 function toggleLineSpecs(btn) {
   const panel = btn.nextElementSibling;
@@ -410,22 +411,21 @@ function lineCard(l, i, num, ro) {
   const tags = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge;
   const statusGroup = '<span class="line-side"><span class="line-tags">' + tags + '</span>' + (compBadge || bcStatusBadge ? '<span class="line-status">' + compBadge + bcStatusBadge + '</span>' : '') + '</span>';
   const actGroup = editorBtn ? '<span class="line-act">' + editorBtn + '</span>' : '';
+  // missing fields = a warning-toned segment, same .fsec shape as the item detail segments below
   const missingDropBox = (showMissingInfo && hasMiss)
-    ? '<div style="padding:4px 0 14px;border-bottom:1px solid var(--border);margin-bottom:12px">' +
-    '<div style="font-weight:600;font-size:var(--fs-body);color:var(--fg);margin-bottom:10px">' + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
+    ? '<div class="fsec fsec-warn lspec-miss"><div class="fsec-h"><div class="fsec-head-txt"><div class="fsec-t">' + ic('alert', 15) + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</div></div></div>' +
+    '<div class="fsec-b"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
     missFields.map(f => '<span style="display:inline-flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);color:var(--fg);line-height:1.35"><span style="color:var(--warning);display:inline-flex;flex-shrink:0;margin-top:2px">' + ic('alert', 13) + '</span><span>' + esc(f.k) + '</span></span>').join('') +
-    '</div>' +
+    '</div></div>' +
     '</div>'
     : '';
   const bcIssueBox = (showBC && bcFailRec && typeof bcpLineIssueBoxHTML === 'function') ? bcpLineIssueBoxHTML(l, bcFailRec) : '';
-  const specsDrop = '<div style="border:1px solid var(--border);border-radius:var(--radius-field);background:var(--bg);overflow:hidden">' +
-    '<button type="button" aria-expanded="false" onclick="toggleLineSpecs(this)" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:0;background:transparent;cursor:pointer;font-family:var(--font);font-size:var(--fs-sub);font-weight:600;color:var(--fg);text-align:left">' +
-    '<span>Item details <span style="font-weight:400;color:var(--fg-2);margin-left:6px">Codes, Item, Classification, Inventory, Costs, Replenishment, Planning &amp; Additionals</span></span>' +
-    '<span class="lspec-chev" style="display:inline-flex;color:var(--fg-2);transition:transform .15s">' + ic('chev', 16) + '</span>' +
-    '</button>' +
-    '<div style="display:none;padding:12px 14px;border-top:1px solid var(--border)">' + lineDetailBody(l) + '</div>' +
-    '</div>';
+  // no frame of its own: a plain disclosure row, the segments sit straight in the line card
+  const nSecs = 1 + ((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).length);
+  const specsDrop = '<button type="button" class="lspec-toggle" aria-expanded="false" onclick="toggleLineSpecs(this)">' +
+    '<span>Item details</span><span class="lspec-n">' + nSecs + ' sections</span>' +
+    '<span class="lspec-chev">' + ic('chev', 16) + '</span></button>' +
+    '<div class="lspec-panel" style="display:none">' + lineDetailBody(l) + '</div>';
   const lineAccent = (ro && CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
     ? ' style="border-left:3px solid var(--success)"'
     : ((showBC && bcFailRec) ? (' style="border-left:3px solid ' + (bcFailRec.fixed ? 'var(--primary)' : 'var(--error)') + '"') : '');
@@ -435,7 +435,7 @@ function lineCard(l, i, num, ro) {
     statusGroup + draftActs + actGroup + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + bcIssueBox + specsDrop + acts + '</div></div>';
 }
 function deleteLineConfirm(i) {
-  openModal('<div class="modal" style="max-width:440px"><div class="modal-head"><div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal" style="max-width:440px"><div class="modal-head">' + mhIc('trash', 'danger') + '<div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body"><p style="margin:0;color:var(--fg-2);line-height:1.5">This item line will be permanently deleted and cannot be recovered.</p></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn" style="background:var(--error);border-color:var(--error);color:#fff" onclick="confirmDeleteLine(' + i + ')">Delete</button></div></div>');
 }
@@ -467,7 +467,7 @@ function openEditLine(lineIdx, focusField) {
     : (canBC
       ? 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.'
       : 'Edit item-line details to fix typos or update information. The item code itself stays the same.');
-  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head"><div><div class="mt">' + modalTitle + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head">' + mhIc('pencil') + '<div><div class="mt">' + modalTitle + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + bannerTxt + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + ((canBC && pending) ? 'Save details' : 'Save changes') + '</button></div></div>');
   if (!pending) {

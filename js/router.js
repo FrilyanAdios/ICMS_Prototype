@@ -6,6 +6,9 @@ function go(page) {
   try { sessionStorage.setItem('icms.page', page); sessionStorage.removeItem('icms.subview'); } catch (e) { }
   document.querySelectorAll('.nav-item').forEach(n => { n.classList.toggle('active', n.dataset.page === page); n.toggleAttribute('aria-current', n.dataset.page === page); });
   document.getElementById('pageTitle').textContent = TITLES[page] || '';
+  document.querySelector('.topbar').classList.remove('is-detail');
+  if (typeof qSelMode !== 'undefined') { qSelMode = false; qSel.clear(); }
+  document.getElementById('view').classList.remove('has-djump');
   // one primary per region: the New request form owns its submit, so the header action hides there
   document.getElementById('tbNew').style.display = (page !== 'new' && NAVS[ROLE].some(n => n.p === 'new')) ? '' : 'none';
   closeMobileSidebar();

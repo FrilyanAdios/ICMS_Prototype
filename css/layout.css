@@ -829,3 +829,8 @@
     transform: none
   }
 }
+/* Detail pages: topbar shows Back · request no. · badges; page actions hidden */
+.topbar.is-detail .topbar-right { display: none }
+.dt-head { display: inline-flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; font-size: var(--fs-body) }
+.dt-sep { width: 1px; height: 20px; background: var(--border) }
+.dt-badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap }

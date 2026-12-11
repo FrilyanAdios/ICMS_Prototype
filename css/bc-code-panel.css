@@ -193,7 +193,8 @@
 }
 
 .bcp-sub .code {
-  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   color: var(--fg-2)
 }
 
@@ -318,7 +319,8 @@
 }
 
 .bcp-table .ln {
-  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-label);
   line-height: 1.55;
   color: var(--fg-2);

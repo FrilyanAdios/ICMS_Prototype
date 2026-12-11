@@ -533,27 +533,77 @@ textarea.input {
    word-break: break-word
 }
 
-.dsec {
-   font-size: var(--fs-help);
-   font-weight: 700;
-   letter-spacing: .05em;
-   text-transform: uppercase;
-   color: var(--primary);
-   margin: var(--sp-4) 0 2px;
+/* Item details panel in a line card — stacked .fsec segments */
+.lspec-secs {
+   display: flex;
+   flex-direction: column;
+   gap: var(--sp-3)
+}
+
+.lspec-secs>.fsec {
+   margin-bottom: 0;
+   box-shadow: none
+}
+
+.lspec-secs .kv {
+   margin-top: 0
+}
+
+.lspec-toggle {
    display: flex;
    align-items: center;
-   gap: var(--sp-2)
+   gap: var(--sp-2);
+   width: 100%;
+   padding: var(--sp-2) 0;
+   border: 0;
+   background: transparent;
+   cursor: pointer;
+   font-family: var(--font);
+   font-size: var(--fs-sub);
+   font-weight: 600;
+   color: var(--fg);
+   text-align: left
 }
 
-.dsec::after {
-   content: "";
-   flex: 1;
-   height: 1px;
-   background: var(--border-2)
+.lspec-toggle:hover {
+   color: var(--primary)
 }
 
-.dsec:first-child {
-   margin-top: 6px
+.lspec-n {
+   font-weight: 400;
+   color: var(--fg-3)
+}
+
+.lspec-chev {
+   display: inline-flex;
+   margin-left: auto;
+   color: var(--fg-2);
+   transition: transform .15s
+}
+
+.lspec-panel {
+   padding-top: var(--sp-2)
+}
+
+.lspec-miss {
+   margin-bottom: var(--sp-3);
+   box-shadow: none
+}
+
+.fsec-warn {
+   border-color: var(--warning-line)
+}
+
+.fsec-warn .fsec-h {
+   background: var(--warning-bg);
+   border-bottom-color: var(--warning-line)
+}
+
+.fsec-warn .fsec-t {
+   display: inline-flex;
+   align-items: center;
+   gap: var(--sp-2);
+   color: var(--warning)
 }
 
 .line-acts {
@@ -1319,3 +1369,128 @@ textarea.input {
    color: var(--primary);
    font-weight: 600
 }
+/* Detail quick jump — pill tabs (SMS style), sticky under the topbar. Offsets cancel .content padding. */
+.djump {
+   --dj-pad: 28px;
+   position: sticky;
+   top: calc(var(--dj-pad) * -1);
+   z-index: 5;
+   display: flex;
+   align-items: center;
+   gap: var(--sp-1);
+   overflow-x: auto;
+   scrollbar-width: none;
+   margin: calc(var(--dj-pad) * -1) calc(var(--dj-pad) * -1) 18px;
+   padding: var(--sp-3) var(--dj-pad);
+   background: var(--muted);
+   border-bottom: 1px solid transparent;
+   transition: border-color .2s ease, box-shadow .2s ease
+}
+
+.djump.stuck { border-bottom-color: var(--border); box-shadow: var(--shadow-sm) }
+.djump::-webkit-scrollbar { display: none }
+
+.djump-btn {
+   flex-shrink: 0;
+   height: var(--h-sm);
+   padding: 0 var(--sp-3);
+   border: 0;
+   border-radius: var(--radius-full);
+   background: transparent;
+   color: var(--fg-2);
+   font-family: var(--font);
+   font-size: var(--fs-sub);
+   font-weight: 600;
+   cursor: pointer;
+   transition: background .18s ease, color .18s ease
+}
+
+.djump-btn:hover { background: var(--muted-2); color: var(--fg) }
+.djump-btn.active { background: var(--primary-50); color: var(--primary) }
+
+.has-djump section.block {
+   scroll-margin-top: 72px;
+   transition: border-color .35s ease, box-shadow .35s ease
+}
+
+/* Quick-jump target highlight: soft primary ring that fades out */
+.has-djump section.block.dj-flash {
+   border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+   box-shadow: 0 0 0 4px var(--primary-50), var(--shadow-sm)
+}
+
+@media(max-width:640px) {
+   .djump { --dj-pad: var(--sp-4) }
+}
+
+/* Register filter — SMS style popover + applied chips */
+.fp-btn { gap: 6px; padding: 0 var(--sp-3) }
+.fp-btn.on, .fp-btn.open { border-color: var(--primary); color: var(--primary); background: var(--primary-50) }
+.fp-btn-cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-full); background: var(--primary); color: var(--bg); font-size: var(--fs-micro); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; line-height: 1 }
+
+.fp-pop { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; width: 600px; max-width: calc(100vw - 32px); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-lg); overflow: hidden }
+.fp-pop.open { display: block; animation: fpIn .16s ease }
+@keyframes fpIn { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+
+.fp-body { display: flex; min-height: 280px; max-height: 360px }
+.fp-rail { width: 196px; flex-shrink: 0; padding: var(--sp-2) 0; background: var(--muted); border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; gap: 2px }
+.fp-cat { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; padding: 10px var(--sp-4); border: 0; border-radius: 0; background: transparent; color: var(--fg-2); font-family: var(--font); font-size: var(--fs-body); text-align: left; cursor: pointer; transition: background .15s ease, color .15s ease }
+.fp-cat:hover { background: var(--muted-2); color: var(--fg) }
+.fp-cat.active { background: var(--bg); color: var(--fg); font-weight: 600; box-shadow: var(--shadow-sm) }
+.fp-cat.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary) }
+.fp-cnt { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--primary-50); color: var(--primary); font-size: var(--fs-micro); font-weight: 700; display: inline-flex; align-items: center; justify-content: center }
+
+.fp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: var(--sp-3) var(--sp-4) }
+.fp-search { margin-bottom: var(--sp-2); flex-shrink: 0 }
+.fp-opts { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px }
+.fp-opt { display: flex; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-2) 10px; border-radius: var(--radius-field); cursor: pointer; transition: background .15s ease }
+.fp-opt:hover { background: var(--muted) }
+.fp-opt input { width: 16px; height: 16px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--primary); cursor: pointer }
+.fp-opt-t { display: block; font-size: var(--fs-body); color: var(--fg); line-height: 1.4 }
+.fp-opt-d { display: block; margin-top: 2px; font-size: var(--fs-label); color: var(--fg-3); line-height: 1.4 }
+.fp-empty { padding: var(--sp-3) 10px; font-size: var(--fs-sub); color: var(--fg-3) }
+
+.fp-foot { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--border); background: var(--bg) }
+.fp-foot .btn-primary { min-width: 88px }
+
+.fp-chips-slot { display: contents }
+.reg-chips { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); padding: 10px var(--gutter); background: var(--bg); border-bottom: 1px solid var(--border); flex-shrink: 0 }
+.reg-chips .lbl { font-size: var(--fs-label); font-weight: 500; color: var(--fg-3); margin-right: 2px }
+.fchip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 10px; border-radius: var(--radius-full); background: var(--primary-50); color: var(--primary); font-size: var(--fs-label); font-weight: 500; white-space: nowrap }
+.fchip button { width: 18px; height: 18px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .15s ease }
+.fchip button:hover { background: color-mix(in srgb, var(--primary) 14%, transparent) }
+.fchip-clear { border: 0; background: none; padding: 0 4px; font-family: var(--font); font-size: var(--fs-label); font-weight: 500; color: var(--fg-3); text-decoration: underline; cursor: pointer }
+.fchip-clear:hover { color: var(--primary) }
+
+@media(max-width:640px) {
+   .fp-body { flex-direction: column; max-height: 70vh }
+   .fp-rail { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border) }
+   .fp-cat { width: auto; flex-shrink: 0 }
+   .fp-cat.active::before { display: none }
+   .reg-chips { padding-left: var(--sp-4); padding-right: var(--sp-4) }
+}
+
+/* Bulk archive — selection bar, checkbox column, confirmation list */
+.reg [hidden] { display: none !important }
+.qsel-bar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; flex-shrink: 0; margin: var(--sp-4) var(--gutter) 0; padding: 10px var(--sp-4); background: var(--primary-50); border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border)); border-radius: var(--radius-card); animation: fpIn .16s ease }
+.qsel-ic { width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm) }
+.qsel-t { min-width: 0 }
+.qsel-t b { display: block; font-size: var(--fs-body); font-weight: 600; color: var(--fg) }
+.qsel-t span { display: block; font-size: var(--fs-label); color: var(--fg-2) }
+.qsel-bar .sp { flex: 1 }
+
+.reg-table th.ck, .reg-table td.ck { padding-right: 0; text-align: center }
+.reg-table .ck input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); cursor: pointer; vertical-align: middle }
+.reg-table tbody tr.sel td { background: var(--primary-50) }
+.reg-table.selecting tbody tr.clickable:hover:not(.sel) td { background: var(--muted) }
+
+.arch-list-h { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: var(--fs-label); font-weight: 600; color: var(--fg-3); text-transform: uppercase; letter-spacing: .04em }
+.arch-list { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-field) }
+.arch-list li { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-3); border-top: 1px solid var(--border-2) }
+.arch-list li:first-child { border-top: 0 }
+.al-main { flex: 1; min-width: 0 }
+.al-no { display: block; font-size: var(--fs-body); font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums }
+.al-sub { display: block; font-size: var(--fs-label); color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.arch-warn { display: flex; gap: 10px; align-items: flex-start; margin-top: var(--sp-3); padding: 12px 14px; border: 1px solid var(--warning-line); border-radius: var(--radius-field); background: var(--warning-bg); font-size: var(--fs-sub); color: var(--fg-2); line-height: 1.5 }
+.arch-warn>svg { flex-shrink: 0; margin-top: 2px; color: var(--warning) }
+.arch-warn b { display: block; color: var(--warning); font-weight: 600 }

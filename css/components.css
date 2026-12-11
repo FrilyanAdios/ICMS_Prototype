@@ -1501,3 +1501,53 @@ code {
    border-top-color: transparent;
    border-bottom-color: var(--tooltip-bg)
 }
+/* Floating row action menu (register tables) */
+.row-menu {
+   position: fixed;
+   z-index: 999;
+   min-width: 170px;
+   padding: var(--sp-1);
+   background: var(--bg);
+   border: 1px solid var(--border);
+   border-radius: var(--radius-field);
+   box-shadow: var(--shadow-lg)
+}
+
+.row-menu-item {
+   width: 100%;
+   display: flex;
+   align-items: center;
+   gap: var(--sp-2);
+   padding: var(--sp-2) 10px;
+   border: 0;
+   background: transparent;
+   border-radius: var(--radius-control);
+   font-family: var(--font);
+   font-size: var(--fs-sub);
+   color: var(--fg);
+   text-align: left;
+   cursor: pointer
+}
+
+.row-menu-item svg {
+   color: var(--fg-3)
+}
+
+.row-menu-item:hover {
+   background: var(--muted)
+}
+
+.row-menu-item.danger,
+.row-menu-item.danger svg {
+   color: var(--error)
+}
+
+.row-menu-item.danger:hover {
+   background: var(--error-bg)
+}
+
+.row-menu-sep {
+   height: 1px;
+   margin: var(--sp-1) 0;
+   background: var(--border-2)
+}

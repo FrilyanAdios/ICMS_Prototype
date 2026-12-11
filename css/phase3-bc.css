@@ -10,7 +10,7 @@
   --pill-fs: 11.5px;
   --flag-h: 20px;
   --flag-fs: 11px;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font); /* codes stay Noto Sans (tabular), never monospace */
   --success-ink: var(--success);
   --warning-ink: #8a4208;
   --error-700: var(--error);
@@ -852,23 +852,12 @@
   color: var(--fg-3);
 }
 
-.p3-icd-card {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-3) var(--sp-4);
-  padding: var(--sp-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-}
 
-.p3-icd-card dt,
 .p3-icd-grid dt {
   font-size: var(--fs-help);
   color: var(--fg-3);
 }
 
-.p3-icd-card dd,
 .p3-icd-grid dd {
   margin: 2px 0 0;
   font-size: var(--fs-sub);
@@ -876,24 +865,6 @@
   overflow-wrap: anywhere;
 }
 
-.p3-icd-h {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary);
-}
-
-.p3-icd-h::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
 
 .p3-icd-grid {
   margin: 0;
@@ -1096,9 +1067,159 @@
 @media (max-width: 639px) {
 
   .p3-reg-rows,
-  .p3-icd-card,
   .p3-icd-grid,
   .p3-facts {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Item Code Summary — runs on the shared .reg register (toolbar · framed table · pager) */
+.p3-banner-sub {
+  margin-top: 2px;
+  color: var(--fg-2);
+  font-weight: 400;
+}
+
+.p3-sum-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: var(--sp-4) var(--gutter) 0;
+  flex-shrink: 0;
+}
+
+.p3-sum-tbl tbody td.wrap-cell {
+  white-space: normal;
+  line-height: 1.4;
+  min-width: 160px;
+}
+
+.p3-sum-tbl tbody tr:hover td {
+  background: var(--row-hover);
+}
+
+.p3-sum-tbl tbody tr.picked td {
+  background: var(--primary-50);
+}
+
+.p3-sum-tbl .p3-tick {
+  width: 44px;
+  padding: 0 0 0 var(--sp-4);
+  text-align: left;
+}
+
+.p3-sum-tbl .p3-tick input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.p3-sum-tbl .p3-flags {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 640px) {
+  .p3-sum-strip {
+    margin-left: var(--sp-4);
+    margin-right: var(--sp-4);
+  }
+}
+
+/* Summary hint strip — white card under the toolbar, aligned with the table frame */
+.p3-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-4) var(--gutter) 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.p3-hint-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--primary-50);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.p3-hint-txt {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.p3-hint-txt b {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.p3-hint-txt span {
+  font-size: var(--fs-sub);
+  color: var(--fg-3);
+  line-height: 1.45;
+}
+
+.p3-hint-scope {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--border);
+  max-width: 520px;
+}
+
+.p3-hint-lbl {
+  font-size: var(--fs-sub);
+  color: var(--fg-3);
+  line-height: 1.45;
+}
+
+.p3-hint-scope .btn {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+
+@media (max-width: 640px) {
+  .p3-hint {
+    margin-left: var(--sp-4);
+    margin-right: var(--sp-4);
+  }
+
+  .p3-hint-scope {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Segmented modals — stacked .fsec cards (Item Code Details, Fields sent, Registered in, My BCs) */
+.p3-msecs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.p3-msecs > .fsec {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.p3-sec-meta {
+  font-size: var(--fs-help);
+  color: var(--fg-3);
 }

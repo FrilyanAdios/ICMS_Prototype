@@ -46,7 +46,7 @@ const ESCO_ENTITIES=['Esco Bintan Indonesia','Esco Micro','Esco Utama','Esco Mal
 const escoOpts=sel=>ESCO_ENTITIES.map(e=>'<option '+(sel===e?'selected':'')+'>'+e+'</option>').join('');
 function openCatForm(idx){
   const isEdit=idx!==null, c=isEdit?CATEGORIES[idx]:{};
-  openModal('<div class="modal"><div class="modal-head"><div class="mt">'+(isEdit?'Edit':'Add')+' item category</div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
+  openModal('<div class="modal"><div class="modal-head">'+mhIc('tags')+'<div class="mt">'+(isEdit?'Edit':'Add')+' item category</div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body"><div class="banner">'+ic('info',16)+'<div>Category codes are permanent once used in a request. Alphanumeric only — no special characters or spaces. The <b>series is set automatically from the first digit</b> of the code.</div></div>'+
     '<div class="field" style="margin-bottom:16px"><label>ESCO entity <span class="req">*</span></label><select class="select" id="cf_entity">'+escoOpts(c.entity)+'</select><div class="hint">Which Esco office this category belongs to.</div></div>'+
     '<div class="field" style="margin-bottom:16px"><label>Item category code <span class="req">*</span></label><input class="input" id="cf_code" value="'+(c.code||'')+'" placeholder="e.g. 201" oninput="catPreview()"><div class="hint">3-digit code shown in the item-line dropdown. First digit = series (e.g. 2… → 2-series).</div></div>'+

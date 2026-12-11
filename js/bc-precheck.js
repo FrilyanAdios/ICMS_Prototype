@@ -77,7 +77,7 @@ function bcPrecheck(i){
     '</div></div>';
 
   openModal('<div class="modal bc-modal" role="dialog" aria-modal="true" aria-labelledby="bcTitle" aria-describedby="bcSub" tabindex="-1">'+
-    '<div class="modal-head"><div><div class="mt" id="bcTitle">Create items in Business Central</div>'+ 
+    '<div class="modal-head">'+mhIc('database')+'<div><div class="mt" id="bcTitle">Create items in Business Central</div>'+ 
       '<div class="ms" id="bcSub"><span class="bc-request">'+esc(q.no)+'</span><span>'+esc(q.entity||'')+'</span></div></div>'+
       '<button type="button" class="x-btn" onclick="closeModal()" aria-label="Close Business Central review">'+ic('x',18)+'</button></div>'+ 
     '<div class="modal-body">'+state+stats+

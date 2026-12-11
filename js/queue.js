@@ -29,11 +29,10 @@ let qFilterOpen = false, qFilterCat = 'Status', qFilterQ = '';
 const Q_FILTER_CATS = ['Status', 'Type', 'Series Category', 'Bulk Request', 'Sellable', 'Site', 'Requestor'];
 let qApplied = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [], Sellable: [], Site: [], Requestor: [] };
 let qDraftF = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [], Sellable: [], Site: [], Requestor: [] };
-const Q_FILTER_IC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
 function qCloneF(f) { const o = {}; Q_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
 function qFilterCount(f) { return Q_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function qFilterOpts(cat) {
-  if (cat === 'Status') return [['pending', 'Pending Approval'], ['revision', 'Revision Required'], ['generated', 'Item Code Generated'], ['issued', 'Created in BC']];
+  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['issued', 'Created in BC', 'Created in Business Central']];
   if (cat === 'Type') return SERIES.map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
   if (cat === 'Series Category') {
     const out = [];
@@ -56,60 +55,24 @@ function toggleQFilterVal(cat, val) {
   const arr = qDraftF[cat] || (qDraftF[cat] = []);
   const idx = arr.indexOf(val);
   if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
-  renderQFilterPop();
+  fpSyncCounts('qFilterPop', Q_FILTER_CATS, qDraftF);
 }
-function applyQFilter() { qApplied = qCloneF(qDraftF); qFilterOpen = false; queuePage = 1; renderPending(); }
-function resetQFilter() { Q_FILTER_CATS.forEach(c => { qDraftF[c] = []; qApplied[c] = []; }); qFilterQ = ''; qFilterOpen = false; queuePage = 1; renderPending(); }
+function applyQFilter() { qApplied = qCloneF(qDraftF); qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }
+function resetQFilter() { Q_FILTER_CATS.forEach(c => { qDraftF[c] = []; qApplied[c] = []; }); qFilterQ = ''; qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }
 function renderQFilterPop() {
   const pop = document.getElementById('qFilterPop'); if (!pop) return;
-  const fBtn = document.getElementById('qFilterBtn');
-  if (fBtn) {
-    const fActive = qFilterOpen || qFilterCount(qApplied) > 0;
-    fBtn.style.borderColor = fActive ? 'var(--primary)' : '';
-    fBtn.style.boxShadow = qFilterOpen ? '0 0 0 2px rgba(0,71,133,.18)' : '';
-    fBtn.style.background = fActive ? 'var(--primary-50, #eef4fb)' : '';
-    fBtn.style.color = fActive ? 'var(--primary)' : '';
-  }
-  pop.style.display = qFilterOpen ? 'block' : 'none';
-  if (!qFilterOpen) return;
-  const selChips = [];
-  Q_FILTER_CATS.forEach(c => (qDraftF[c] || []).forEach(v => {
-    const opt = qFilterOpts(c).find(o => o[0] === v);
-    selChips.push('<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--fg)"><span><b>' + esc(c) + ':</b> ' + esc(opt ? opt[1] : v) + '</span><button type="button" style="border:0;background:none;cursor:pointer;padding:0;line-height:1;color:var(--fg-2);font-size:14px" onclick="toggleQFilterVal(\'' + c + '\',\'' + esc(v) + '\')">&times;</button></span>');
-  }));
-  const q = qFilterQ.trim().toLowerCase();
-  const opts = qFilterOpts(qFilterCat).filter(([, lbl]) => !q || lbl.toLowerCase().includes(q));
-  pop.innerHTML =
-    '<div style="padding:12px 14px;border-bottom:1px solid var(--border)">' +
-    '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--fg-2);margin-bottom:6px">SELECTED FILTER</div>' +
-    (selChips.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + selChips.join('') + '</div>' : '<div style="font-size:12.5px;color:var(--fg-3, #94a3b8)">No filters selected yet.</div>') +
-    '</div>' +
-    '<div style="display:flex;min-height:220px;max-height:270px">' +
-    '<div style="width:152px;border-right:1px solid var(--border);padding:6px 0;background:var(--bg)">' +
-    Q_FILTER_CATS.map(c => {
-      const cnt = (qDraftF[c] || []).length;
-      const act = c === qFilterCat;
-      return '<button type="button" onclick="setQFilterCat(\'' + c + '\')" style="width:100%;text-align:left;padding:9px 14px;border:0;border-left:3px solid ' + (act ? 'var(--primary)' : 'transparent') + ';background:' + (act ? 'var(--primary-50, #eef4fb)' : 'transparent') + ';color:' + (act ? 'var(--primary)' : 'var(--fg)') + ';font-weight:' + (act ? '600' : '500') + ';font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
-        '<span>' + esc(c) + '</span>' + (cnt ? '<span style="font-size:11px;color:var(--primary);font-weight:700">' + cnt + '</span>' : '') + '</button>';
-    }).join('') +
-    '</div>' +
-    '<div style="flex:1;padding:10px 14px;display:flex;flex-direction:column;min-width:0">' +
-    '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border-input);border-radius:8px;padding:6px 10px;margin-bottom:10px;background:var(--bg);transition:border-color .15s,box-shadow .15s">' +
-    '<input type="text" placeholder="Search" value="' + esc(qFilterQ) + '" onfocus="this.parentElement.style.borderColor=\'var(--primary)\';this.parentElement.style.boxShadow=\'0 0 0 2px rgba(0,71,133,.14)\'" onblur="this.parentElement.style.borderColor=\'var(--border-input)\';this.parentElement.style.boxShadow=\'none\'" oninput="qFilterQ=this.value;renderQFilterPop()" style="border:0;outline:none;background:transparent;width:100%;font-size:13px;color:var(--fg)">' +
-    '<span style="color:var(--fg-2);display:inline-flex">' + ic('search', 14) + '</span></div>' +
-    '<div style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px">' +
-    (opts.length ? opts.map(([val, lbl]) => {
-      const chk = (qDraftF[qFilterCat] || []).includes(val);
-      return '<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;padding:2px 0;line-height:1.35"><input type="checkbox" style="margin-top:2px;accent-color:var(--primary)"' + (chk ? ' checked' : '') + ' onchange="toggleQFilterVal(\'' + qFilterCat + '\',\'' + esc(val) + '\')"><span>' + esc(lbl) + '</span></label>';
-    }).join('') : '<div style="font-size:12.5px;color:var(--fg-2);padding:8px 0">No options</div>') +
-    '</div>' +
-    '</div>' +
-    '</div>' +
-    '<div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px">' +
-    '<button type="button" class="btn btn-sm btn-ghost" onclick="resetQFilter()">Reset</button>' +
-    '<button type="button" class="btn btn-sm btn-primary" onclick="applyQFilter()">Apply</button>' +
-    '</div>';
+  const btn = document.getElementById('qFilterBtn'); if (btn) { btn.classList.toggle('open', qFilterOpen); btn.setAttribute('aria-expanded', qFilterOpen); }
+  pop.classList.toggle('open', qFilterOpen);
+  if (!qFilterOpen) { pop.innerHTML = ''; return; }
+  pop.innerHTML = fpPopHTML({ cats: Q_FILTER_CATS, cat: qFilterCat, draft: qDraftF, opts: qFilterOpts,
+    fn: { cat: 'setQFilterCat', toggle: 'toggleQFilterVal', apply: 'applyQFilter', reset: 'resetQFilter' } });
 }
+function removeQApplied(cat, val) { qApplied[cat] = (qApplied[cat] || []).filter(v => v !== val); qDraftF[cat] = qApplied[cat].slice(); queuePage = 1; refreshQFilterUI(); }
+function refreshQFilterUI() {
+  fpRefresh({ btnId: 'qFilterBtn', count: qFilterCount(qApplied), chipsId: 'qChips', chipsHTML: qChipsHTML() });
+  renderQueueTable();
+}
+function qChipsHTML() { return fpChipsHTML({ cats: Q_FILTER_CATS, applied: qApplied, opts: qFilterOpts, remove: 'removeQApplied', clear: 'resetQFilter' }); }
 const QUEUE_PAGE_SIZES = [10, 20, 50];
 function queueReset() { queueQuery = ''; Q_FILTER_CATS.forEach(c => { qApplied[c] = []; qDraftF[c] = []; }); qFilterOpen = false; queuePage = 1; renderPending(); }
 function queueFiltered() {
@@ -129,6 +92,40 @@ function queueFiltered() {
     return true;
   });
 }
+/* ── Bulk archive: select requests in the queue, then confirm ── */
+let qSelMode = false;
+const qSel = new Set();
+function qSelBarHTML() {
+  if (!qSelMode) return '';
+  const n = qSel.size;
+  return '<div class="qsel-bar" role="region" aria-label="Archive selection">' +
+    '<span class="qsel-ic">' + ic('archive', 16) + '</span>' +
+    '<div class="qsel-t"><b>' + (n ? n + ' request' + (n === 1 ? '' : 's') + ' selected' : 'Select requests to archive') + '</b>' +
+    '<span>' + (n ? 'They leave the active queue and move to the Archive. You can restore them later.' : 'Tick the requests you want to move out of the active queue.') + '</span></div>' +
+    '<div class="sp"></div>' +
+    (n ? '<button type="button" class="btn btn-md btn-ghost" onclick="qClearSel()">Clear selection</button>' : '') +
+    '<button type="button" class="btn btn-md" onclick="qCancelSelect()">Cancel</button>' +
+    '<button type="button" class="btn btn-md btn-primary"' + (n ? ' onclick="archiveManyConfirm([...qSel])"' : ' disabled') + '>' + ic('archive', 15) + ' Archive' + (n ? ' ' + n : '') + '</button>' +
+    '</div>';
+}
+function qSetSelMode(on) {
+  qSelMode = on; qSel.clear();
+  const b = document.getElementById('qArchBtn'); if (b) b.hidden = on;
+  const bn = document.getElementById('qBanner'); if (bn) bn.hidden = on;
+  if (typeof qFilterOpen !== 'undefined' && qFilterOpen) { qFilterOpen = false; renderQFilterPop(); }
+  const f = document.getElementById('qFloatMenu'); if (f) f.remove();
+  renderQueueTable();
+}
+function qStartSelect() { qSetSelMode(true); }
+function qCancelSelect() { qSetSelMode(false); }
+function qClearSel() { qSel.clear(); renderQueueTable(); }
+function qToggleSel(i) { if (qSel.has(i)) qSel.delete(i); else qSel.add(i); renderQueueTable(); }
+function qToggleSelAll(on) {
+  const all = queueFiltered(), items = all.slice((queuePage - 1) * queuePer, queuePage * queuePer);
+  items.forEach(o => on ? qSel.add(o.i) : qSel.delete(o.i));
+  renderQueueTable();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && qSelMode && !document.querySelector('.modal') && document.getElementById('queueWrap')) qCancelSelect(); });
 function renderPending() {
   const fCount = qFilterCount(qApplied);
   const active = queueQuery || fCount;
@@ -138,14 +135,15 @@ function renderPending() {
     '<input type="text" aria-label="Search request queue" placeholder="Search request no, requestor, entity…" value="' + esc(queueQuery) + '" oninput="queueQuery=this.value;queuePage=1;renderQueueTable()">' +
     (queueQuery ? '<button type="button" class="fb-clear-x" aria-label="Clear search" title="Clear" onclick="queueQuery=\'\';renderPending()">' + ic('x', 14) + '</button>' : '') + '</div>' +
     '<div style="position:relative">' +
-    '<button type="button" id="qFilterBtn" class="btn btn-md" onclick="toggleQFilter()" aria-label="Filter queue" style="position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;' + (fCount ? 'background:var(--primary-50, #eef4fb);border-color:var(--primary);color:var(--primary)' : '') + '">' + Q_FILTER_IC + (fCount ? '<span style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:999px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1">' + fCount + '</span>' : '') + '</button>' +
-    '<div id="qFilterPop" style="display:none;position:absolute;top:calc(100% + 6px);left:0;width:440px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-lg);z-index:40;overflow:hidden"></div>' +
+    fpBtnHTML({ id: 'qFilterBtn', count: fCount, onclick: 'toggleQFilter()', label: 'Filter queue' }) +
+    '<div id="qFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
     '</div>' +
-    (active ? '<button type="button" class="fb-reset" onclick="queueReset()" style="display:inline-flex;align-items:center;gap:4px;color:var(--primary)">' + ic('x', 13) + ' Reset</button>' : '') +
     '<div class="sp"></div>' +
-    '<span class="fb-count" id="queueCount"></span>' +
+    (canArchive() ? '<button type="button" id="qArchBtn" class="btn btn-md" onclick="qStartSelect()"' + (qSelMode ? ' hidden' : '') + '>' + ic('archive', 15) + ' Archive</button>' : '') +
     '</div>' +
-    '<div class="banner reg-banner">' + ic('info', 16) + '<div>' + QBANNER[ROLE] + '</div></div>' +
+    '<div id="qChips" class="fp-chips-slot">' + qChipsHTML() + '</div>' +
+    '<div id="qSelBar" class="fp-chips-slot">' + qSelBarHTML() + '</div>' +
+    '<div id="qBanner" class="banner reg-banner"' + (qSelMode ? ' hidden' : '') + '>' + ic('info', 16) + '<div>' + QBANNER[ROLE] + '</div></div>' +
     '<div class="reg-frame" id="queueWrap"></div>' +
     '<div class="reg-foot" id="queueFoot"></div>' +
     '</div>', true);
@@ -193,13 +191,25 @@ function renderQueueTable() {
   const wrap = document.getElementById('queueWrap'); if (!wrap) return;
   /* Frame scrolls (overflow:auto from .reg-frame). The row menu is position:fixed, so close it on scroll. */
   wrap.onscroll = () => { const f = document.getElementById('qFloatMenu'); if (f) f.remove(); qOpenMenu = null; };
-  const dotsSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
-  wrap.innerHTML = '<table class="reg-table" style="width:100%;table-layout:fixed"><colgroup><col style="width:12%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:16%"><col style="width:10%"><col style="width:18%"><col style="width:7%"></colgroup><thead><tr><th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
-    (items.length ? items.map(({ q, i }) => '<tr class="clickable" tabindex="0" onclick="review(' + i + ')" onkeydown="if(event.key===\'Enter\')review(' + i + ')" title="Open ' + esc(q.no) + '">' +
+  const dotsSvg = ic('dots', 16);
+  /* Archive selection mode: checkbox column replaces the row menu; clicking a row toggles it instead of opening it. */
+  if (qSelMode) { const vis = new Set(all.map(o => o.i)); [...qSel].forEach(i => { if (!vis.has(i)) qSel.delete(i); }); }
+  const pageIdx = items.map(o => o.i), pageSel = pageIdx.filter(i => qSel.has(i)).length;
+  const ckHead = qSelMode ? '<th class="ck"><input type="checkbox" id="qSelAll" aria-label="Select all requests on this page"' + (pageIdx.length && pageSel === pageIdx.length ? ' checked' : '') + ' onchange="qToggleSelAll(this.checked)"></th>' : '';
+  const ckCol = qSelMode ? '<col style="width:44px">' : '';
+  wrap.innerHTML = '<table class="reg-table' + (qSelMode ? ' selecting' : '') + '" style="width:100%;table-layout:fixed"><colgroup>' + ckCol + '<col style="width:12%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:16%"><col style="width:10%"><col style="width:18%"><col style="width:7%"></colgroup><thead><tr>' + ckHead + '<th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th style="text-align:right">' + (qSelMode ? '' : 'Action') + '</th></tr></thead><tbody>' +
+    (items.length ? items.map(({ q, i }) => {
+      const on = qSel.has(i);
+      const act = qSelMode ? 'qToggleSel(' + i + ')' : 'review(' + i + ')';
+      return '<tr class="clickable' + (on ? ' sel' : '') + '" tabindex="0" onclick="' + act + '" onkeydown="if(event.key===\'Enter\'||(event.key===\' \'&&' + qSelMode + ')){event.preventDefault();' + act + '}"' + (qSelMode ? ' aria-selected="' + on + '"' : ' title="Open ' + esc(q.no) + '"') + '>' +
+      (qSelMode ? '<td class="ck"><input type="checkbox" aria-label="Select ' + esc(q.no) + '"' + (on ? ' checked' : '') + ' onclick="event.stopPropagation()" onchange="qToggleSel(' + i + ')"></td>' : '') +
       '<td class="mono">' + q.no + '</td><td>' + esc(q.requestor) + '</td><td>' + (q.requested || '—') + '</td><td>' + q.due + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td>' +
-      '<td style="text-align:right"><button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(q.no) + '" onclick="toggleQMenu(' + i + ',event)">' + dotsSvg + '</button></td></tr>').join('')
-      : '<tr><td colspan="8"><div class="empty">No requests match your filters.' + ((queueQuery || qFilterCount(qApplied)) ? ' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>' : '') + '</div></td></tr>') +
+      '<td style="text-align:right">' + (qSelMode ? '' : '<button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(q.no) + '" onclick="toggleQMenu(' + i + ',event)">' + dotsSvg + '</button>') + '</td></tr>';
+    }).join('')
+      : '<tr><td colspan="' + (qSelMode ? 9 : 8) + '"><div class="empty">No requests match your filters.' + ((queueQuery || qFilterCount(qApplied)) ? ' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>' : '') + '</div></td></tr>') +
     '</tbody></table>';
+  const sa = document.getElementById('qSelAll'); if (sa) sa.indeterminate = pageSel > 0 && pageSel < pageIdx.length;
+  const sb = document.getElementById('qSelBar'); if (sb) sb.innerHTML = qSelBarHTML();
   const foot = document.getElementById('queueFoot'); if (!foot) return;
   foot.innerHTML = regFootHTML({ total, page: queuePage, per: queuePer, sizes: QUEUE_PAGE_SIZES, unit: 'request', pageVar: 'queuePage', perVar: 'queuePer', render: 'renderQueueTable()' });
 }
@@ -269,8 +279,8 @@ function review(i) {
     '<div id="commentsBox" style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:14px">' + qCommentsList + '</div>' +
     '<div style="border:1px solid var(--border-input);border-radius:var(--radius-card,12px);overflow:hidden;background:var(--bg)">' +
     '<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg)">' +
-    '<button type="button" style="' + tbBtn + '" title="Bold" onclick="qFmt(\'b\')">B</button>' +
-    '<button type="button" style="' + tbBtn + ';font-style:italic;font-family:serif" title="Italic" onclick="qFmt(\'i\')">I</button>' +
+    '<button type="button" style="' + tbBtn + '" title="Bold" aria-label="Bold" onclick="qFmt(\'b\')">' + ic('bold', 15) + '</button>' +
+    '<button type="button" style="' + tbBtn + '" title="Italic" aria-label="Italic" onclick="qFmt(\'i\')">' + ic('italic', 15) + '</button>' +
     '<button type="button" style="' + tbBtn + '" title="Bullet list" onclick="qFmt(\'ul\')">' + ic('list', 15) + '</button>' +
     '<button type="button" style="' + tbBtn + '" title="Numbered list" onclick="qFmt(\'ol\')">' + ic('olist', 15) + '</button>' +
     tbSep +
@@ -282,8 +292,7 @@ function review(i) {
     '</div>' +
     '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="qAddCommentBtn" class="btn btn-primary" disabled onclick="sendComment()">Add Comment</button></div>' +
     '</div></section>';
-  const pt = document.getElementById('pageTitle');
-  if (pt) pt.innerHTML = '<button type="button" class="btn btn-sm" onclick="go(\'pending\')">' + ic('aleft', 15) + ' Back to Request Queue</button>';
+  detailTopbar(q, 'pending');
   const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && canBC;
   const topSection = '<div style="margin-bottom:18px">' + itemDetailCard({ withBC: hasUnifiedBC, qi: i }) + '</div>' +
     (!hasUnifiedBC && codePanel ? '<div style="margin-bottom:18px">' + codePanel + '</div>' : '');
@@ -293,6 +302,7 @@ function review(i) {
     hierCard(q, hopts) +
     '<div style="margin-top:18px">' + activityLogCard(q.activity) + '</div>');
   renderItemDetail();
+  mountDetailJump();
 }
 /* Admin/System Admin panel on a generated request — line list plus the entry point to the BC pre-flight check. */
 function issuePanelHTML(q, i) {

@@ -4,7 +4,7 @@ function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
    o: {sub, actions, id, cls, style, bodyCls, labelId} */
 function block(title,icon,body,o){
   o=o||{};
-  return '<section class="block'+(o.cls?' '+o.cls:'')+'"'+(o.id?' id="'+o.id+'"':'')+(o.style?' style="'+o.style+'"':'')+(o.labelId?' aria-labelledby="'+o.labelId+'"':'')+'>'+
+  return '<section class="block'+(o.cls?' '+o.cls:'')+'"'+(o.id?' id="'+o.id+'"':'')+(o.style?' style="'+o.style+'"':'')+(o.labelId?' aria-labelledby="'+o.labelId+'"':'')+(o.jump?' data-jump="'+o.jump+'"':'')+'>'+
     '<header class="block-h">'+ic(icon,17)+'<div class="block-t"><h3'+(o.labelId?' id="'+o.labelId+'"':'')+'>'+title+(o.sub?blockTip(title,o.sub):'')+'</h3></div>'+
     (o.actions?'<div class="block-a">'+o.actions+'</div>':'')+'</header>'+
     '<div class="block-b'+(o.bodyCls?' '+o.bodyCls:'')+'">'+body+'</div></section>';
