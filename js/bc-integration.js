@@ -60,7 +60,7 @@ function bcRetryConfirm(qi){
   const q=QUEUE[qi], bi=q&&q.bcIntegration; if(!bi) return;
   const failed=bi.lines.filter(x=>x.status==='failed');
   openModal('<div class="modal bc-retry-modal" role="dialog" aria-modal="true" aria-labelledby="bcRetryTitle">'+
-    '<div class="modal-head"><div><div class="mt" id="bcRetryTitle">Retry failed '+(failed.length===1?'line':'lines')+' in Business Central</div>'+ 
+    '<div class="modal-head">'+mhIc('refresh', 'warn')+'<div><div class="mt" id="bcRetryTitle">Retry failed '+(failed.length===1?'line':'lines')+' in Business Central</div>'+ 
       '<div class="ms">'+esc(q.no)+' · only failed lines will be sent</div></div><button type="button" class="x-btn" onclick="closeModal()" aria-label="Close retry dialog">'+ic('x',18)+'</button></div>'+ 
     '<div class="modal-body"><div class="bc-retry-note">'+ic('info',18)+'<div><b>'+bcPlural(failed.length,'failed line')+' will be retried.</b>'+ 
       '<span>Make sure the incompatible values have been revised in Business Central. '+bcPlural(bi.lines.length-failed.length,'line')+' already created will be skipped.</span></div></div>'+ 

@@ -30,6 +30,7 @@ function dashScope(days){ return days?DASH_REQS.filter(r=>r.age<days):DASH_REQS;
 function dashRangeLabel(days){ return (DASH_RANGES.find(r=>r.d===days)||DASH_RANGES[3]).t; }
 
 function renderDashboard(){
+  const showCharts = typeof hasPerm !== 'function' || hasPerm('viewDashboardCharts');
   setView(
   '<div class="dash-scope">'+
     '<label class="dash-scope-l" for="dashKpiScope">Scope</label>'+
@@ -44,16 +45,16 @@ function renderDashboard(){
   block('Approval routing guide','route',
     '<div id="routeWrap"></div><div class="carousel-dots" id="routeDots"></div>',
     {sub:'Where requests go for review, based on category series',style:'margin-bottom:24px',actions:'<div class="carousel-nav"><button type="button" class="icon-btn" id="routePrev" aria-label="Previous routes" title="Previous routes" onclick="routeNav(-1)">'+ic('aleft',16)+'</button><button type="button" class="icon-btn" id="routeNext" aria-label="Next routes" title="Next routes" onclick="routeNav(1)">'+ic('aright',16)+'</button></div>'})+
-  '<section class="dash-viz" aria-labelledby="dashVizTitle">'+
+  (showCharts ? '<section class="dash-viz" aria-labelledby="dashVizTitle">'+
     '<div class="dash-viz-h"><div><div class="section-title" id="dashVizTitle">Request analytics</div></div>'+
       '<div class="viewsw" role="group" aria-label="Analytics time range" id="dashVizRange"></div></div>'+
     '<div class="dash-viz-grid">'+
       block('Status breakdown','chart','<div id="vizStatus"></div>')+
       block('Entity split','pie','<div id="vizEntity"></div>')+
-    '</div></section>');
+    '</div></section>' : ''));
   renderDashKpis();
   renderRoute();
-  renderDashViz();
+  if(showCharts) renderDashViz();
 }
 
 function renderDashKpis(){

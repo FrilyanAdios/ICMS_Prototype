@@ -18,7 +18,7 @@ function openSeriesForm(id){
   efFields = isEdit?JSON.parse(JSON.stringify(s.fields)):defaultFields();
   efMode='scratch'; efOpen=null;
   const cloneOpts=SERIES.map(x=>'<option value="'+x.id+'">'+x.name+' ('+x.fields.length+' fields)</option>').join('');
-  openModal('<div class="modal wide"><div class="modal-head"><div><div class="mt">'+(isEdit?'Edit series — '+s.name:'New series')+'</div><div class="ms">'+(isEdit?'Adjust the request form: add or remove fields.':'Define the series and build its request form.')+'</div></div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
+  openModal('<div class="modal wide"><div class="modal-head">'+mhIc('layers')+'<div><div class="mt">'+(isEdit?'Edit series — '+s.name:'New series')+'</div></div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body">'+
     '<div class="form-row"><div class="field"><label>Series name <span class="req">*</span></label><input class="input" id="sf_name" value="'+(isEdit?s.name:'')+'" placeholder="e.g. 3 series"></div>'+
       '<div class="field"><label>Series number <span class="req">*</span></label><input class="input" id="sf_prefix" value="'+(isEdit?s.prefix:'')+'" placeholder="e.g. 3"></div></div>'+
@@ -98,7 +98,7 @@ function openFieldMore(i){
   const rows=SITES.map(s=>{ const c=siteCfg(f,s.id); return '<div class="fm-row"><span class="fm-site"><b>'+esc(s.name)+'</b> <span class="t-sub">'+esc(s.tag)+'</span></span>'+
     '<div class="fm-toggles"><label class="fm-toggle"><input type="checkbox" id="fm_app_'+s.id+'" '+(c.applies?'checked':'')+' onchange="fmSync(\''+s.id+'\')"> <span>Applies here</span></label>'+
     '<label class="fm-toggle"><input type="checkbox" id="fm_req_'+s.id+'" '+(c.req?'checked':'')+' '+(c.applies?'':'disabled')+'> <span>Required</span></label></div></div>'; }).join('');
-  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head"><div><div class="mt">Field options — '+esc(f.label||'Field')+'</div><div class="ms">Add a hint, and choose per site whether this field <b>appears</b> and whether it\'s <b>required</b>.</div></div><button class="x-btn" onclick="closeModal2()">'+ic('x',18)+'</button></div>'+
+  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head">'+mhIc('settings')+'<div><div class="mt">Field options — '+esc(f.label||'Field')+'</div></div><button class="x-btn" onclick="closeModal2()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body">'+
       '<div class="field" style="margin-bottom:18px"><label>Field description</label><input class="input" id="fm_desc" value="'+esc(f.desc||'').replace(/"/g,'&quot;')+'" placeholder="e.g. Use the exact dimension and grade, no symbols"><div class="hint">Shows as a small hint under the field in the request form.</div></div>'+
       '<div class="line-sec" style="margin-bottom:6px">Per-site configuration</div>'+

@@ -1,6 +1,6 @@
 /* User management, series setup, site assignment (System Admin) */
 /* ════════ USER MANAGEMENT (System Admin) ════════ */
-const ALL_ROLES = [['requestor', 'Requestor'], ['approver', 'Approver'], ['editor', 'Editor'], ['admin', 'Admin'], ['superadmin', 'System Admin']];
+const ALL_ROLES = [['requestor', 'Requestor'], ['approver', 'Approver'], ['editor', 'Editor'], ['entity', 'Entity Admin'], ['admin', 'BC Admin'], ['superadmin', 'System Admin']];
 let USERS = [
   { name: 'Hussein Maulana', email: 'husein.maulana@escolifesciences.com', entity: 'Esco Bintan Indonesia', roles: ['requestor'] },
   { name: 'Dewi Lestari', email: 'dewi.lestari@escolifesciences.com', entity: 'Esco Bintan Indonesia', roles: ['approver'] },
@@ -17,7 +17,9 @@ let USERS = [
   { name: 'Gintautas Jonaitis', email: 'gintautas.j@escolifesciences.com', entity: 'Esco Lifesciences (HQ)', roles: ['approver'] },
   { name: 'Chen Wei', email: 'chen.wei@escolifesciences.com', entity: 'Esco Lifesciences (HQ)', roles: ['approver'] },
   { name: 'Gintas Petrauskas', email: 'gintas.p@escolifesciences.com', entity: 'Esco Lifesciences (HQ)', roles: ['admin'] },
-  { name: 'Chua Wira Dirgantara', email: 'chua.wira@escolifesciences.com', entity: 'Esco Micro', roles: ['admin'] }
+  { name: 'Chua Wira Dirgantara', email: 'chua.wira@escolifesciences.com', entity: 'Esco Micro', roles: ['editor'] },
+  { name: 'Nur Aisyah', email: 'nur.aisyah@escolifesciences.com', entity: 'Esco Malaysia', roles: ['entity'] },
+  { name: 'Somchai Prasert', email: 'somchai.prasert@escolifesciences.com', entity: 'Esco Thailand', roles: ['entity'] }
 ];
 let userTab = 'roles';
 function renderUsers() {
@@ -26,21 +28,90 @@ function renderUsers() {
     '<div class="tab ' + (userTab === 'approval' ? 'active' : '') + '" onclick="userTab=\'approval\';renderUsers()">Request flow setup</div></div>' +
     (userTab === 'roles' ? usersRolesView() : approvalSetupView()));
 }
+function hasUserOverrides(u) {
+  return !!(u && u.permOverrides && Object.keys(u.permOverrides).length);
+}
+function userEffectivePerm(u, key) {
+  const role = (u && u.roles && u.roles[0]) || 'requestor';
+  if (typeof isPermLocked === 'function' && isPermLocked(role, key)) return false;
+  if (u && u.permOverrides && Object.prototype.hasOwnProperty.call(u.permOverrides, key)) {
+    return !!u.permOverrides[key];
+  }
+  return typeof roleDefaultPerm === 'function' ? roleDefaultPerm(role, key) : false;
+}
 function usersRolesView() {
   return block('Users &amp; roles', 'users',
     '<table><thead><tr><th>Name</th><th>Email</th><th>ESCO entity</th><th>Roles — click to toggle</th><th></th></tr></thead><tbody>' +
-    USERS.map((u, i) => '<tr><td><div class="t-desc">' + esc(u.name) + '</div></td><td class="t-sub">' + esc(u.email) + '</td><td>' + esc(u.entity || '—') + '</td>' +
+    USERS.map((u, i) => '<tr><td><div class="t-desc" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>' + esc(u.name) + '</span>' + (hasUserOverrides(u) ? '<span class="badge b-wait">Override</span>' : '') + '</div></td><td class="t-sub">' + esc(u.email) + '</td><td>' + esc(u.entity || '—') + '</td>' +
       '<td><div style="display:flex;gap:6px;flex-wrap:wrap">' + ALL_ROLES.map(([rid, rl]) => '<button class="role-chip' + (u.roles[0] === rid ? ' on' : '') + '" onclick="setUserRole(' + i + ',\'' + rid + '\')">' + rl + '</button>').join('') + '</div></td>' +
-      '<td style="text-align:right"><button class="icon-btn danger" title="Remove user" onclick="removeUser(' + i + ')">' + ic('trash', 15) + '</button></td></tr>').join('') +
+      '<td style="text-align:right;white-space:nowrap"><div style="display:inline-flex;gap:4px">' +
+      '<button class="icon-btn" title="Permissions" aria-label="Permissions for ' + esc(u.name) + '" onclick="openUserPermsModal(' + i + ')">' + ic('shield', 15) + '</button>' +
+      '<button class="icon-btn danger" title="Remove user" onclick="removeUser(' + i + ')">' + ic('trash', 15) + '</button></div></td></tr>').join('') +
     '</tbody></table>', {
-      sub: 'Click a role to grant or revoke it. Requestor access lets a person submit requests; Approver/Admin appear in the approval pool.',
+      sub: 'Click a role to grant or revoke it (resets permission overrides to that role\'s defaults). Use the shield icon to customize individual permissions.',
     actions: '<button class="btn btn-primary" onclick="openUserForm()">' + ic('plus', 16) + ' Add user</button>'
   });
 }
-function setUserRole(i, r) { USERS[i].roles = [r]; renderUsers(); }
+function setUserRole(i, r) { USERS[i].roles = [r]; USERS[i].permOverrides = {}; renderUsers(); if (typeof buildNav === 'function') buildNav(); toast('Role updated — permissions reset to role defaults'); }
+function openUserPermsModal(i) {
+  const u = USERS[i]; if (!u) return;
+  const role = u.roles[0] || 'requestor';
+  const roleLabel = (ALL_ROLES.find(x => x[0] === role) || [role, role])[1];
+  const hasOvr = hasUserOverrides(u);
+  let lastGroup = '';
+  const body = (typeof PERMS_CATALOG !== 'undefined' ? PERMS_CATALOG : []).map(sec => {
+    let h = '';
+    if (sec.group !== lastGroup) {
+      lastGroup = sec.group;
+      h += '<div style="font-size:var(--fs-label);font-weight:700;letter-spacing:.04em;color:var(--fg-2);margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)">' + esc(sec.group) + '</div>';
+    }
+    if (sec.sub) h += '<div style="font-size:var(--fs-sub);font-weight:600;color:var(--fg-2);margin:8px 0 4px">' + esc(sec.sub) + '</div>';
+    h += sec.items.map(([key, label]) => {
+      const locked = typeof isPermLocked === 'function' && isPermLocked(role, key);
+      const on = userEffectivePerm(u, key);
+      const def = typeof roleDefaultPerm === 'function' ? roleDefaultPerm(role, key) : false;
+      const isOvr = !locked && on !== def;
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border-2, var(--border))">' +
+        '<div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="font-size:var(--fs-body);color:' + (locked ? 'var(--fg-3)' : 'var(--fg)') + '">' + esc(label) + '</span>' +
+        (isOvr ? '<span class="badge b-wait">Override</span>' : '') + '</div>' +
+        (locked
+          ? '<span class="badge" style="color:var(--fg-3)">Locked</span>'
+          : '<label class="switch' + (on ? ' on' : '') + '"><input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="toggleUserPerm(' + i + ',\'' + key + '\',this.checked)"><span class="switch-k"></span></label>') +
+        '</div>';
+    }).join('');
+    return h;
+  }).join('');
+  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('shield') + '<div><div class="mt">Permissions — ' + esc(u.name) + (hasOvr ? ' <span class="badge b-wait">Override</span>' : '') + '</div>' +
+    '<div class="ms">Role: <b>' + esc(roleLabel) + '</b></div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+    '<div class="modal-body" style="max-height:62vh;overflow-y:auto">' + body + '</div>' +
+    '<div class="modal-foot" style="justify-content:space-between">' +
+      '<button type="button" class="btn" ' + (hasOvr ? '' : 'disabled ') + 'onclick="resetUserPerms(' + i + ')">Reset to role defaults</button>' +
+      '<button type="button" class="btn btn-primary" onclick="closeModal()">Done</button>' +
+    '</div></div>');
+}
+function toggleUserPerm(i, key, checked) {
+  const u = USERS[i]; if (!u) return;
+  const role = u.roles[0] || 'requestor';
+  if (typeof isPermLocked === 'function' && isPermLocked(role, key)) return;
+  u.permOverrides = u.permOverrides || {};
+  const def = typeof roleDefaultPerm === 'function' ? roleDefaultPerm(role, key) : false;
+  if (checked === def) delete u.permOverrides[key];
+  else u.permOverrides[key] = checked;
+  openUserPermsModal(i);
+  renderUsers();
+  if (typeof buildNav === 'function') buildNav();
+}
+function resetUserPerms(i) {
+  const u = USERS[i]; if (!u) return;
+  u.permOverrides = {};
+  openUserPermsModal(i);
+  renderUsers();
+  if (typeof buildNav === 'function') buildNav();
+  toast('Permissions reset to role defaults');
+}
 function removeUser(i) { const u = USERS[i]; confirmModal('Remove user?', '“' + u.name + '” will lose all access to the system.', 'Remove user', () => { USERS.splice(i, 1); renderUsers(); toast('User removed'); }); }
 function openUserForm() {
-  openModal('<div class="modal"><div class="modal-head"><div class="mt">Add user</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal"><div class="modal-head">' + mhIc('user') + '<div class="mt">Add user</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body"><div class="form-row"><div class="field"><label>Full name <span class="req">*</span></label><input class="input" id="uf_name" placeholder="e.g. Andi Wijaya"></div>' +
     '<div class="field"><label>Email <span class="req">*</span></label><input class="input" id="uf_email" placeholder="name@escolifesciences.com"></div></div>' +
     '<div class="form-row"><div class="field"><label>ESCO entity <span class="req">*</span></label><select class="select" id="uf_entity">' + escoOpts('') + '</select></div>' +
@@ -145,7 +216,7 @@ function openSiteAssign(seriesId, siteId) {
       '<div class="field"><label>Editor (Non-sellable)</label><select class="select" id="sa_edn">' + selOpts(edPool, f.editorNonSellable) + '</select></div></div>';
   }
   body += '<div class="field" style="margin-top:18px"><label>Input in BC ' + infoTip('Business Central PIC who creates the item records once codes are generated.') + '</label><select class="select" id="sa_bc">' + selOpts(adminPool, f.bcInput) + '</select>' + bellLine(f.bcInput, 'when codes are issued in BC') + '</div>';
-  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head"><div><div class="mt">Request flow — ' + esc(st.name) + ' (' + esc(st.tag) + ')</div><div class="ms">' + esc(s.name) + ' · ' + esc(GROUP_LABEL[s.group] || s.group) + '</div></div><button class="x-btn" onclick="closeModal2()">' + ic('x', 18) + '</button></div>' +
+  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head">' + mhIc('route') + '<div><div class="mt">Request flow — ' + esc(st.name) + ' (' + esc(st.tag) + ')</div><div class="ms">' + esc(s.name) + ' · ' + esc(GROUP_LABEL[s.group] || s.group) + '</div></div><button class="x-btn" onclick="closeModal2()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body">' + body + '</div><div class="modal-foot"><button class="btn" onclick="closeModal2()">Cancel</button><button class="btn btn-primary" onclick="saveSiteAssign(\'' + seriesId + '\',\'' + siteId + '\')">Save</button></div></div>');
 }
 function saveSiteAssign(seriesId, siteId) {
@@ -183,7 +254,7 @@ function fChk(sid, stid, onKey, dis) { return '<input type="checkbox" class="ck"
 function selOpts(pool, val) { return '<option value="">Select…</option>' + pool.map(u => '<option' + (val === u.name ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + ((val && !pool.some(u => u.name === val)) ? '<option selected>' + esc(val) + '</option>' : ''); }
 function openSiteForm(idx) {
   const isEdit = idx !== null && idx !== 'null', s = isEdit ? SITES[idx] : {};
-  openModal('<div class="modal"><div class="modal-head"><div class="mt">' + (isEdit ? 'Edit site' : 'Add site') + '</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal"><div class="modal-head">' + mhIc('mappin') + '<div class="mt">' + (isEdit ? 'Edit site' : 'Add site') + '</div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body">' +
     '<div class="form-row"><div class="field"><label>Site name <span class="req">*</span></label><input class="input" id="st_name" value="' + esc(s.name || '') + '" placeholder="e.g. Jakarta"></div>' +
     '<div class="field"><label>Site tag <span class="req">*</span></label><input class="input" id="st_tag" value="' + esc(s.tag || '') + '" placeholder="e.g. JKT"></div></div>' +

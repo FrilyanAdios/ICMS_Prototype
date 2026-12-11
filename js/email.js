@@ -38,7 +38,7 @@ function renderEmail(){
 }
 function openEmailForm(id){
   const isEdit=!!id, t=isEdit?EMAILS.find(e=>e.id===id):{label:'',subj:'',body:''};
-  openModal('<div class="modal wide"><div class="modal-head"><div><div class="mt">'+(isEdit?'Edit template':'New template')+'</div><div class="ms">Use {{placeholders}} to pull in live request data.</div></div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
+  openModal('<div class="modal wide"><div class="modal-head">'+mhIc('mail')+'<div><div class="mt">'+(isEdit?'Edit template':'New template')+'</div></div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body">'+
     '<div class="field" style="margin-bottom:16px"><label>Template name <span class="req">*</span></label><input class="input" id="em_label" value="'+esc(t.label)+'" placeholder="e.g. Reminder to approver"></div>'+
     '<div class="field" style="margin-bottom:16px"><label>Subject <span class="req">*</span></label><input class="input" id="em_subj" value="'+esc(t.subj)+'" placeholder="e.g. Your item code {{item_code}} is ready — {{request_no}}"></div>'+

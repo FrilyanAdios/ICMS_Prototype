@@ -294,7 +294,7 @@ function renderBulkLines() {
 function openReserveRange() {
   const sel = reqTypes[0], s = seriesByGroup(sel);
   if (!s) { toast('Pick a request type first', false); return; }
-  openModal('<div class="modal"><div class="modal-head"><div><div class="mt">Reserve a range</div><div class="ms">Book a contiguous block of running codes. Details are filled in later by the Editor.</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal"><div class="modal-head">' + mhIc('hash') + '<div><div class="mt">Reserve a range</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body">' +
     '<div class="field" style="margin-bottom:16px"><label>Series</label><input class="input" value="' + typeShort(s.group) + ' — ' + esc(GROUP_LABEL[s.group] || s.group) + '" disabled></div>' +
     '<div id="rr_catwrap"></div>' +
@@ -340,7 +340,8 @@ function renderLinesArea() {
 function lineDetailBody(l) {
   const kind = l.kind || typeKind(l.type), v = l.vals || {}, hasCat = l.cat && l.cat !== '—';
   const codeVal = (l.code && l.code !== '—') ? l.code : '<span class="t-sub">Auto-generated</span>';
-  let h = '<div class="dsec">Codes</div><div class="kv">' + (l.seriesCat ? '<div><div class="k">Series category</div><div class="v">' + esc(l.seriesCat) + '</div></div>' : '') + (hasCat ? '<div><div class="k">SKU category code</div><div class="v">' + esc(catLabel(l.cat)) + '</div></div>' : '') + '<div><div class="k">Item code</div><div class="v">' + codeVal + '</div></div>' + (l.version ? '<div><div class="k">Version suffix</div><div class="v">-' + esc(l.version) + '</div></div>' : '') + '</div>';
+  // each group is a segmented .fsec card (grey header bar), same as the Item Code Details modal
+  let h = '<div class="lspec-secs">' + secCardHTML('Codes', '<div class="kv">' + (l.seriesCat ? '<div><div class="k">Series category</div><div class="v">' + esc(l.seriesCat) + '</div></div>' : '') + (hasCat ? '<div><div class="k">SKU category code</div><div class="v">' + esc(catLabel(l.cat)) + '</div></div>' : '') + '<div><div class="k">Item code</div><div class="v">' + codeVal + '</div></div>' + (l.version ? '<div><div class="k">Version suffix</div><div class="v">-' + esc(l.version) + '</div></div>' : '') + '</div>');
   FORM_FIELDS[kind].forEach(sec => {
     const fs = sec.fields.filter(f => !f.sub && f.t !== 'cat');
     if (!fs.length) return;
@@ -350,9 +351,17 @@ function lineDetailBody(l) {
       else val = v[f.k] || '—';
       return '<div><div class="k">' + f.k + '</div><div class="v">' + esc(String(val)) + '</div></div>';
     }).join('');
-    h += '<div class="dsec">' + sec.sec + '</div><div class="kv">' + rows + '</div>';
+    h += secCardHTML(sec.sec, '<div class="kv">' + rows + '</div>');
   });
-  return h;
+  return h + '</div>';
+}
+function toggleLineSpecs(btn) {
+  const panel = btn.nextElementSibling;
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const chev = btn.querySelector('.lspec-chev');
+  if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
 }
 function lineCard(l, i, num, ro) {
   const short = typeShort(l.type), kind = l.kind || typeKind(l.type), hasCat = l.cat && l.cat !== '—';
@@ -361,59 +370,72 @@ function lineCard(l, i, num, ro) {
   const draftActs = ro ? '' : '<span class="line-bar-acts" style="display:inline-flex;align-items:center;gap:4px;margin-right:6px" onclick="event.stopPropagation()">' +
     '<button type="button" class="icon-btn" title="Edit line" aria-label="Edit line ' + num + '" onclick="openLineForm(\'' + l.type + '\',' + i + ')">' + ic('pencil', 15) + '</button>' +
     '<button type="button" class="icon-btn danger" title="Delete line" aria-label="Delete line ' + num + '" onclick="deleteLineConfirm(' + i + ')">' + ic('trash', 15) + '</button></span>';
-  const showBC = ro && CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status) && (typeof hasPerm === 'function' ? hasPerm('createInBC') : false);
-  const canEdit = ro && CUR_REQ && CUR_REQ.status !== 'rejected' && (typeof hasPerm !== 'function' || hasPerm('editItem'));
-  const missFields = (typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
+  const showBC = ro && canBC && CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status);
+  const showMissingInfo = ro && canBC;
+  const canEditAfterGen = CUR_REQ && ['generated', 'issued', 'bc_partial'].includes(CUR_REQ.status) && (typeof hasPerm !== 'function' || hasPerm('editItem'));
+  const canEditApproval = ROLE === 'approver' && CUR_REQ && CUR_REQ.stage === 'approve';
+  const canEdit = ro && CUR_REQ && CUR_REQ.status !== 'rejected' && (canBC || canEditAfterGen || canEditApproval);
+  const missFields = (showMissingInfo && typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
     ? bcRequiredFields(l.type, l.kind).filter(f => !String(bcFieldValue(l, f) ?? '').trim())
     : [];
   const hasMiss = missFields.length > 0;
-  const bcLineRec = (ro && CUR_REQ && CUR_REQ.bcIntegration) ? (CUR_REQ.bcIntegration.lines || []).find(rec => rec.lineIndex === i) : null;
+  const bcLineRec = (showBC && CUR_REQ && CUR_REQ.bcIntegration) ? (CUR_REQ.bcIntegration.lines || []).find(rec => rec.lineIndex === i) : null;
   const bcFailRec = bcLineRec && bcLineRec.status === 'failed' ? bcLineRec : null;
   const hasBcFail = !!bcFailRec;
   const firstTargetField = bcFailRec && bcFailRec.errors && bcFailRec.errors[0]
     ? bcFailRec.errors[0].field
     : (missFields[0] ? missFields[0].k : '');
-  const btnLabel = (pending || hasMiss || (showBC && hasBcFail)) ? 'Fill in details' : 'Edit';
-  const targetArg = firstTargetField ? ',\'' + esc(firstTargetField).replace(/'/g, '\\\'') + '\'' : '';
+  const isFixedBC = !!(showBC && bcFailRec && bcFailRec.fixed);
+  const btnLabel = (showMissingInfo && (pending || hasMiss || (showBC && hasBcFail && !isFixedBC))) ? 'Fill in details' : 'Edit';
+  const targetArg = (showMissingInfo && firstTargetField) ? ',\'' + esc(firstTargetField).replace(/'/g, '\\\'') + '\'' : '';
   const editorBtn = canEdit
-    ? '<button type="button" class="btn btn-sm" style="margin-right:8px" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
-    : (ro ? '<button type="button" class="btn btn-sm" style="margin-right:8px" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
+    ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
+    : (ro ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
   const title = pending ? '<span class="code-final">' + esc(l.code) + '</span>' : esc(l.title);
   const codeBadge = (l.code && l.code !== '—') ? '<span class="code-final" style="background:var(--success-bg);color:var(--success);border:1px solid var(--success-line);padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600">' + esc(l.code) + '</span>' : '';
-  const compBadge = hasMiss
-    ? '<span class="badge b-wait">Incomplete</span>'
-    : '<span class="badge b-approved">Complete</span>';
-  const bcStatusBadge = ro
+  const compBadge = showMissingInfo
+    ? (hasMiss ? '<span class="badge b-wait">Incomplete</span>' : '<span class="badge b-approved">Complete</span>')
+    : '';
+  const bcStatusBadge = showMissingInfo
     ? ((CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
       ? '<span class="badge b-approved">' + ic('check', 12) + ' Created in BC</span>'
       : (bcFailRec
-        ? '<span class="badge" style="background:var(--error-bg);color:var(--error);border:1px solid var(--error-line)">' + ((bcFailRec.errors || []).length || 1) + ' issue to fix</span>'
+        ? (bcFailRec.fixed
+          ? '<span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span>'
+          : '<span class="badge" style="background:var(--error-bg);color:var(--error);border:1px solid var(--error-line)">' + ((bcFailRec.errors || []).length || 1) + ' issue to fix</span>')
         : '<span class="badge" style="background:var(--muted);color:var(--fg-2);border:1px solid var(--border)">Not sent yet</span>'))
     : '';
   const descTxt = (l.vals && (l.vals['Description 2'] || l.vals['SKU description 1'])) || (!pending && l.title && l.title !== '—' ? l.title : '');
   const descLine = descTxt ? '<div style="border-left:2px solid var(--border);padding-left:8px;margin-top:6px;font-size:var(--fs-sub);color:var(--fg-2)">' + esc(descTxt) + '</div>' : '';
-  const meta = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge;
-  /* Right side: identity tags (series, code), then status (completeness, BC state). The action reveals on hover/focus. */
-  const statusGroup = '<span class="line-side"><span class="line-tags">' + meta + '</span><span class="line-status">' + compBadge + bcStatusBadge + '</span></span>';
+  const tags = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge;
+  const statusGroup = '<span class="line-side"><span class="line-tags">' + tags + '</span>' + (compBadge || bcStatusBadge ? '<span class="line-status">' + compBadge + bcStatusBadge + '</span>' : '') + '</span>';
   const actGroup = editorBtn ? '<span class="line-act">' + editorBtn + '</span>' : '';
-  const missingDropBox = (ro && hasMiss)
-    ? '<div style="padding:4px 0 14px;border-bottom:1px solid var(--border);margin-bottom:12px">' +
-        '<div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-body);color:var(--fg);margin-bottom:10px"><span style="color:var(--warning);display:inline-flex">' + ic('alert', 16) + '</span><span>' + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</span></div>' +
-        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
-          missFields.map(f => '<span style="display:inline-flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);color:var(--fg);line-height:1.35"><span style="color:var(--warning);display:inline-flex;flex-shrink:0;margin-top:2px">' + ic('alert', 13) + '</span><span>' + esc(f.k) + '</span></span>').join('') +
-        '</div>' +
-      '</div>'
+  // missing fields = a warning-toned segment, same .fsec shape as the item detail segments below
+  const missingDropBox = (showMissingInfo && hasMiss)
+    ? '<div class="fsec fsec-warn lspec-miss"><div class="fsec-h"><div class="fsec-head-txt"><div class="fsec-t">' + ic('alert', 15) + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</div></div></div>' +
+    '<div class="fsec-b"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
+    missFields.map(f => '<span style="display:inline-flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);color:var(--fg);line-height:1.35"><span style="color:var(--warning);display:inline-flex;flex-shrink:0;margin-top:2px">' + ic('alert', 13) + '</span><span>' + esc(f.k) + '</span></span>').join('') +
+    '</div></div>' +
+    '</div>'
     : '';
+  const bcIssueBox = (showBC && bcFailRec && typeof bcpLineIssueBoxHTML === 'function') ? bcpLineIssueBoxHTML(l, bcFailRec) : '';
+  // no frame of its own: a plain disclosure row, the segments sit straight in the line card
+  const nSecs = 1 + ((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).length);
+  const specsDrop = '<button type="button" class="lspec-toggle" aria-expanded="false" onclick="toggleLineSpecs(this)">' +
+    '<span>Item details</span><span class="lspec-n">' + nSecs + ' sections</span>' +
+    '<span class="lspec-chev">' + ic('chev', 16) + '</span></button>' +
+    '<div class="lspec-panel" style="display:none">' + lineDetailBody(l) + '</div>';
   const lineAccent = (ro && CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
     ? ' style="border-left:3px solid var(--success)"'
-    : ((showBC && bcFailRec) ? ' style="border-left:3px solid var(--error)"' : '');
+    : ((showBC && bcFailRec) ? (' style="border-left:3px solid ' + (bcFailRec.fixed ? 'var(--primary)' : 'var(--error)') + '"') : '');
   return '<div class="line"' + lineAccent + '><div class="line-bar" onclick="this.parentElement.classList.toggle(\'open\')">' +
     '<span class="line-num">' + num + '</span><div class="line-info"><div class="line-title">' + title + '</div>' +
     descLine + '</div>' +
-    statusGroup + draftActs + actGroup + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + lineDetailBody(l) + acts + '</div></div>';
+    statusGroup + draftActs + actGroup + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + bcIssueBox + specsDrop + acts + '</div></div>';
 }
 function deleteLineConfirm(i) {
-  openModal('<div class="modal" style="max-width:440px"><div class="modal-head"><div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal" style="max-width:440px"><div class="modal-head">' + mhIc('trash', 'danger') + '<div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body"><p style="margin:0;color:var(--fg-2);line-height:1.5">This item line will be permanently deleted and cannot be recovered.</p></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn" style="background:var(--error);border-color:var(--error);color:#fff" onclick="confirmDeleteLine(' + i + ')">Delete</button></div></div>');
 }
@@ -436,21 +458,78 @@ function openEditLine(lineIdx, focusField) {
       scats.map(c => '<option value="' + esc(c.id) + '"' + (curScat === c.id ? ' selected' : '') + '>' + esc(c.label) + '</option>').join('') +
       '</select></div>')
     : '';
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   const effKind = ex.kind || (curScat ? seriesCatKind(typeId, curScat) : null);
   const serShortTitle = 'Series ' + (typeKind(typeId) === 'rm' ? '1' : '2');
-  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head"><div><div class="mt">' + (pending ? 'Fill in details ' : 'Edit item line ') + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + (pending ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.' : 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.') + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
-    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + (pending ? 'Save details' : 'Save changes') + '</button></div></div>');
-  if (!pending) { setSel('f_cat', ex.cat); for (const k in ex.vals) setSel('f_' + k, ex.vals[k]); }
+  const modalTitle = (canBC && pending) ? 'Fill in details ' : 'Edit item line ';
+  const bannerTxt = (canBC && pending)
+    ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.'
+    : (canBC
+      ? 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.'
+      : 'Edit item-line details to fix typos or update information. The item code itself stays the same.');
+  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head">' + mhIc('pencil') + '<div><div class="mt">' + modalTitle + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + bannerTxt + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + ((canBC && pending) ? 'Save details' : 'Save changes') + '</button></div></div>');
+  if (!pending) {
+    setSel('f_cat', ex.cat);
+    const LEGACY_PREFILL = {
+      'ROP (BC: Reorder Point)': 'ROP',
+      'Vendor No.': 'Vendor no.',
+      'Purch. Unit of Measure': 'Purchase unit of measure',
+      'Sales Unit of Measure': 'Sales UOM',
+      'Base Unit of Measure': 'Base unit of measure',
+      'Product Category': 'Item category code'
+    };
+    for (const k in ex.vals) setSel('f_' + k, ex.vals[k]);
+    Object.keys(LEGACY_PREFILL).forEach(fk => {
+      const legacyVal = ex.vals && (ex.vals[fk] !== undefined ? ex.vals[fk] : ex.vals[LEGACY_PREFILL[fk]]);
+      if (legacyVal !== undefined) setSel('f_' + fk, legacyVal);
+    });
+  }
   else if (ex.cat && ex.cat !== '—') setSel('f_cat', ex.cat);
   if (typeof bindFormPaneScroll === 'function') bindFormPaneScroll();
   const pane = document.getElementById('lineFormPane');
-  if (pane) {
+  const bcRec = (canBC && r.bcIntegration && r.bcIntegration.lines) ? (r.bcIntegration.lines || []).find(x => x.lineIndex === lineIdx && x.status === 'failed') : null;
+  const missFields = (canBC && typeof bcRequiredFields === 'function' && typeof bcFieldValue === 'function')
+    ? bcRequiredFields(typeId, effKind).filter(f => !String(bcFieldValue(ex, f) ?? '').trim())
+    : [];
+  const isFillMode = canBC && !!(pending || focusField || missFields.length || (bcRec && !bcRec.fixed));
+  if (pane && canBC) {
     pane.addEventListener('input', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
     pane.addEventListener('change', () => syncEditLineMissing(typeId, effKind, false, lineIdx));
   }
   setTimeout(() => {
-    syncEditLineMissing(typeId, effKind, !focusField, lineIdx);
+    if (isFillMode && pane) {
+      const allowed = new Set();
+      if (bcRec && !bcRec.fixed && bcRec.errors && bcRec.errors.length) {
+        bcRec.errors.forEach(err => editLineProblemFieldEls(err.field).forEach(el => allowed.add(el)));
+      } else {
+        missFields.forEach(f => { const el = editLineFieldEl(f); if (el) allowed.add(el); });
+      }
+      if (focusField) editLineProblemFieldEls(focusField).forEach(el => allowed.add(el));
+      if (allowed.size > 0) {
+        applyEditLineFocusFilter(pane, allowed, false);
+        const ban = pane.querySelector('.banner > div');
+        if (ban) {
+          ban.innerHTML = (bcRec && !bcRec.fixed && bcRec.errors && bcRec.errors.length)
+            ? 'Showing only the fields for the <b>' + bcRec.errors.length + ' issue' + (bcRec.errors.length === 1 ? '' : 's') + ' to fix</b> in Business Central.'
+            : 'Showing only the <b>' + allowed.size + ' field' + (allowed.size === 1 ? '' : 's') + '</b> that need to be filled for this item.';
+        }
+        pane.insertAdjacentHTML('beforeend',
+          '<div style="display:flex;justify-content:center;padding-top:4px">' +
+          '<button type="button" class="btn btn-sm" id="toggleAllFieldsBtn" data-show-all="0">' + ic('chev', 14) + ' Show all item fields</button></div>');
+        const tbtn = document.getElementById('toggleAllFieldsBtn');
+        if (tbtn) {
+          tbtn.onclick = () => {
+            const next = tbtn.dataset.showAll !== '1';
+            tbtn.dataset.showAll = next ? '1' : '0';
+            applyEditLineFocusFilter(pane, allowed, next);
+            tbtn.innerHTML = ic(next ? 'chevup' : 'chev', 14) + ' ' + (next ? 'Show only fields to fix' : 'Show all item fields');
+          };
+        }
+      }
+    }
+    if (canBC) syncEditLineMissing(typeId, effKind, !focusField, lineIdx);
     if (focusField) {
       const els = editLineProblemFieldEls(focusField);
       const el = els[0] || null;
@@ -462,10 +541,24 @@ function openEditLine(lineIdx, focusField) {
     }
   }, 40);
 }
+function applyEditLineFocusFilter(pane, allowed, showAll) {
+  pane.querySelectorAll('.fsec').forEach(sec => {
+    const fields = sec.querySelectorAll('.field');
+    let anyVisible = false;
+    fields.forEach(fd => {
+      const ctrl = fd.querySelector('[id^="f_"]');
+      const keep = showAll || !ctrl || allowed.has(ctrl);
+      fd.style.display = keep ? '' : 'none';
+      if (keep) anyVisible = true;
+    });
+    sec.querySelectorAll('.line-subsec, .sec-desc').forEach(el => { el.style.display = showAll ? '' : 'none'; });
+    sec.style.display = (showAll || anyVisible) ? '' : 'none';
+  });
+}
 const BC_PROBLEM_FIELD_MAP = {
   'ROP': ['ROP (BC: Reorder Point)'],
   'Vendor no.': ['Vendor No.', 'Vendor no.'],
-  'Units of measure': ['Sales Unit of Measure', 'Purch. Unit of Measure'],
+  'Units of measure': ['Sales Unit of Measure'],
   'Product category': ['Product Category', 'Product category']
 };
 function editLineProblemFieldEls(fieldName) {
@@ -513,10 +606,11 @@ function syncEditLineMissing(typeId, kind, doScroll, lineIdx) {
   let firstField = null;
   editLineReqFields(typeId, kind).forEach(f => {
     const el = editLineFieldEl(f);
+    const fd = el ? el.closest('.field') : null;
+    if (fd && fd.style.display === 'none') return;
     const val = el ? el.value : '';
     if (!val || !String(val).trim()) {
       missing.push(f.k);
-      const fd = el ? el.closest('.field') : null;
       if (fd) {
         fd.setAttribute('data-miss', '1');
         fd.style.background = 'var(--warning-bg)';
@@ -557,11 +651,23 @@ function saveEditLine(lineIdx) {
   const r = CUR_REQ; const ex = r.lines[lineIdx]; const typeId = ex.type;
   const scEl = document.getElementById('f_seriesCat');
   const kind = ex.kind || (scEl && scEl.value ? seriesCatKind(typeId, scEl.value) : typeKind(typeId));
-  const missing = syncEditLineMissing(typeId, kind, true);
-  if (missing.length) { toast('Please fill in required fields (' + missing.length + '): ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : ''), false); return; }
-  const title = document.getElementById('f_title').value.trim();
+  const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
+  if (canBC) {
+    const missing = syncEditLineMissing(typeId, kind, true, lineIdx);
+    if (missing.length) { toast('Please fill in required fields (' + missing.length + '): ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : ''), false); return; }
+  }
+  const titleEl = document.getElementById('f_title');
+  const title = titleEl ? titleEl.value.trim() : (ex.title || '');
+  if (!canBC && !title) { toast('SKU description 1 is required', false); return; }
   const catEl = document.getElementById('f_cat'); const cat = catEl && catEl.value ? catEl.value : ex.cat;
-  const vals = {}; document.querySelectorAll('[id^="f_"]').forEach(el => { const k = el.id.slice(2); if (k !== 'title' && k !== 'cat' && el.value) vals[k] = el.value; });
+  const vals = Object.assign({}, ex.vals || {});
+  document.querySelectorAll('[id^="f_"]').forEach(el => {
+    const k = el.id.slice(2);
+    if (k !== 'title' && k !== 'cat' && k !== 'seriesCat') {
+      if (el.value) vals[k] = el.value;
+      else delete vals[k];
+    }
+  });
   const old = { title: ex.title, cat: ex.cat, vals: Object.assign({}, ex.vals || {}) };
   const newTitle = title.toUpperCase();
   const changes = [];
@@ -571,6 +677,14 @@ function saveEditLine(lineIdx) {
   keys.forEach(k => { if ((old.vals[k] || '') !== (vals[k] || '')) changes.push({ f: k, from: old.vals[k] || '—', to: vals[k] || '—' }); });
   const wasPending = ex.booked && !ex.filled;
   ex.title = newTitle; ex.cat = cat; ex.vals = vals;
+  const bcRec = (r.status === 'bc_partial' && r.bcIntegration && r.bcIntegration.lines)
+    ? r.bcIntegration.lines.find(x => x.lineIndex === lineIdx && x.status === 'failed')
+    : null;
+  if (bcRec && (changes.length || !bcRec.fixed)) {
+    bcRec.fixed = true;
+    bcRec.fixedAt = 'Just now';
+    bcRec.fixedBy = (ROLE_INFO[ROLE] && ROLE_INFO[ROLE].name) || 'Admin';
+  }
   if (wasPending) {
     ex.filled = true;
     if (!r.activity) r.activity = [];
@@ -579,10 +693,10 @@ function saveEditLine(lineIdx) {
     if (CUR_REVIEW_I != null) review(CUR_REVIEW_I); else renderItemDetail();
     return;
   }
-  if (!changes.length) { closeModal(); toast('No changes to save'); return; }
+  if (!changes.length && !bcRec) { closeModal(); toast('No changes to save'); return; }
   if (!r.activity) r.activity = [];
-  r.activity.unshift({ t: 'Item line edited', m: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + ROLE_INFO[ROLE].name, s: 'Edited “' + ex.title + '” · ' + changes.length + ' field' + (changes.length > 1 ? 's' : '') + ' changed', changes });
-  closeModal(); toast('Item line updated — ' + changes.length + ' field' + (changes.length > 1 ? 's' : '') + ' changed');
+  r.activity.unshift({ t: bcRec ? 'BC issue fields updated' : 'Item line edited', m: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + ROLE_INFO[ROLE].name, s: 'Updated “' + ex.title + '” · ' + changes.length + ' field' + (changes.length === 1 ? '' : 's') + ' changed', changes });
+  closeModal(); toast(bcRec ? 'Details saved — ready to send to BC' : 'Item line updated — ' + changes.length + ' field' + (changes.length > 1 ? 's' : '') + ' changed');
   if (CUR_REVIEW_I != null) review(CUR_REVIEW_I); else renderItemDetail();
 }
 let _runseq = 45;

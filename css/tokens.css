@@ -70,7 +70,7 @@
   --pending-bg: #eef1f5;
   --pending-fg: #4a5b69;
   --success: #15803d;
-  --success-solid: #16a34a;
+  --success-solid: #15803d;
   --success-bg: #e7f6ed;
   --success-line: #b5e0c4;
   --warning: #b45309;
@@ -123,7 +123,7 @@
   --fs-page: 19px;
   --focus-ring: 2px solid var(--primary);
   --focus-offset: 2px;
-  --error-700: #a92c26;
+  --error-700: #c2362f;
   --info: #146196;
   --info-bg: #e6f0fa;
   --neutral: #4a5b69;
@@ -167,14 +167,38 @@ body {
   line-height: 1.5
 }
 
+/* Auto-hide scrollbars app-wide: invisible at rest, the thumb fades in while the
+   pointer is over (or focus is inside) the scrolling area. Standard props for
+   Firefox / Chromium 121+, ::-webkit-* for Safari. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent
+}
+
+*:hover,
+*:focus-within {
+  scrollbar-color: var(--scrollbar-thumb) transparent
+}
+
 ::-webkit-scrollbar {
   width: 9px;
-  height: 9px
+  height: 9px;
+  background: transparent
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--scrollbar-thumb);
+  background: transparent;
   border-radius: var(--radius-field)
+}
+
+*:hover::-webkit-scrollbar-thumb,
+*:focus-within::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb)
 }
 
 ::-webkit-scrollbar-thumb:hover {

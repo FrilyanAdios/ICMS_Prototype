@@ -49,7 +49,7 @@ function hierCard(r,opts){
   const type0=(r.types||[])[0], site0=siteById(r.site)||SITES.find(s=>s.name===r.entity);
   const notif=(type0&&site0)?notifiedFor(type0,site0.id):((seriesByGroup(type0)||{}).reviewer||'');
   const bell=(!r.bulk&&notif)?bellLine(notif,'of this request'):'';
-  const flowCard = '<section class="block" style="margin-bottom:18px"><div class="block-b">' + reqFlowBlock(r) + '</div></section>';
+  const flowCard = '<section class="block" data-jump="Flow guide" style="margin-bottom:18px"><div class="block-b">' + reqFlowBlock(r) + '</div></section>';
   return flowCard + block('Approval hierarchy','shield',hierRows(r,opts)+bell+note+foot,{actions:head});
 }
 function approveCurrent(qi){ const q=QUEUE[qi]; let idx=q.hierarchy.findIndex(s=>s.state==='cur'); if(idx<0) idx=q.hierarchy.length-1; stepApprove(qi,idx); }
@@ -57,7 +57,7 @@ function returnCurrent(qi){ stepReturn(qi,0); }
 function toggleHMenu(id,e){ if(e) e.stopPropagation(); const m=document.getElementById(id); const open=m.classList.contains('open'); closeHMenus(); if(!open) m.classList.add('open'); }
 function closeHMenus(){ document.querySelectorAll('.hmenu.open').forEach(m=>m.classList.remove('open')); }
 function commentModal(title,sub,btn,onConfirm){
-  openModal('<div class="modal" style="max-width:480px"><div class="modal-head"><div class="mt">'+title+'</div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
+  openModal('<div class="modal" style="max-width:480px"><div class="modal-head">'+mhIc('rotate', 'warn')+'<div class="mt">'+title+'</div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body"><div class="section-sub" style="margin-bottom:12px">'+sub+'</div>'+
     '<div class="field"><label>Comment <span class="req">*</span></label><textarea class="input" id="cmtBox" placeholder="Explain what needs to change / why you are reverting…"></textarea></div></div>'+
     '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="cmtBtn">'+btn+'</button></div></div>');
@@ -73,7 +73,7 @@ function stepRevert(qi,idx){
   if(!doneIdx.length){ toast('No approved step to revert',false); return; }
   const def=doneIdx.includes(idx)?idx:doneIdx[doneIdx.length-1];
   const opts=doneIdx.map(k=>'<option value="'+k+'"'+(k===def?' selected':'')+'>Step '+(k+1)+' — '+esc(q.hierarchy[k].name)+' ('+esc(q.hierarchy[k].role)+')</option>').join('');
-  openModal('<div class="modal" style="max-width:520px"><div class="modal-head"><div><div class="mt">Revert an approval</div><div class="ms">Roll this request back to an earlier step — e.g. if an approver approved by mistake.</div></div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
+  openModal('<div class="modal" style="max-width:520px"><div class="modal-head">'+mhIc('history', 'warn')+'<div><div class="mt">Revert an approval</div></div><button class="x-btn" onclick="closeModal()">'+ic('x',18)+'</button></div>'+
     '<div class="modal-body"><div class="field"><label>Return this request to <span class="req">*</span></label><select class="select" id="revSel" onchange="updateRevertInfo()">'+opts+'</select></div>'+
       '<div id="revertInfo"></div>'+
       '<div class="field" style="margin-top:14px"><label>Reason <span class="req">*</span></label><textarea class="input" id="revReason" placeholder="e.g. Approver 1 approved by mistake — rolling back at their request."></textarea><div class="hint">Shared with the requestor and the affected approver(s).</div></div></div>'+

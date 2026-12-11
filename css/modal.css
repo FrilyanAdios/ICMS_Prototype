@@ -239,7 +239,7 @@
 }
 
 .fsec-t {
-  font-size: var(--fs-body);
+  font-size: var(--fs-sub);
   font-weight: 600;
   color: var(--fg);
   line-height: 1.35
@@ -340,6 +340,26 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0
+}
+
+.mh-ic.danger {
+  background: var(--error-bg);
+  color: var(--error)
+}
+
+.mh-ic.warn {
+  background: var(--warning-bg);
+  color: var(--warning)
+}
+
+.mh-ic.success {
+  background: var(--success-bg);
+  color: var(--success)
+}
+
+/* Icon tile placed directly in the head (via mhIc): keep title + close on the tile's centre line */
+.modal-head:has(> .mh-ic) {
+  align-items: center
 }
 
 .mh-txt {

@@ -1,15 +1,18 @@
 /* Page router + view/toast helpers */
-const TITLES = { dashboard: 'Dashboard', new: 'New Request', my: 'My Requests', pending: 'Request Queue', archive: 'Archive', categories: 'Series & Category', email: 'Email Templates', users: 'User Management', notif: 'Notifications' };
+const TITLES = { dashboard: 'Dashboard', new: 'New Request', my: 'My Requests', pending: 'Request Queue', archive: 'Archive', categories: 'Series & Category', email: 'Email Templates', users: 'User Management', notif: 'Notifications', summary: 'Item Code Summary', registrations: 'Entity registrations', entities: 'BC Connections' };
 /* ════════ ROUTER ════════ */
 function go(page) {
-  if (!TITLES[page]) page = ROLE_INFO[ROLE].home;
+  if (!TITLES[page] || (typeof canAccessPage === 'function' && !canAccessPage(page))) page = ROLE_INFO[ROLE].home;
   try { sessionStorage.setItem('icms.page', page); sessionStorage.removeItem('icms.subview'); } catch (e) { }
   document.querySelectorAll('.nav-item').forEach(n => { n.classList.toggle('active', n.dataset.page === page); n.toggleAttribute('aria-current', n.dataset.page === page); });
   document.getElementById('pageTitle').textContent = TITLES[page] || '';
+  document.querySelector('.topbar').classList.remove('is-detail');
+  if (typeof qSelMode !== 'undefined') { qSelMode = false; qSel.clear(); }
+  document.getElementById('view').classList.remove('has-djump');
   // one primary per region: the New request form owns its submit, so the header action hides there
   document.getElementById('tbNew').style.display = (page !== 'new' && NAVS[ROLE].some(n => n.p === 'new')) ? '' : 'none';
   closeMobileSidebar();
-  ({ dashboard: renderDashboard, new: renderNew, my: renderMy, pending: renderPending, archive: renderArchive, categories: renderCategories, email: renderEmail, users: renderUsers, notif: renderNotifPage }[page])();
+  ({ dashboard: renderDashboard, new: renderNew, my: renderMy, pending: renderPending, archive: renderArchive, categories: renderCategories, email: renderEmail, users: renderUsers, notif: renderNotifPage, summary: renderSummary, registrations: renderRegistrations, entities: renderEntities }[page])();
   document.querySelector('.content').scrollTop = 0;
 }
 function renderNotifPage() {
