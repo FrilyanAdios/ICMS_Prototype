@@ -181,6 +181,99 @@ function p3KeepFocus(id, fn, rerender) {
 /* ════════ ITEM CODE SUMMARY ════════ */
 const p3s2 = { q: '', notIn: '', sel: new Set(), page: 1, per: 10, batch: null };
 const p3tk = { targets: new Set(), open: false, q: '', row: '' };
+let p3SumFilterOpen = false, p3SumFilterCat = 'Type', p3SumFilterQ = '';
+let p3SumApplied = { Type: [], 'Series Category': [], Site: [], Sellable: [], Requestor: [] };
+let p3SumDraftF = { Type: [], 'Series Category': [], Site: [], Sellable: [], Requestor: [] };
+const P3_SUM_FILTER_IC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
+const P3_SUM_CATS = ['Type', 'Series Category', 'Site', 'Sellable', 'Requestor'];
+function p3SumCloneF(f) { const o = {}; P3_SUM_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
+function p3SumFilterCount(f) { return P3_SUM_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
+function p3SumGroupOf(code) { return (/^2/.test(code) || /^22/.test(code)) ? 'Finished goods' : 'Raw materials'; }
+function p3SumSellableOf(i) { return typeof i.sellable === 'boolean' ? i.sellable : p3SumGroupOf(i.code) === 'Finished goods'; }
+function p3SumFilterOpts(cat) {
+  if (cat === 'Type') return (typeof SERIES !== 'undefined' ? SERIES : []).map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
+  if (cat === 'Series Category') {
+    const out = [];
+    if (typeof SERIES !== 'undefined' && typeof seriesCatsFor === 'function') {
+      SERIES.forEach(s => (seriesCatsFor(s.group) || []).forEach(c => out.push([c.id, c.label + ' (' + s.prefix + ' Series)'])));
+    }
+    return out;
+  }
+  if (cat === 'Site') {
+    const base = typeof SITES !== 'undefined' ? SITES.map(s => s.name) : [];
+    const extra = P3_ITEMS.map(i => i.site);
+    return [...new Set([...base, ...extra])].map(s => [s, s]);
+  }
+  if (cat === 'Sellable') return [['yes', 'Sellable'], ['no', 'Non-Sellable']];
+  if (cat === 'Requestor') return [...new Set(P3_ITEMS.map(i => i.req))].sort().map(r => [r, r]);
+  return [];
+}
+function toggleP3SumFilter() {
+  p3SumFilterOpen = !p3SumFilterOpen;
+  if (p3SumFilterOpen) { p3SumDraftF = p3SumCloneF(p3SumApplied); p3SumFilterQ = ''; }
+  renderP3SumFilterPop();
+}
+function setP3SumFilterCat(c) { p3SumFilterCat = c; p3SumFilterQ = ''; renderP3SumFilterPop(); }
+function toggleP3SumFilterVal(cat, val) {
+  const arr = p3SumDraftF[cat] || (p3SumDraftF[cat] = []);
+  const idx = arr.indexOf(val);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(val);
+  renderP3SumFilterPop();
+}
+function applyP3SumFilter() { p3SumApplied = p3SumCloneF(p3SumDraftF); p3SumFilterOpen = false; p3s2.page = 1; renderSummary(); }
+function resetP3SumFilter() { P3_SUM_CATS.forEach(c => { p3SumDraftF[c] = []; p3SumApplied[c] = []; }); p3SumFilterQ = ''; p3SumFilterOpen = false; p3s2.page = 1; renderSummary(); }
+function p3SumResetAll() { p3s2.q = ''; p3s2.notIn = ''; resetP3SumFilter(); }
+function renderP3SumFilterPop() {
+  const pop = document.getElementById('p3SumFilterPop'); if (!pop) return;
+  const fBtn = document.getElementById('p3SumFilterBtn');
+  if (!P3_SUM_CATS.includes(p3SumFilterCat)) p3SumFilterCat = P3_SUM_CATS[0];
+  if (fBtn) {
+    const fActive = p3SumFilterOpen || p3SumFilterCount(p3SumApplied) > 0;
+    fBtn.style.borderColor = fActive ? 'var(--primary)' : '';
+    fBtn.style.boxShadow = p3SumFilterOpen ? '0 0 0 2px rgba(0,71,133,.18)' : '';
+    fBtn.style.background = fActive ? 'var(--primary-50, #eef4fb)' : '';
+    fBtn.style.color = fActive ? 'var(--primary)' : '';
+  }
+  pop.style.display = p3SumFilterOpen ? 'block' : 'none';
+  if (!p3SumFilterOpen) return;
+  const selChips = [];
+  P3_SUM_CATS.forEach(c => (p3SumDraftF[c] || []).forEach(v => {
+    const opt = p3SumFilterOpts(c).find(o => o[0] === v);
+    selChips.push('<span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--fg)"><span><b>' + esc(c) + ':</b> ' + esc(opt ? opt[1] : v) + '</span><button type="button" style="border:0;background:none;cursor:pointer;padding:0;line-height:1;color:var(--fg-2);font-size:14px" onclick="toggleP3SumFilterVal(\'' + esc(c) + '\',\'' + esc(v).replace(/'/g, '\\\'') + '\')">&times;</button></span>');
+  }));
+  const q = p3SumFilterQ.trim().toLowerCase();
+  const opts = p3SumFilterOpts(p3SumFilterCat).filter(([, lbl]) => !q || lbl.toLowerCase().includes(q));
+  pop.innerHTML =
+    '<div style="padding:12px 14px;border-bottom:1px solid var(--border)">' +
+      '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--fg-2);margin-bottom:6px">SELECTED FILTER</div>' +
+      (selChips.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + selChips.join('') + '</div>' : '<div style="font-size:12.5px;color:var(--fg-3, #94a3b8)">No filters selected yet.</div>') +
+    '</div>' +
+    '<div style="display:flex;min-height:220px;max-height:260px">' +
+      '<div style="width:152px;border-right:1px solid var(--border);padding:6px 0;background:var(--bg)">' +
+        P3_SUM_CATS.map(c => {
+          const cnt = (p3SumDraftF[c] || []).length;
+          const act = c === p3SumFilterCat;
+          return '<button type="button" onclick="setP3SumFilterCat(\'' + esc(c) + '\')" style="width:100%;text-align:left;padding:9px 14px;border:0;border-left:3px solid ' + (act ? 'var(--primary)' : 'transparent') + ';background:' + (act ? 'var(--primary-50, #eef4fb)' : 'transparent') + ';color:' + (act ? 'var(--primary)' : 'var(--fg)') + ';font-weight:' + (act ? '600' : '500') + ';font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center">' +
+            '<span>' + esc(c) + '</span>' + (cnt ? '<span style="font-size:11px;color:var(--primary);font-weight:700">' + cnt + '</span>' : '') + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div style="flex:1;padding:10px 14px;display:flex;flex-direction:column;min-width:0">' +
+        '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border-input);border-radius:8px;padding:6px 10px;margin-bottom:10px;background:var(--bg);transition:border-color .15s,box-shadow .15s">' +
+        '<input type="text" placeholder="Search" value="' + esc(p3SumFilterQ) + '" onfocus="this.parentElement.style.borderColor=\'var(--primary)\';this.parentElement.style.boxShadow=\'0 0 0 2px rgba(0,71,133,.14)\'" onblur="this.parentElement.style.borderColor=\'var(--border-input)\';this.parentElement.style.boxShadow=\'none\'" oninput="p3SumFilterQ=this.value;renderP3SumFilterPop()" style="border:0;outline:none;background:transparent;width:100%;font-size:13px;color:var(--fg)">' +
+        '<span style="color:var(--fg-2);display:inline-flex">' + ic('search', 14) + '</span></div>' +
+        '<div style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px">' +
+          (opts.length ? opts.map(([val, lbl]) => {
+            const chk = (p3SumDraftF[p3SumFilterCat] || []).includes(val);
+            return '<label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;padding:2px 0;line-height:1.35"><input type="checkbox" style="margin-top:2px;accent-color:var(--primary)"' + (chk ? ' checked' : '') + ' onchange="toggleP3SumFilterVal(\'' + esc(p3SumFilterCat) + '\',\'' + esc(val).replace(/'/g, '\\\'') + '\')"><span>' + esc(lbl) + '</span></label>';
+          }).join('') : '<div style="font-size:12.5px;color:var(--fg-2);padding:8px 0">No options</div>') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:10px">' +
+      '<button type="button" class="btn btn-sm btn-ghost" onclick="resetP3SumFilter()">Reset</button>' +
+      '<button type="button" class="btn btn-sm btn-primary" onclick="applyP3SumFilter()">Apply</button>' +
+    '</div>';
+}
 
 /* Segmented modal section — shared .fsec card (grey header bar + body), as in the item form */
 function p3Sec(title, body, meta) {
@@ -228,8 +321,29 @@ function renderSummary() {
   const noBC = canReg && !mine.length;
   const canView = hasPerm('viewItemCodeDetails');
 
-  let list = P3_ITEMS.filter(i => !p3s2.q || (i.code + i.d1 + i.d2 + i.cat + i.site + i.req).toLowerCase().includes(p3s2.q.toLowerCase()));
-  if (canRegister && p3s2.notIn) list = list.filter(i => i.site !== p3s2.notIn && !p3HeldIn(i.code).some(r => r.to === p3s2.notIn));
+  const fCount = p3SumFilterCount(p3SumApplied);
+  const active = !!(p3s2.q.trim() || fCount || p3s2.notIn);
+  const catMatch = (i, selCats) => {
+    if (!selCats.length) return true;
+    if (i.seriesCat && selCats.includes(i.seriesCat)) return true;
+    const grp = p3SumGroupOf(i.code);
+    const cats = typeof seriesCatsFor === 'function' ? (seriesCatsFor(grp) || []) : [];
+    const txt = (i.cat + ' ' + i.d1 + ' ' + i.d2).toLowerCase();
+    return selCats.some(cid => {
+      const c = cats.find(x => x.id === cid);
+      return c && (txt.includes(c.label.toLowerCase()) || (cid === '1-elec' && /elect/i.test(txt)) || (cid === '1-std' && grp === 'Raw materials' && !/elect/i.test(txt)));
+    });
+  };
+  let list = P3_ITEMS.filter(i => {
+    if (p3s2.q && !(i.code + i.d1 + i.d2 + i.cat + i.site + i.req).toLowerCase().includes(p3s2.q.toLowerCase())) return false;
+    if (canRegister && p3s2.notIn && (i.site === p3s2.notIn || p3HeldIn(i.code).some(r => r.to === p3s2.notIn))) return false;
+    if (p3SumApplied.Type.length && !p3SumApplied.Type.includes(p3SumGroupOf(i.code))) return false;
+    if (!catMatch(i, p3SumApplied['Series Category'])) return false;
+    if (p3SumApplied.Site.length && !p3SumApplied.Site.includes(i.site)) return false;
+    if (p3SumApplied.Sellable.length && !p3SumApplied.Sellable.includes(p3SumSellableOf(i) ? 'yes' : 'no')) return false;
+    if (p3SumApplied.Requestor.length && !p3SumApplied.Requestor.includes(i.req)) return false;
+    return true;
+  });
   const holds = (code, m) => (P3_ITEMS.find(i => i.code === code) || {}).site === m || p3HeldIn(code).some(r => r.to === m);
   const inAll = code => mine.every(m => holds(code, m));
   const selectable = canRegister ? list.filter(i => !inAll(i.code)) : [];
@@ -262,10 +376,16 @@ function renderSummary() {
     (canRegister && nSel ? '<div class="p3-bulk"><span class="p3-bulk-n">' + ic('check', 14) + '<b>' + nSel + '</b> item code' + (nSel > 1 ? 's' : '') + ' selected</span><button type="button" class="btn btn-sm" id="p3Clr">Clear selection</button><span class="p3-spacer"></span><button type="button" class="btn btn-primary btn-sm" id="p3TakeGo">Register ' + nSel + ' item code' + (nSel > 1 ? 's' : '') + '…</button></div>' : '');
   const cols = canRegister ? 11 : 10;
   setView('<div class="reg p3-sum">' +
-    '<div class="reg-tools" role="toolbar" aria-label="Item code tools">' +
+    '<div class="reg-tools" role="toolbar" aria-label="Item code tools" style="position:relative">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" id="p3q" aria-label="Search item codes" placeholder="Search code, description, requestor…" value="' + esc(p3s2.q) + '">' +
     (p3s2.q ? '<button type="button" class="fb-clear-x" id="p3qX" aria-label="Clear search" title="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
+    '<div style="position:relative">' +
+      '<button type="button" id="p3SumFilterBtn" class="btn btn-md" onclick="toggleP3SumFilter()" aria-label="Filter item codes" style="position:relative;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;' + (fCount ? 'background:var(--primary-50, #eef4fb);border-color:var(--primary);color:var(--primary)' : '') + '">' + P3_SUM_FILTER_IC + (fCount ? '<span style="position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:999px;background:var(--primary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1">' + fCount + '</span>' : '') + '</button>' +
+      '<div id="p3SumFilterPop" style="display:none;position:absolute;top:calc(100% + 6px);left:0;width:440px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-card);box-shadow:var(--shadow-lg);z-index:40;overflow:hidden"></div>' +
+    '</div>' +
+    (active ? '<button type="button" class="fb-reset" onclick="p3SumResetAll()" style="display:inline-flex;align-items:center;gap:4px;color:var(--primary)">' + ic('x', 13) + ' Reset</button>' : '') +
+    '<div class="sp"></div>' +
     (canRegister ? '<select class="fb-sel" id="p3fNotIn" aria-label="Show"><option value="">All item codes</option>' + mine.map(m => '<option value="' + esc(m) + '"' + (p3s2.notIn === m ? ' selected' : '') + '>Not yet in ' + esc(m) + '</option>').join('') + '</select>' : '') +
     '</div>' +
     (strip ? '<div class="p3-sum-strip">' + strip + '</div>' : '') +
@@ -283,6 +403,7 @@ function renderSummary() {
   if (qEl) qEl.oninput = p3KeepFocus('p3q', v => { p3s2.q = v; p3s2.page = 1; }, renderSummary);
   const fNotIn = document.getElementById('p3fNotIn');
   if (fNotIn) fNotIn.onchange = e => { p3s2.notIn = e.target.value; p3s2.page = 1; renderSummary(); };
+  renderP3SumFilterPop();
   document.querySelectorAll('[data-p3view]').forEach(b => b.onclick = () => p3OpenItemDetails(b.dataset.p3view));
   document.querySelectorAll('[data-p3reg]').forEach(b => b.onclick = () => p3OpenRegisteredIn(b.dataset.p3reg));
   document.querySelectorAll('[data-p3s]').forEach(cb => cb.onchange = () => { if (cb.checked) p3s2.sel.add(cb.dataset.p3s); else p3s2.sel.delete(cb.dataset.p3s); renderSummary(); });
@@ -324,7 +445,7 @@ function p3IcdSections(it) {
   const ser = (/^2/.test(it.code) || /^22/.test(it.code)) ? 2 : 1;
   const isSoftware = ser === 1;
   return [
-    ['Item', [['Series category', ser === 1 ? 'Raw Materials' : 'Finished Goods'], ['SKU description 1', it.d1], ['Description 2', it.d2], ['PIC / No. 2 in BC', ''], ['EXT-TEXT 1 / Vendor Item No. (BC Remarks from Purchaser)', ''], ['Type', ''], ['Base Unit of Measure', it.uom], ['Item Category Code', it.cat], ['Item Status', 'ACTIVE'], ['Buy Free Stock', 'Yes'], ['Product Type', isSoftware ? 'SOFTWARE' : 'HARDWARE'], ['Product Class', 'AC2-D']]],
+    ['Item', [['Series category', ser === 1 ? 'Raw Materials' : 'Finished Goods'], ['SKU description 1', it.d1], ['Description 2', it.d2], ['PIC / No. 2 in BC', ''], ['EXT-TEXT 1 / Vendor Item No. (BC Remarks from Purchaser)', ''], ['EXT-TEXT 2', ''], ['EXT-TEXT 3', ''], ['EXT-TEXT 4', ''], ['EXT-TEXT 5', ''], ['Type', ''], ['Base Unit of Measure', it.uom], ['Conversion of UOM', ''], ['Item Category Code', it.cat], ['Item Status', 'ACTIVE'], ['Buy Free Stock', 'Yes'], ['Product Type', isSoftware ? 'SOFTWARE' : 'HARDWARE'], ['Product Class', 'AC2-D']]],
     ['BC classification (dimensions)', [['Business Unit', 'Medical'], ['Product Category', 'AIRSHOWER'], ['Product Family', ''], ['Product Source', 'EM - STANDARD']]],
     ['Inventory', [['Net Weight (kg)', ''], ['Gross Weight (kg)', ''], ['Shipping Volume (m³)', ''], ['Shipping Dimension (WxDxH mm)', '']]],
     ['Costs & posting', [['Costing Method', ''], ['Original Purchase Price', ''], ['Standard Cost (SGD)', ''], ['Gen. Prod. Posting Group', ''], ['VAT Prod. Posting Group', ''], ['Inventory Posting Group', isSoftware ? 'SOFTWARE' : '']]],
@@ -334,17 +455,108 @@ function p3IcdSections(it) {
   ];
 }
 
+function p3ReqNoFor(code) {
+  const ix = P3_ITEMS.findIndex(i => i.code === code);
+  if (ix === 0) return 'ICR-2026-0501';
+  return 'ICR-2026-' + String(501 - Math.max(0, ix)).padStart(4, '0');
+}
+
 function p3OpenItemDetails(code) {
   const it = P3_ITEMS.find(i => i.code === code); if (!it) return;
   const ser = (/^2/.test(it.code) || /^22/.test(it.code)) ? 2 : 1;
   const seriesLabel = ser === 1 ? 'Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware' : 'Finished Goods, OEM/Trading Equipment, Consumables';
   const d = v => (v == null || v === '' ? '<span class="p3-null">—</span>' : esc(v));
   const sec = (title, fields) => p3Sec(esc(title), '<dl class="p3-icd-grid">' + fields.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + d(v) + '</dd></div>').join('') + '</dl>');
-  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('barcode') + '<div><div class="mt">Item Code Details</div><div class="ms" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="p3-flag owner">' + esc(code) + '</span><span class="p3-flag">' + esc(seriesLabel) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('barcode') + '<div><div class="mt">Item Code Details</div><div class="ms" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="p3-flag code">' + esc(code) + '</span><span class="p3-flag owner">' + esc(seriesLabel) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body p3-msecs" style="max-height:68vh;overflow-y:auto">' +
-    p3Sec('Request', '<dl class="p3-icd-grid"><div><dt>Request</dt><dd>ICR-2026-0499</dd></div><div><dt>Status</dt><dd>' + p3Pill('created') + '</dd></div><div><dt>Site</dt><dd>' + esc(it.site) + '</dd></div><div><dt>Entity</dt><dd>' + (P3_SITE_ENTITY_ID[it.site] || '—') + '</dd></div><div><dt>Requestor</dt><dd>' + esc(it.req) + '</dd></div><div><dt>Request date</dt><dd>' + (P3_FIRST_CREATED[code] || '01 Dec 2026') + '</dd></div></dl>') +
+    p3Sec('Request', '<dl class="p3-icd-grid"><div><dt>Request</dt><dd>' + esc(p3ReqNoFor(code)) + '</dd></div><div><dt>Status</dt><dd>' + p3Pill('created') + '</dd></div><div><dt>Site</dt><dd>' + esc(it.site) + '</dd></div><div><dt>Entity</dt><dd>' + (P3_SITE_ENTITY_ID[it.site] || '—') + '</dd></div><div><dt>Requestor</dt><dd>' + esc(it.req) + '</dd></div><div><dt>Request date</dt><dd>' + (P3_FIRST_CREATED[code] || '02 Dec 2026') + '</dd></div></dl>') +
     p3IcdSections(it).map(([t, f]) => sec(t, f)).join('') +
-    '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
+    '</div><div class="modal-foot"><button type="button" class="btn btn-primary" onclick="p3OpenRequestFromItem(\'' + esc(code) + '\')">Open Request ' + ic('arrowupright', 14) + '</button></div></div>');
+}
+
+function p3OpenRequestFromItem(code) {
+  closeModal();
+  const qi = typeof QUEUE !== 'undefined' ? QUEUE.findIndex(q => (q.lines || []).some(l => l.code === code)) : -1;
+  if (qi >= 0 && typeof review === 'function') { review(qi, 'summary'); return; }
+  const it = P3_ITEMS.find(i => i.code === code); if (!it) return;
+  const ser = (/^2/.test(it.code) || /^22/.test(it.code)) ? 2 : 1;
+  const group = ser === 1 ? 'Raw materials' : 'Finished goods';
+  const reqNo = p3ReqNoFor(code);
+  const reqDate = P3_FIRST_CREATED[code] || '02 Dec 2026';
+  const email = it.req.toLowerCase().replace(/[^a-z]+/g, '.') + '@escolifesciences.com';
+  const r = {
+    no: reqNo,
+    site: it.site,
+    requestor: it.req,
+    email,
+    due: '—',
+    entity: p3SiteCompany(it.site) || it.site,
+    types: [group],
+    requested: reqDate,
+    status: 'issued',
+    header: { ref: reqNo, remarks: 'Created in ' + it.site + ' Business Central.' },
+    hierarchy: [],
+    lines: [{
+      type: group,
+      title: it.d1,
+      cat: it.cat || '—',
+      code: it.code,
+      filled: true,
+      vals: {
+        'SKU description 1': it.d1,
+        'Description 2': it.d2 || '',
+        'Base unit of measure': it.uom || '',
+        'Item status': 'ACTIVE',
+        'Buy free stock': 'Yes',
+        'Product type': ser === 1 ? 'SOFTWARE' : 'HARDWARE',
+        'Product class': 'AC2-D',
+        'Business unit': 'Medical',
+        'Product category': 'AIRSHOWER',
+        'Product source': 'EM - STANDARD',
+        'Lead time calculation (Weeks)': '5'
+      }
+    }],
+    comments: [],
+    activity: [
+      { t: 'Created in BC', m: reqDate + ' · ' + it.req, s: 'Item code ' + it.code + ' issued in ' + it.site + ' Business Central' },
+      { t: 'Code Generated', m: reqDate + ' · System', s: 'Item code ' + it.code + ' generated' }
+    ]
+  };
+  try { sessionStorage.setItem('icms.subview', JSON.stringify({ fn: 'p3OpenRequestFromItem', code })); } catch (e) { }
+  CUR_REQ = r;
+  detailTab = group;
+  ITEM_VIEW_TAB = 'item';
+  ITEM_VIEW_QI = null;
+  if (typeof detailTopbar === 'function') detailTopbar(r, 'summary');
+  else {
+    const pt = document.getElementById('pageTitle');
+    if (pt) pt.innerHTML = '<button type="button" class="btn btn-sm" onclick="go(\'summary\')">' + ic('aleft', 15) + ' Back</button>';
+  }
+  const qCommentsList = '<div style="font-size:12.5px;color:var(--fg-2)">No comments yet — start the conversation below.</div>';
+  const tbBtn = 'width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--radius-control,8px);background:var(--bg);color:var(--fg-2);cursor:pointer;font-family:var(--font);font-size:14px;line-height:1';
+  const tbSep = '<span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>';
+  const qCommentsCard = '<section class="block"><header class="block-h"><div class="block-t"><h3>Comments</h3></div></header><div class="block-b">' +
+    '<div id="commentsBox" style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:14px">' + qCommentsList + '</div>' +
+    '<div style="border:1px solid var(--border-input);border-radius:var(--radius-card,12px);overflow:hidden;background:var(--bg)">' +
+    '<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg)">' +
+    '<button type="button" style="' + tbBtn + '" title="Bold" onclick="qFmt(\'b\')">B</button>' +
+    '<button type="button" style="' + tbBtn + ';font-style:italic;font-family:serif" title="Italic" onclick="qFmt(\'i\')">I</button>' +
+    '<button type="button" style="' + tbBtn + '" title="Bullet list" onclick="qFmt(\'ul\')">' + ic('list', 15) + '</button>' +
+    '<button type="button" style="' + tbBtn + '" title="Numbered list" onclick="qFmt(\'ol\')">' + ic('olist', 15) + '</button>' +
+    tbSep +
+    '<button type="button" style="' + tbBtn + '" title="Clear formatting" onclick="qFmt(\'clear\')">' + ic('eraser', 15) + '</button>' +
+    tbSep +
+    '<button type="button" style="' + tbBtn + '" title="Attach file">' + ic('paperclip', 15) + '</button>' +
+    '</div>' +
+    '<textarea id="newComment" rows="4" placeholder="Write a comment or type @ to tag someone" oninput="qCommentSync()" style="display:block;width:100%;box-sizing:border-box;border:0;outline:none;background:transparent;resize:none;font-family:var(--font);font-size:var(--fs-body);color:var(--fg);padding:14px;min-height:110px"></textarea>' +
+    '</div>' +
+    '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="qAddCommentBtn" class="btn btn-primary" disabled onclick="sendComment()">Add Comment</button></div>' +
+    '</div></section>';
+  setView(detailHeaderHTML(r) +
+    '<div style="margin-bottom:18px">' + itemDetailCard() + '</div>' +
+    '<div style="margin-bottom:18px">' + qCommentsCard + '</div>' +
+    '<div style="margin-top:18px">' + activityLogCard(r.activity) + '</div>');
+  renderItemDetail();
 }
 
 function p3TakePlan() {

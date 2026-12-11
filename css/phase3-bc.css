@@ -209,6 +209,13 @@
   color: var(--primary-700);
 }
 
+.p3-flag.code {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-line);
+  font-family: var(--mono);
+}
+
 .p3-flags {
   display: flex;
   flex-wrap: wrap;

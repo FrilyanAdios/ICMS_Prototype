@@ -15,3 +15,17 @@ try {
     window[savedSub.fn](savedSub.i);
   }
 } catch (e) { }
+
+document.addEventListener('mousedown', e => {
+  const closePop = (open, popId, btnId, closeFn) => {
+    if (!open) return;
+    const pop = document.getElementById(popId), btn = document.getElementById(btnId);
+    if (pop && pop.contains(e.target)) return;
+    if (btn && btn.contains(e.target)) return;
+    closeFn();
+  };
+  if (typeof myFilterOpen !== 'undefined') closePop(myFilterOpen, 'myFilterPop', 'myFilterBtn', () => { myFilterOpen = false; renderMyFilterPop(); });
+  if (typeof qFilterOpen !== 'undefined') closePop(qFilterOpen, 'qFilterPop', 'qFilterBtn', () => { qFilterOpen = false; renderQFilterPop(); });
+  if (typeof aFilterOpen !== 'undefined') closePop(aFilterOpen, 'aFilterPop', 'aFilterBtn', () => { aFilterOpen = false; renderAFilterPop(); });
+  if (typeof p3SumFilterOpen !== 'undefined') closePop(p3SumFilterOpen, 'p3SumFilterPop', 'p3SumFilterBtn', () => { p3SumFilterOpen = false; renderP3SumFilterPop(); });
+});
