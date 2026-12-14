@@ -228,9 +228,9 @@ function qFmt(kind) {
   t.focus(); t.selectionStart = s; t.selectionEnd = s + rep.length; qCommentSync();
 }
 let CUR_REVIEW_I = null;
-function review(i) {
+function review(i, backTo) {
   CUR_REVIEW_I = i;
-  try { sessionStorage.setItem('icms.subview', JSON.stringify({ fn: 'review', i })); } catch (e) { }
+  try { sessionStorage.setItem('icms.subview', JSON.stringify({ fn: 'review', i, backTo: backTo || null })); } catch (e) { }
   const q = QUEUE[i]; CUR_REQ = q; detailTab = (q.types || [])[0];
   const canAct = ROLE === 'approver' || ROLE === 'admin' || ROLE === 'superadmin';
   const cur = q.hierarchy.find(s => s.state === 'cur');
@@ -292,7 +292,7 @@ function review(i) {
     '</div>' +
     '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="qAddCommentBtn" class="btn btn-primary" disabled onclick="sendComment()">Add Comment</button></div>' +
     '</div></section>';
-  detailTopbar(q, 'pending');
+  detailTopbar(q, backTo || 'pending');
   const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && canBC;
   const topSection = '<div style="margin-bottom:18px">' + itemDetailCard({ withBC: hasUnifiedBC, qi: i }) + '</div>' +
     (!hasUnifiedBC && codePanel ? '<div style="margin-bottom:18px">' + codePanel + '</div>' : '');

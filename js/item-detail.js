@@ -51,14 +51,30 @@ function closeSideRef() {
   _activeSideRefKey = null;
   return true;
 }
+let _activeSideRefTitle = '', _activeSideRefBody = '';
 function toggleRefExpand() {
-  const modal = document.getElementById('lineFormModal');
-  const btn = document.getElementById('refExpandBtn');
-  if (!modal || !btn) return;
-  const on = modal.classList.toggle('ref-expanded');
-  btn.innerHTML = ic(on ? 'shrink' : 'expand', 15);
-  btn.setAttribute('aria-label', on ? 'Restore split width' : 'Expand reference');
-  btn.title = on ? 'Restore' : 'Expand';
+  if (typeof openModal2 !== 'function' || !_activeSideRefBody) return;
+  openModal2(
+    '<div class="modal wide" style="max-width:1080px;width:92vw">' +
+    '<div class="modal-head"><div style="display:flex;align-items:center;gap:10px">' +
+    '<span style="width:32px;height:32px;border-radius:var(--radius-control);background:var(--primary-50);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">' + ic('book', 16) + '</span>' +
+    '<div><div class="mt">' + _activeSideRefTitle + '</div><div class="ms">Full reference table — your item form stays open underneath.</div></div></div>' +
+    '<button type="button" class="x-btn" onclick="closeModal2()" aria-label="Close reference">' + ic('x', 18) + '</button></div>' +
+    '<div class="modal-body" style="max-height:72vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px">' +
+    '<div class="fb-search" style="max-width:340px"><span class="fb-ic">' + ic('search', 15) + '</span>' +
+    '<input type="text" placeholder="Search reference table…" aria-label="Search reference table" oninput="filterFullRefRows(this)"></div>' +
+    '<div id="fullRefTableBox">' + _activeSideRefBody + '</div>' +
+    '</div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal2()">Back to split view</button><button type="button" class="btn btn-primary" onclick="closeModal2()">Close</button></div>' +
+    '</div>'
+  );
+}
+function filterFullRefRows(inp) {
+  const q = inp.value.trim().toLowerCase();
+  const box = document.getElementById('fullRefTableBox'); if (!box) return;
+  box.querySelectorAll('tbody tr').forEach(tr => {
+    tr.style.display = (!q || tr.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
 }
 function openSideRef(key, title, bodyHTML) {
   const modal = document.getElementById('lineFormModal');
@@ -68,12 +84,12 @@ function openSideRef(key, title, bodyHTML) {
     closeSideRef();
     return;
   }
-  const wasExpanded = modal.classList.contains('ref-expanded');
   const prevPane = document.getElementById('lineRefPane');
   if (prevPane) prevPane.remove();
   _activeSideRefKey = key;
+  _activeSideRefTitle = title;
+  _activeSideRefBody = bodyHTML;
   modal.classList.add('has-ref');
-  if (wasExpanded) modal.classList.add('ref-expanded');
   document.querySelectorAll('[data-refkey]').forEach(b => b.classList.toggle('on', b.dataset.refkey === key));
   const pane = document.createElement('div');
   pane.className = 'line-ref-pane';
@@ -81,7 +97,7 @@ function openSideRef(key, title, bodyHTML) {
   pane.innerHTML =
     '<div class="ref-pane-h"><div class="ref-pane-t">' + title + '</div>' +
     '<div class="ref-pane-acts">' +
-    '<button type="button" class="ref-icon-btn" id="refExpandBtn" title="' + (wasExpanded ? 'Restore' : 'Expand') + '" aria-label="' + (wasExpanded ? 'Restore split width' : 'Expand reference') + '" onclick="toggleRefExpand()">' + ic(wasExpanded ? 'shrink' : 'expand', 15) + '</button>' +
+    '<button type="button" class="ref-icon-btn" id="refExpandBtn" title="Open full reference modal" aria-label="Open full reference modal" onclick="toggleRefExpand()">' + ic('expand', 15) + '</button>' +
     '<button type="button" class="ref-icon-btn" title="Close reference" aria-label="Close reference" onclick="closeSideRef()">' + ic('x', 16) + '</button>' +
     '</div></div>' +
     '<div class="ref-pane-b">' + bodyHTML + '</div>';

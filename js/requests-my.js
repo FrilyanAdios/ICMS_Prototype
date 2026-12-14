@@ -91,7 +91,6 @@ function renderMy() {
     '<div id="myFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
     '</div>' +
     '<div class="sp"></div>' +
-    '<button type="button" class="btn btn-md" onclick="myExport()">' + ic('download', 14) + ' Export all</button>' +
     '</div>' +
     '<div id="myChips" class="fp-chips-slot">' + myChipsHTML() + '</div>' +
     '<div class="reg-frame" id="myTableWrap"></div>' +

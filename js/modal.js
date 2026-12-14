@@ -6,4 +6,4 @@ function openModal2(html){ const mc=document.getElementById('modalContent2'); mc
 function closeModal2(){ if(typeof closeDSelect==='function') closeDSelect(); document.getElementById('overlay2').classList.remove('open'); }
 document.getElementById('overlay2').addEventListener('click',e=>{ if(e.target.id==='overlay2') closeModal2(); });
 document.getElementById('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeModal(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(typeof closeSideRef==='function'&&closeSideRef()) return; closeModal(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ const o2=document.getElementById('overlay2'); if(o2&&o2.classList.contains('open')){ closeModal2(); return; } if(typeof closeSideRef==='function'&&closeSideRef()) return; closeModal(); } });

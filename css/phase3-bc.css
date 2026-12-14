@@ -209,6 +209,13 @@
   color: var(--primary-700);
 }
 
+.p3-flag.code {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success-line);
+  font-family: var(--mono);
+}
+
 .p3-flags {
   display: flex;
   flex-wrap: wrap;
@@ -1088,10 +1095,89 @@
   flex-shrink: 0;
 }
 
+.p3-sum .reg-tools,
+.p3-sum .p3-hint,
+.p3-sum .p3-sum-strip,
+.p3-sum .reg-frame,
+.p3-sum .reg-foot,
+.p3-sum .fp-chips-slot {
+  margin-left: var(--sp-4);
+  margin-right: var(--sp-4);
+}
+
+.p3-sum .reg-frame {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header stays put; it follows the body horizontally (scrollLeft sync in JS).
+   Both reserve the same scrollbar gutter so columns line up and the vertical bar sits under the header, never over "Action". */
+.p3-sum-head {
+  flex-shrink: 0;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  background: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.p3-sum-head::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.p3-sum-head .p3-sum-tbl thead th {
+  position: static;
+  border-bottom: 0;
+}
+
+.p3-sum-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.p3-sum-tbl {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.p3-sum-tbl thead th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  padding: 0 6px;
+}
+
+.p3-sum-tbl thead th:first-child,
+.p3-sum-tbl tbody td:first-child {
+  padding-left: var(--sp-4);
+}
+
+.p3-sum-tbl thead th:last-child,
+.p3-sum-tbl tbody td:last-child {
+  padding-right: var(--sp-4);
+  text-align: left;
+}
+
+.p3-sum-tbl tbody td {
+  padding: 10px 6px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.p3-sum-tbl tbody td.mono {
+  white-space: nowrap;
+}
+
 .p3-sum-tbl tbody td.wrap-cell {
   white-space: normal;
-  line-height: 1.4;
-  min-width: 160px;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .p3-sum-tbl tbody tr:hover td {
@@ -1102,10 +1188,32 @@
   background: var(--primary-50);
 }
 
-.p3-sum-tbl .p3-tick {
+/* Checkbox column: locked width so the sticky Item code column can sit right next to it */
+.p3-sum-tbl th.p3-tick,
+.p3-sum-tbl td.p3-tick {
+  box-sizing: border-box;
   width: 44px;
-  padding: 0 0 0 var(--sp-4);
-  text-align: left;
+  min-width: 44px;
+  max-width: 44px;
+  padding: 0 !important;
+  text-align: center;
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--bg);
+}
+
+.p3-sum-tbl thead th.p3-tick {
+  z-index: 6;
+  background: var(--muted);
+}
+
+.p3-sum-tbl tbody tr:hover td.p3-tick {
+  background: var(--row-hover);
+}
+
+.p3-sum-tbl tbody tr.picked td.p3-tick {
+  background: var(--primary-50);
 }
 
 .p3-sum-tbl .p3-tick input {
@@ -1117,7 +1225,120 @@
 }
 
 .p3-sum-tbl .p3-flags {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+}
+
+.p3-code-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.p3-code-link:hover,
+.p3-code-link:focus-visible {
+  color: var(--fg);
+  opacity: 0.78;
+}
+
+/* Sticky Item code (left) at all widths when horizontal scroll is present */
+.p3-sum-tbl .p3-col-code,
+.p3-reg-tbl .p3-col-code {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+}
+
+.p3-sum-tbl.has-tick .p3-col-code {
+  left: 44px;
+}
+
+.p3-sum-head .p3-sum-tbl thead th.p3-col-code,
+.p3-sum-head .p3-sum-tbl thead th.p3-tick {
+  position: sticky;
+}
+
+.p3-sum-tbl thead th.p3-col-code,
+.p3-reg-tbl thead th.p3-col-code {
+  z-index: 5;
+  background: var(--muted);
+}
+
+.p3-sum-tbl tbody tr:hover td,
+.p3-sum-tbl tbody tr:hover td.p3-tick,
+.p3-sum-tbl tbody tr:hover td.p3-col-code,
+.p3-reg-tbl tbody tr:hover td.p3-col-code {
+  background: var(--row-hover);
+}
+
+.p3-sum-tbl tbody tr.picked td,
+.p3-sum-tbl tbody tr.picked td.p3-tick,
+.p3-sum-tbl tbody tr.picked td.p3-col-code {
+  background: var(--primary-50);
+}
+
+.p3-reg-tbl {
+  min-width: 820px;
+}
+
+@media (max-width: 1100px) {
+  .p3-sum-tbl {
+    table-layout: fixed;
+    min-width: 1100px;
+  }
+
+  .p3-sum-tbl thead th {
+    padding: 0 12px;
+  }
+
+  .p3-sum-tbl tbody td {
+    padding: 10px 12px;
+  }
+
+  .p3-sum-tbl tbody td.wrap-cell {
+    min-width: 150px;
+  }
+}
+
+/* Scrollbar auto-hide: invisible at rest, shows only while the table body is being scrolled */
+.p3-sum-body,
+.p3-sum-body:hover {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.p3-sum-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.p3-sum-body::-webkit-scrollbar-thumb,
+.p3-sum-body:hover::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: var(--radius-full);
+}
+
+.p3-sum-body.is-scrolling {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.p3-sum-body.is-scrolling::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+}
+
+.p3-sum-body::-webkit-scrollbar-track,
+.p3-sum-body::-webkit-scrollbar-corner,
+.p3-sum-head::-webkit-scrollbar {
+  background: transparent;
 }
 
 @media (max-width: 640px) {
