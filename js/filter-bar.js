@@ -68,6 +68,8 @@ document.addEventListener('click', e => {
   if (typeof qFilterOpen !== 'undefined' && qFilterOpen) { qFilterOpen = false; renderQFilterPop(); }
   if (typeof myFilterOpen !== 'undefined' && myFilterOpen) { myFilterOpen = false; renderMyFilterPop(); }
   if (typeof aFilterOpen !== 'undefined' && aFilterOpen) { aFilterOpen = false; renderAFilterPop(); }
+  if (typeof p3SumFilterOpen !== 'undefined' && p3SumFilterOpen) { p3SumFilterOpen = false; renderP3SumFilterPop(); }
+  if (typeof p3RegFilterOpen !== 'undefined' && p3RegFilterOpen) { p3RegFilterOpen = false; renderP3RegFilterPop(); }
 });
 
 /* In-place updates so selecting, applying or removing a filter never re-renders the page (no flicker). */
