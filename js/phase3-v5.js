@@ -398,7 +398,7 @@ function p3RenderBcItem() {
     '</div></div>' + src + res +
     '<div class="p3-bci-wrap">' + nav + '<div class="p3-bci-pane" id="p3BciPane" tabindex="0">' + (secs + dims + cmt || '<div class="empty">No field matches. Clear the search to see every field.</div>') + '</div></div>' +
     '</div>' +
-    '<div class="modal-foot"><span class="p3-icd-src">' + ic('database', 14) + ' Field names and order come from ' + esc(bc) + '\'s BC item card. Read only.</span><div class="sp"></div><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
+    '<div class="modal-foot"><span class="p3-icd-src">Field names and order come from ' + esc(bc) + '\'s BC item card. Read only.</span><div class="sp"></div><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
 
   const pane = document.getElementById('p3BciPane');
   let lock = null, lockT = 0;
