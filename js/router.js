@@ -11,6 +11,8 @@ function go(page) {
   document.getElementById('view').classList.remove('has-djump');
   const tbReg = document.getElementById('tbRegister');
   if (tbReg) tbReg.style.display = 'none';
+  const tbExp = document.getElementById('tbChkExport');
+  if (tbExp) tbExp.style.display = 'none';
   closeMobileSidebar();
   ({ dashboard: renderDashboard, new: renderNew, my: renderMy, pending: renderPending, archive: renderArchive, categories: renderCategories, email: renderEmail, users: renderUsers, notif: renderNotifPage, summary: renderSummary, registrations: renderRegistrations, entities: renderEntities }[page])();
   document.querySelector('.content').scrollTop = 0;

@@ -69,6 +69,7 @@ document.addEventListener('click', e => {
   if (typeof myFilterOpen !== 'undefined' && myFilterOpen) { myFilterOpen = false; renderMyFilterPop(); }
   if (typeof aFilterOpen !== 'undefined' && aFilterOpen) { aFilterOpen = false; renderAFilterPop(); }
   if (typeof p3SumFilterOpen !== 'undefined' && p3SumFilterOpen) { p3SumFilterOpen = false; renderP3SumFilterPop(); }
+  if (typeof p3ChkFilterOpen !== 'undefined' && p3ChkFilterOpen) { p3ChkFilterOpen = false; renderP3ChkFilterPop(); }
   if (typeof p3RegFilterOpen !== 'undefined' && p3RegFilterOpen) { p3RegFilterOpen = false; renderP3RegFilterPop(); }
 });
 

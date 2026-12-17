@@ -634,7 +634,7 @@ function p3OpenTakeDialog(mine, onlyPicker) {
   const shown = mine.filter(m => !p3tk.q || (m + ' ' + ((p3EntityOf(m) || {}).company || '')).toLowerCase().includes(p3tk.q.toLowerCase()));
   const usable = mine.filter(m => (p3EntityOf(m) || {}).conn === 'connected');
   const allOn = usable.length && usable.every(m => p3tk.targets.has(m));
-  const tags = sel.slice(0, 3).map(m => '<span class="p3-flag sel">' + esc(m) + '</span>').join('') + (sel.length > 3 ? '<span class="p3-flag">+' + (sel.length - 3) + '</span>' : '');
+  const tags = sel.slice(0, 3).map(m => '<span class="p3-flag sel p3-flag-rm"><span>' + esc(m) + '</span><span class="p3-flag-x" role="button" tabindex="0" data-p3rm="' + esc(m) + '" aria-label="Remove ' + esc(m) + '">' + ic('x', 12) + '</span></span>').join('') + (sel.length > 3 ? '<span class="p3-flag">+' + (sel.length - 3) + '</span>' : '');
   const pickerInner = '<label>Register in <span class="req">*</span></label>' +
     '<button type="button" class="p3-msel' + (p3tk.open ? ' focus' : '') + '" id="p3PkBtn" style="width:100%" aria-expanded="' + p3tk.open + '"><span class="tags">' + (tags || '<span class="ph">Choose one or more BCs</span>') + '</span><span class="cnt">' + sel.length + ' of ' + mine.length + ' selected</span>' + ic(p3tk.open ? 'chevup' : 'chev', 16) + '</button>' +
     (p3tk.open ? '<div class="p3-drop"><div class="p3-dsearch">' + ic('search', 16) + '<input id="p3PkQ" type="search" placeholder="Search entity or legal company…" value="' + esc(p3tk.q) + '"></div>' +
@@ -645,7 +645,8 @@ function p3OpenTakeDialog(mine, onlyPicker) {
         return '<label class="p3-drow' + (off ? ' off' : '') + '"><input type="checkbox" data-p3pk="' + esc(m) + '"' + (p3tk.targets.has(m) ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="nm"><b>' + esc(m) + '</b><small>' + esc(e.company || '') + '</small></span><span class="dmeta' + (off ? ' err' : '') + '">' + (off ? "Can't connect right now" : hasAll ? 'Already has all ' + codes.length + ' codes' : '') + '</span></label>';
       }).join('') || '<div class="p3-drow">No entity matches.</div>') + '</div></div>' : '');
 
-  const existingModal = document.getElementById('p3TakeModal');
+  const ov = document.getElementById('overlay');
+  const existingModal = ov && ov.classList.contains('open') ? document.getElementById('p3TakeModal') : null;
   if (onlyPicker === 'sync' && existingModal) {
     const tagsEl = document.querySelector('#p3PkBtn .tags');
     const cntEl = document.querySelector('#p3PkBtn .cnt');
@@ -682,7 +683,7 @@ function p3OpenTakeDialog(mine, onlyPicker) {
           skN ? p3Pill('partial', skN + ' field' + (skN > 1 ? 's' : '') + ' skipped') : '',
           r.linked.length ? p3Pill('none', r.linked.length + ' link only') : ''
         ].filter(Boolean);
-        const grp = (cls, icon, title, count, inner) => '<section class="p3-tgrp ' + cls + '"><div class="p3-tgh"><b>' + title + '</b><span class="gc"> · ' + count + ' BC' + (count > 1 ? 's' : '') + '</span></div>' + inner + '</section>';
+        const grp = (cls, icon, title, count, inner) => '<section class="p3-tgrp ' + cls + '"><div class="p3-tgh">' + ic(icon, 14) + '<b>' + title + '</b><span class="gc">· ' + count + ' BC' + (count > 1 ? 's' : '') + '</span></div>' + inner + '</section>';
         const flags = xs => '<div class="p3-flags">' + xs.map(b => '<span class="p3-flag">' + esc(b) + '</span>').join('') + '</div>';
         return '<tr class="p3-trow"><td><span class="p3-tcode">' + esc(r.it.code) + '</span></td><td class="wrap-cell">' + esc(r.it.d1) + '</td>' +
           '<td>' + (ps.length ? '<div style="display:flex;flex-direction:column;gap:4px">' + ps.join('') + '</div>' : '<span class="p3-null">—</span>') + '</td>' +
@@ -711,7 +712,7 @@ function p3OpenTakeDialog(mine, onlyPicker) {
       const ft = document.getElementById('p3TakeFoot');
       if (ft) ft.innerHTML = footHTML;
     } else {
-      openModal('<div class="modal wide" id="p3TakeModal"><div class="modal-head"><div class="mt">Register ' + n + ' item code' + (n > 1 ? 's' : '') + '</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+      openModal('<div class="modal wide" id="p3TakeModal"><div class="modal-head">' + mhIc('database') + '<div class="mt">Register ' + n + ' item code' + (n > 1 ? 's' : '') + '</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
         '<div class="modal-body" style="max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px">' +
         '<div class="field" id="p3PkField" style="position:relative">' + pickerInner + '</div>' +
         '<div id="p3TakeBody">' + body + '</div></div>' +
@@ -719,7 +720,26 @@ function p3OpenTakeDialog(mine, onlyPicker) {
     }
   }
 
-  document.getElementById('p3PkBtn').onclick = () => { p3tk.open = !p3tk.open; p3OpenTakeDialog(mine, true); };
+  document.getElementById('p3PkBtn').onclick = e => {
+    const rm = e.target.closest('[data-p3rm]');
+    if (rm) {
+      e.stopPropagation();
+      p3tk.targets.delete(rm.dataset.p3rm);
+      p3OpenTakeDialog(mine, 'sync');
+      return;
+    }
+    p3tk.open = !p3tk.open;
+    p3OpenTakeDialog(mine, true);
+  };
+  document.getElementById('p3PkBtn').onkeydown = e => {
+    const rm = e.target.closest('[data-p3rm]');
+    if (rm && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      e.stopPropagation();
+      p3tk.targets.delete(rm.dataset.p3rm);
+      p3OpenTakeDialog(mine, 'sync');
+    }
+  };
   if (window._p3PkOutside) { document.removeEventListener('mousedown', window._p3PkOutside, true); window._p3PkOutside = null; }
   if (p3tk.open) {
     window._p3PkOutside = e => {
