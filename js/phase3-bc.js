@@ -895,8 +895,10 @@ function renderRegistrations() {
   const fCount = p3RegFilterCount(p3RegApplied);
   const canFields = hasPerm('viewFieldsSent');
 
-  setView('<div class="reg">' +
-    '<div class="reg-tools" role="toolbar" aria-label="Entity registrations tools" style="position:relative">' +
+  const colGroup = '<colgroup><col style="width:155px"><col><col style="width:20%"><col style="width:12%"><col style="width:14%"><col style="width:12%"><col style="width:84px"></colgroup>';
+
+  setView('<div class="reg p3-sum">' +
+    '<div class="reg-tools" role="toolbar" aria-label="Entity registrations tools">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" id="p3q3" aria-label="Search registrations" placeholder="Search item code, entity or PIC…" value="' + esc(p3s3.q) + '">' +
     (p3s3.q ? '<button type="button" class="fb-clear-x" id="p3q3X" aria-label="Clear search" title="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
@@ -910,7 +912,9 @@ function renderRegistrations() {
     '<div id="p3RegChips" class="fp-chips-slot">' + p3RegChipsHTML() + '</div>' +
     '<div class="banner reg-banner">' + ic('info', 16) + '<div>Every item code registered in a Business Central other than the site it was first created in. ' +
     (mine && !mine.length ? 'You don\'t manage any BC yet, so there\'s nothing to show.' : mine ? 'Showing registrations from or into <b>' + mine.map(esc).join(', ') + '</b>.' : 'Showing all sites and entities.') + '</div></div>' +
-    '<div class="reg-frame"><table class="reg-table p3-reg-tbl"><thead><tr><th class="p3-col-code">Item code</th><th>Description</th><th>From → To</th><th>Method</th><th>PIC</th><th>Status</th><th>History</th></tr></thead><tbody>' +
+    '<div class="p3-sum-card"><div class="reg-frame">' +
+    '<div class="p3-sum-head"><table class="reg-table p3-sum-tbl p3-reg-tbl">' + colGroup + '<thead><tr><th class="p3-col-code">Item code</th><th>Description</th><th>From → To</th><th>Method</th><th>PIC</th><th>Status</th><th>History</th></tr></thead></table></div>' +
+    '<div class="p3-sum-body"><table class="reg-table p3-sum-tbl p3-reg-tbl">' + colGroup + '<tbody>' +
     (rows.length ? rows.map(r => {
       const it = P3_ITEMS.find(i => i.code === r.code), ix = P3_REGS.indexOf(r);
       const canOpenFields = canFields && r.st !== 'fail' && r.st !== 'conflict';
@@ -923,11 +927,22 @@ function renderRegistrations() {
         '<td><div class="p3-acts">' +
         '<button type="button" class="icon-btn" title="History" aria-label="History" data-p3hist="' + ix + '" onclick="event.stopPropagation()">' + ic('history', 16) + '</button></div></td></tr>';
     }).join('') : '<tr><td colspan="7"><div class="empty">No registration matches. Clear the search or reset the filters.</div></td></tr>') +
-    '</tbody></table></div>' +
+    '</tbody></table></div></div>' +
     '<div class="reg-foot">' + regFootHTML({ total: list.length, page: p3s3.page, per: p3s3.per, sizes: [10, 20, 50], unit: 'registration', pageVar: 'p3s3.page', perVar: 'p3s3.per', render: 'renderRegistrations()' }) + '</div>' +
-    '</div>', true);
+    '</div></div>', true);
 
   renderP3RegFilterPop();
+  const sumBody = document.querySelector('.p3-sum-body');
+  const sumHead = document.querySelector('.p3-sum-head');
+  if (sumBody) {
+    let hideT = null;
+    sumBody.addEventListener('scroll', () => {
+      if (sumHead) sumHead.scrollLeft = sumBody.scrollLeft;
+      sumBody.classList.add('is-scrolling');
+      clearTimeout(hideT);
+      hideT = setTimeout(() => sumBody.classList.remove('is-scrolling'), 900);
+    }, { passive: true });
+  }
   const q3 = document.getElementById('p3q3');
   if (q3) q3.oninput = p3KeepFocus('p3q3', v => { p3s3.q = v; p3s3.page = 1; }, renderRegistrations);
   const q3X = document.getElementById('p3q3X');
@@ -986,12 +1001,12 @@ function p3OpenHistory(ix, keepOpen) {
   const canResend = r.st === 'partial' && hasPerm('resendSkippedFields') && own;
   const canAgain = (r.st === 'fail' || r.st === 'conflict') && hasPerm('registerItemCodes') && own;
   openModal('<div class="modal wide"><div class="modal-head">' + mhIc('history') + '<div class="mt">History</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body" style="max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px">' +
-    '<div style="display:flex;flex-wrap:wrap;gap:20px;padding:12px;background:var(--muted);border-radius:var(--radius-field);font-size:var(--fs-help);color:var(--fg-3)">' +
-    '<div>Item code<b style="display:block;color:var(--fg);font-size:var(--fs-sub)">' + esc(r.code) + '</b></div>' +
-    '<div>From → To<b style="display:block;color:var(--fg);font-size:var(--fs-sub)">' + esc(r.from) + ' → ' + esc(r.to) + '</b></div>' +
-    '<div>Status<div style="margin-top:2px">' + p3Pill(r.st) + '</div></div>' +
-    '</div>' +
+    '<div class="modal-body p3-hist-body">' +
+    '<dl class="p3-hist-card">' +
+    '<div><dt>Item code</dt><dd class="mono">' + esc(r.code) + '</dd></div>' +
+    '<div><dt>From → To</dt><dd>' + esc(r.from) + ' → ' + esc(r.to) + '</dd></div>' +
+    '<div><dt>Status</dt><dd>' + p3Pill(r.st) + '</dd></div>' +
+    '</dl>' +
     '<ul class="p3-log">' + ev.map((e, i) => {
       const n = (e.skip || []).length, on = p3hs.open.has(i);
       return '<li><span class="p3-dot ' + (e.kind === 'w' ? 'warn' : e.kind === 'n' ? 'wait' : e.kind === 'e' ? 'err' : 'ok') + '" style="margin-top:5px"></span><div><b>' + esc(e.title) + '</b>' + (e.meta ? '<span>' + esc(e.meta) + '</span>' : '') + (e.note ? '<em>' + esc(e.note) + '</em>' : '') +

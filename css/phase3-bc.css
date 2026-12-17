@@ -1415,10 +1415,67 @@
   font-size: var(--fs-sub);
 }
 
+.p3-hist-body {
+  max-height: 66vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.p3-hist-card {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: var(--sp-3) 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.p3-hist-card>div {
+  padding: 0 var(--sp-4);
+}
+
+.p3-hist-card>div+div {
+  border-left: 1px solid var(--border);
+}
+
+.p3-hist-card dt {
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+  margin-bottom: 6px;
+}
+
+.p3-hist-card dd {
+  margin: 0;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+@media (max-width: 640px) {
+  .p3-hist-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .p3-hist-card>div {
+    padding: var(--sp-3) var(--sp-4);
+  }
+
+  .p3-hist-card>div+div {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
 .p3-log {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--sp-1);
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -1625,7 +1682,7 @@
 }
 
 /* Cap = visible page height − sticky toolbar (64 + border) − card margins − card border (2) − pager (64 + border) */
-.p3-sum-card > .reg-frame {
+.p3-sum-card>.reg-frame {
   flex: 0 1 auto;
   max-height: calc(100cqh - 65px - 2 * var(--sp-4) - 67px);
   min-height: 240px;
@@ -1635,7 +1692,7 @@
   box-shadow: none;
 }
 
-.p3-sum-card > .reg-foot {
+.p3-sum-card>.reg-foot {
   margin: 0;
   border: 0;
   border-top: 1px solid var(--border);
@@ -1787,7 +1844,7 @@
 /* Entity Registrations balanced column & row spacing */
 .p3-reg-tbl {
   width: 100%;
-  table-layout: auto;
+  table-layout: fixed;
 }
 
 .p3-reg-tbl thead th:first-child,
@@ -1908,15 +1965,15 @@
   }
 }
 
-/* Scrollbar auto-hide: invisible at rest, shows only while the table body is being scrolled */
+/* Scrollbar auto-hide: no right-edge gutter gap; horizontal scrollbar stays available when needed */
 .p3-sum-body,
 .p3-sum-body:hover {
-  scrollbar-width: thin;
+  scrollbar-width: none;
   scrollbar-color: transparent transparent;
 }
 
 .p3-sum-body::-webkit-scrollbar {
-  width: 6px;
+  width: 0;
   height: 6px;
 }
 
@@ -1941,6 +1998,7 @@
 }
 
 @media (max-width: 640px) {
+
   .p3-sum-strip,
   .p3-sum .p3-v5-note,
   .p3-sum .p3-sum-card,
@@ -4040,11 +4098,25 @@ tr.picked .copy-ic,
   flex: none;
 }
 
-.p3-chk-dot.d-same { background: var(--approved-fg); }
-.p3-chk-dot.d-empty { background: var(--revision-fg); }
-.p3-chk-dot.d-diff { background: var(--rejected-fg); }
-.p3-chk-dot.d-miss { background: var(--pending-fg); }
-.p3-chk-dot.d-onlybc { background: var(--issued-fg); }
+.p3-chk-dot.d-same {
+  background: var(--approved-fg);
+}
+
+.p3-chk-dot.d-empty {
+  background: var(--revision-fg);
+}
+
+.p3-chk-dot.d-diff {
+  background: var(--rejected-fg);
+}
+
+.p3-chk-dot.d-miss {
+  background: var(--pending-fg);
+}
+
+.p3-chk-dot.d-onlybc {
+  background: var(--issued-fg);
+}
 
 .p3-chk-st-sync {
   display: flex;
@@ -4142,6 +4214,7 @@ tr.picked .copy-ic,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .p3-byf-panel,
   .p3-chk-byf-chev {
     transition: none;
