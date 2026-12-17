@@ -178,6 +178,20 @@ function p3KeepFocus(id, fn, rerender) {
   };
 }
 
+/* Summary scroll order: scrolling down over the table first scrolls the page until the table card
+   reaches the top, then the table body scrolls. Scrolling up chains back to the page natively. */
+document.addEventListener('wheel', e => {
+  const body = e.target.closest && e.target.closest('.p3-sum-card .p3-sum-body');
+  if (!body || e.deltaY <= 0 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const page = body.closest('.content');
+  if (!page) return;
+  const room = page.scrollHeight - page.clientHeight - page.scrollTop;
+  if (room <= 1) return;
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * page.clientHeight : e.deltaY;
+  page.scrollTop += Math.min(dy, room);
+}, { passive: false });
+
 /* ════════ ITEM CODE SUMMARY ════════ */
 const p3s2 = { q: '', notIn: '', sel: new Set(), page: 1, per: 10, batch: null };
 let p3SumSelMode = false;
@@ -201,7 +215,7 @@ function p3SumSelBarHTML(mine) {
     '<span>' + (n ? 'Ready to register into your Business Central' + (mine.length > 1 ? 's' : '') + '.' : 'Tick the item codes you want to register into another Business Central.') + '</span></div>' +
     '<div class="sp"></div>' +
     '<button type="button" class="btn btn-md" id="p3CancelSel">Cancel</button>' +
-    '<button type="button" class="btn btn-md btn-primary" id="p3TakeGo"' + (n ? '' : ' disabled') + '>' + ic('database', 15) + ' Register' + (n ? ' ' + n : '') + '</button>' +
+    '<button type="button" class="btn btn-md btn-primary" id="p3TakeGo"' + (n ? '' : ' disabled') + '>' + ic('database', 15) + ' Register</button>' +
     '</div>';
 }
 function p3SumSyncSelUI(mine) {
@@ -215,7 +229,7 @@ function p3SumSyncSelUI(mine) {
       titleEl.textContent = n ? n + ' item code' + (n === 1 ? '' : 's') + ' selected' : 'Select item codes to register';
       subEl.textContent = n ? 'Ready to register into your Business Central' + (mine.length > 1 ? 's' : '') + '.' : 'Tick the item codes you want to register into another Business Central.';
       goBtn.disabled = !n;
-      goBtn.innerHTML = ic('database', 15) + ' Register' + (n ? ' ' + n : '');
+      goBtn.innerHTML = ic('database', 15) + ' Register';
     } else {
       bar.innerHTML = p3SumSelBarHTML(mine);
     }
@@ -405,7 +419,7 @@ function renderSummary() {
     '</colgroup>';
   if (typeof p3SyncRegisterCTA === 'function') p3SyncRegisterCTA(canRegister && !p3SumSelMode);
   setView('<div class="reg p3-sum">' +
-    '<div class="reg-tools" role="toolbar" aria-label="Item code tools" style="position:relative">' +
+    '<div class="reg-tools" role="toolbar" aria-label="Item code tools">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" id="p3q" aria-label="Search item codes" placeholder="Search code, description, requestor…" value="' + esc(p3s2.q) + '">' +
     (p3s2.q ? '<button type="button" class="fb-clear-x" id="p3qX" aria-label="Clear search" title="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
@@ -421,7 +435,7 @@ function renderSummary() {
     (canRegister && p3SumSelMode ? '<div id="p3SumSelBar" class="fp-chips-slot">' + p3SumSelBarHTML(mine) + '</div>' : '') +
     (strip ? '<div class="p3-sum-strip">' + strip + '</div>' : '') +
     banner +
-    '<div class="reg-frame">' +
+    '<div class="p3-sum-card"><div class="reg-frame">' +
     '<div class="p3-sum-head"><table class="reg-table p3-sum-tbl' + (showTick ? ' has-tick selecting' : '') + '">' + colGroup + '<thead><tr>' +
     (showTick ? '<th class="p3-tick"><input type="checkbox" id="p3SelAll"' + (allOn ? ' checked' : '') + (selectable.length ? '' : ' disabled') + ' aria-label="Select all"></th>' : '') +
     '<th class="p3-col-code">Item code</th><th>Item category code</th><th>SKU description 1</th><th>Description 2</th><th>Base UOM</th><th>Purchase UOM</th><th>Sales UOM</th><th>Requestor</th><th>Registered in</th>' +
@@ -429,7 +443,7 @@ function renderSummary() {
     '<div class="p3-sum-body"><table class="reg-table p3-sum-tbl' + (showTick ? ' has-tick selecting' : '') + '">' + colGroup + '<tbody>' +
     (rows || '<tr><td colspan="' + cols + '"><div class="empty">No item code matches. Clear the search or filter to see all codes.</div></td></tr>') +
     '</tbody></table></div></div>' +
-    '<div class="reg-foot">' + regFootHTML({ total: list.length, page: p3s2.page, per: p3s2.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3s2.page', perVar: 'p3s2.per', render: 'renderSummary()' }) + '</div>' +
+    '<div class="reg-foot">' + regFootHTML({ total: list.length, page: p3s2.page, per: p3s2.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3s2.page', perVar: 'p3s2.per', render: 'renderSummary()' }) + '</div>' + '</div>' +
     '</div>', true);
 
   const qEl = document.getElementById('p3q');
@@ -642,7 +656,7 @@ function p3OpenTakeDialog(mine, onlyPicker) {
       '<div class="p3-dlist">' + (shown.map(m => {
         const e = p3EntityOf(m) || {}, off = e.conn !== 'connected';
         const hasAll = codes.length && codes.every(c => (P3_ITEMS.find(i => i.code === c) || {}).site === m || p3HeldIn(c).some(r => r.to === m));
-        return '<label class="p3-drow' + (off ? ' off' : '') + '"><input type="checkbox" data-p3pk="' + esc(m) + '"' + (p3tk.targets.has(m) ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="nm"><b>' + esc(m) + '</b><small>' + esc(e.company || '') + '</small></span><span class="dmeta' + (off ? ' err' : '') + '">' + (off ? "Can't connect right now" : hasAll ? 'Already has all ' + codes.length + ' codes' : '') + '</span></label>';
+        return '<label class="p3-drow' + (off ? ' off' : '') + '"><input type="checkbox" data-p3pk="' + esc(m) + '"' + (p3tk.targets.has(m) ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="nm"><b>' + esc(m) + '</b><small>' + esc(e.company || '') + '</small></span><span class="dmeta' + (off ? ' err' : '') + '">' + (off ? "Can't connect right now" : hasAll ? (codes.length === 1 ? 'Already has this code' : 'Already has all ' + codes.length + ' codes') : '') + '</span></label>';
       }).join('') || '<div class="p3-drow">No entity matches.</div>') + '</div></div>' : '');
 
   const ov = document.getElementById('overlay');

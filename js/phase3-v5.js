@@ -57,26 +57,63 @@ const P3_CHK_TOT = {
   'Esco Malaysia': { same: 812, empty: 27, diff: 6, miss: 1, onlybc: 14 }
 };
 const p3ChkTot = bc => P3_CHK_TOT[bc] || { same: 600, empty: 8, diff: 2, miss: 0, onlybc: 5 };
-const p3ChkIssues = bc => { const t = p3ChkTot(bc); return t.empty + t.diff + t.miss + t.onlybc; };
+const p3ChkIssues = bc => p3ChkData(bc).filter(r => !p3ChkRowSt(r).includes('same')).length;
 
+/* View switch: three short tabs, one click. Only the active tab carries its count, to keep it quiet. */
 function p3SumTabsHTML(active) {
   const canChk = hasPerm('icmsBcCheck');
   const bcCnt = p3BcTotal(p3ShowSet()).toLocaleString('en-US');
-  const chkCnt = (p3ChkTot(p3chk.bc).same + p3ChkIssues(p3chk.bc) - 3).toLocaleString('en-US');
-  return '<select class="fb-sel p3-v5-view-sel" id="p3V5ViewSel" aria-label="Item codes view">' +
-    '<option value="icms"' + (active === 'icms' ? ' selected' : '') + '>ICMS item codes · 5,245</option>' +
-    '<option value="bc"' + (active === 'bc' ? ' selected' : '') + '>BC item codes · ' + esc(bcCnt) + '</option>' +
-    (canChk ? '<option value="check"' + (active === 'check' ? ' selected' : '') + '>ICMS ↔ BC check · ' + esc(chkCnt) + '</option>' : '') +
-    '</select>';
+  const chkCnt = p3ChkData(p3chk.bc).length.toLocaleString('en-US');
+  const tab = (k, t, n, tip) => '<button type="button" role="radio" data-p3view="' + k + '" title="' + esc(tip) + '" aria-checked="' + (active === k) + '"' + (active === k ? ' class="on"' : '') + '>' + t + (active === k ? ' <span class="tn">' + esc(n) + '</span>' : '') + '</button>';
+  return '<div class="p3-viewsw p3-sumtabs" role="radiogroup" aria-label="Item codes view">' +
+    tab('icms', 'ICMS', '5,245', 'Item codes created in ICMS') +
+    tab('bc', 'BC', bcCnt, 'Item codes as they are in the BCs you pick') +
+    (canChk ? tab('check', 'ICMS ↔ BC', chkCnt, 'Compare ICMS with one BC and find differences') : '') +
+    '</div>';
 }
 
+/* Switching views: the white tab marker slides from the old tab to the new one, and the content
+   below fades in, instead of the whole page snapping. Off when the OS asks for reduced motion. */
+const p3ReduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let p3TabSwitch = null;
 function p3BindSumTabs() {
-  const sel = document.getElementById('p3V5ViewSel');
-  if (sel) sel.onchange = e => {
-    p3v5.tab = e.target.value;
+  const sw = document.querySelector('.p3-sumtabs');
+  if (sw) {
+    const ind = document.createElement('span');
+    ind.className = 'p3-sumtabs-ind';
+    ind.setAttribute('aria-hidden', 'true');
+    sw.prepend(ind);
+    const on = sw.querySelector('button.on');
+    const place = r => { ind.style.transform = 'translateX(' + r.left + 'px)'; ind.style.width = r.width + 'px'; };
+    const to = on ? { left: on.offsetLeft, width: on.offsetWidth } : null;
+    const sw0 = p3TabSwitch;
+    p3TabSwitch = null;
+    if (to) {
+      if (sw0 && !p3ReduceMotion()) {
+        place(sw0.from);
+        void ind.offsetWidth;
+        ind.classList.add('anim');
+        requestAnimationFrame(() => place(to));
+        if (!sw0.vt) document.querySelectorAll('.p3-sum > :not(.reg-tools)').forEach(el => el.classList.add('p3-view-in'));
+      } else place(to);
+    }
+  }
+  document.querySelectorAll('[data-p3view]').forEach(b => b.onclick = () => {
+    if (p3v5.tab === b.dataset.p3view) return;
+    const cur = sw && sw.querySelector('button.on');
+    p3TabSwitch = { from: cur ? { left: cur.offsetLeft, width: cur.offsetWidth } : null };
+    if (!p3TabSwitch.from) p3TabSwitch = null;
+    p3v5.tab = b.dataset.p3view;
     p3v5.open = false;
-    renderSummary();
-  };
+    /* Browsers with View Transitions cross-fade the old view into the new one and morph the table card's
+       size and place; the rest fall back to the fade-in above */
+    if (document.startViewTransition && !p3ReduceMotion()) {
+      if (p3TabSwitch) p3TabSwitch.vt = true;
+      document.documentElement.classList.add('p3-vt');
+      const t = document.startViewTransition(() => renderSummary());
+      t.finished.finally(() => document.documentElement.classList.remove('p3-vt'));
+    } else renderSummary();
+  });
 }
 
 function p3SyncRegisterCTA(show) {
@@ -101,6 +138,18 @@ function p3v5RouteSummary() {
   return false;
 }
 
+/* Quick picks for the BC picker: one click covers the common choices */
+function p3ShowPresets() {
+  const mine = p3MyBCs();
+  return [
+    { k: 'all', t: 'All', set: p3AllBCs() },
+    ...(mine && mine.length ? [{ k: 'mine', t: 'My BCs', set: mine }] : []),
+    { k: 'sites', t: 'Sites', set: P3_SITES.map(x => x.code) },
+    { k: 'ents', t: 'Entities', set: P3_ENTITIES.map(x => x.code) }
+  ];
+}
+const p3SameSet = (sel, arr) => sel.size === arr.length && arr.every(c => sel.has(c));
+
 function p3ShowBcsHTML() {
   const all = p3AllBCs();
   const sel = p3v5.open ? p3v5.pend : p3ShowSet();
@@ -114,18 +163,28 @@ function p3ShowBcsHTML() {
   const hit = (c, meta) => !q || (c + ' ' + p3BcCompany(c) + ' ' + meta).toLowerCase().includes(q);
   const sites = P3_SITES.filter(s => hit(s.code, s.company));
   const ents = P3_ENTITIES.filter(e => hit(e.code, e.bc + ' ' + e.country));
-  const grp = (title, list, isSiteGrp) => !list.length ? '' :
-    '<div class="p3-dgrp">' + title + ' · ' + list.length + '</div>' +
-    list.map(x => '<label class="p3-drow" title="' + esc(isSiteGrp ? x.company : x.company + ' · ' + x.bc) + '"><input type="checkbox" data-p3showbc="' + esc(x.code) + '"' + (sel.has(x.code) ? ' checked' : '') + '><span>' + esc(x.code) + '</span><span class="p3-dmeta">' + esc(isSiteGrp ? (P3_SITE_ENTITY_ID[x.code] || 'Site') : x.bc) + '</span></label>').join('');
+  const grp = (title, list, isSiteGrp) => {
+    if (!list.length) return '';
+    const full = list.every(x => sel.has(x.code));
+    return '<div class="p3-dgrp"><span>' + title + ' · ' + list.length + '</span>' +
+      '<button type="button" class="p3-dgrp-act" data-p3grp="' + esc(list.map(x => x.code).join('|')) + '" data-p3grpon="' + (full ? '0' : '1') + '">' + (full ? 'Clear' : 'Select all') + '</button></div>' +
+      list.map(x => '<div class="p3-drow" title="' + esc(isSiteGrp ? x.company : x.company + ' · ' + x.bc) + '">' +
+        '<label><input type="checkbox" data-p3showbc="' + esc(x.code) + '"' + (sel.has(x.code) ? ' checked' : '') + '><span>' + esc(x.code) + '</span></label>' +
+        '<span class="p3-dmeta">' + esc(isSiteGrp ? (P3_SITE_ENTITY_ID[x.code] || 'Site') : x.bc) + '</span>' +
+        '<button type="button" class="p3-donly" data-p3only="' + esc(x.code) + '" aria-label="Show only ' + esc(x.code) + '">Only</button></div>').join('');
+  };
+  const presets = q ? '' : '<div class="p3-dpre" role="group" aria-label="Quick pick"><div class="p3-viewsw">' +
+    p3ShowPresets().map(p => '<button type="button" data-p3pre="' + p.k + '"' + (p3SameSet(sel, p.set) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(p.t) + ' <span class="tn">' + p.set.length + '</span></button>').join('') +
+    '</div></div>';
   return '<div class="p3-bcf">' +
     '<span class="p3-bcf-l" id="p3ShowBcL">Show BCs</span>' +
     '<button type="button" class="p3-msel' + (p3v5.open ? ' focus' : '') + '" id="p3ShowBc" aria-haspopup="listbox" aria-expanded="' + p3v5.open + '" aria-labelledby="p3ShowBcL">' +
-    '<span class="p3-msel-tags">' + tags + '</span><span class="p3-msel-cnt">' + sel.size + ' of ' + all.length + '</span>' + ic(p3v5.open ? 'chevup' : 'chev', 15) + '</button>' +
+    '<span class="p3-msel-tags">' + tags + '</span><span class="p3-msel-cnt">' + (allOn ? all.length : sel.size + ' of ' + all.length) + '</span>' + ic(p3v5.open ? 'chevup' : 'chev', 15) + '</button>' +
     (p3v5.open ? '<div class="p3-drop" role="listbox" aria-multiselectable="true" aria-labelledby="p3ShowBcL">' +
-      '<label class="p3-dsearch">' + ic('search', 15) + '<input id="p3ShowBcQ" type="search" placeholder="Search site, entity or country…" value="' + esc(p3v5.fq) + '"></label>' +
-      (q ? '' : '<label class="p3-drow head"><input type="checkbox" id="p3ShowBcAll"' + (allOn ? ' checked' : '') + '><b>All BCs</b><span class="p3-dmeta">' + sel.size + ' selected · default</span></label>') +
-      '<div class="p3-dlist">' + grp('Sites', sites, true) + grp('Entities', ents, false) + (sites.length + ents.length ? '' : '<div class="p3-drow">No BC matches.</div>') + '</div>' +
-      '<div class="p3-dfoot"><button type="button" class="btn btn-sm" id="p3ShowBcClr">Clear</button><button type="button" class="btn btn-sm btn-primary" id="p3ShowBcOk"' + (sel.size ? '' : ' disabled') + '>Apply</button></div>' +
+      '<label class="p3-dsearch">' + ic('search', 15) + '<input id="p3ShowBcQ" type="search" aria-label="Search BCs" placeholder="Search site, entity or country…" value="' + esc(p3v5.fq) + '"></label>' +
+      presets +
+      '<div class="p3-dlist">' + grp('Sites', sites, true) + grp('Entities', ents, false) + (sites.length + ents.length ? '' : '<div class="p3-drow p3-dempty">No BC matches.</div>') + '</div>' +
+      '<div class="p3-dfoot"><span class="p3-dfoot-n"><b>' + sel.size + '</b> of ' + all.length + ' selected</span><button type="button" class="btn btn-sm btn-primary" id="p3ShowBcOk"' + (sel.size ? '' : ' disabled') + '>Apply</button></div>' +
       '</div>' : '') +
     '</div>';
 }
@@ -158,14 +217,20 @@ function p3BindShowBcs() {
     const el = document.getElementById('p3ShowBcQ');
     if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (err) { } }
   };
-  const sbAll = document.getElementById('p3ShowBcAll');
-  if (sbAll) sbAll.onchange = e => { p3v5.pend = e.target.checked ? new Set(p3AllBCs()) : new Set(); p3RefreshShowBcs(); };
+  /* Buttons re-render the picker, so stop the click before the outside-click closer sees a detached target */
+  const act = (el, fn) => { el.onclick = e => { e.stopPropagation(); fn(); p3RefreshShowBcs(); }; };
+  document.querySelectorAll('[data-p3pre]').forEach(b => act(b, () => {
+    const p = p3ShowPresets().find(x => x.k === b.dataset.p3pre);
+    if (p) p3v5.pend = new Set(p.set);
+  }));
+  document.querySelectorAll('[data-p3grp]').forEach(b => act(b, () => {
+    b.dataset.p3grp.split('|').forEach(c => b.dataset.p3grpon === '1' ? p3v5.pend.add(c) : p3v5.pend.delete(c));
+  }));
+  document.querySelectorAll('[data-p3only]').forEach(b => act(b, () => { p3v5.pend = new Set([b.dataset.p3only]); }));
   document.querySelectorAll('[data-p3showbc]').forEach(c => c.onchange = () => {
     if (c.checked) p3v5.pend.add(c.dataset.p3showbc); else p3v5.pend.delete(c.dataset.p3showbc);
     p3RefreshShowBcs();
   });
-  const sbClr = document.getElementById('p3ShowBcClr');
-  if (sbClr) sbClr.onclick = () => { p3v5.pend = new Set(); p3RefreshShowBcs(); };
   const sbOk = document.getElementById('p3ShowBcOk');
   if (sbOk) sbOk.onclick = () => {
     const all = p3AllBCs();
@@ -224,12 +289,12 @@ function renderSummaryBC() {
     p3V5NoteHTML('database', 'Item codes as they are in BC',
       'Every item code in the BCs you pick. Read only, no BC licence needed.' + (canView ? '' : ' Opening an item\'s BC details needs the View BC item code details permission.'),
       sync) +
-    '<div class="reg-frame"><div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl">' +
+    '<div class="p3-sum-card"><div class="reg-frame"><div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl">' +
     '<colgroup><col style="width:155px"><col style="width:11%"><col><col style="width:11%"><col style="width:8%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:120px"></colgroup>' +
     '<thead><tr><th class="p3-col-code">Item code</th><th>Item category code</th><th>SKU description 1</th><th>Description 2</th><th>Base UOM</th><th>Purchase UOM</th><th>Sales UOM</th><th>Requestor</th><th>In BC</th></tr></thead>' +
     '<tbody>' + (rows || '<tr><td colspan="9"><div class="empty">No BC item code matches. Clear the search or show more BCs.</div></td></tr>') + '</tbody>' +
     '</table></div></div>' +
-    '<div class="reg-foot">' + regFootHTML({ total: p3v5.total || 0, page: p3v5.page, per: p3v5.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3v5.page', perVar: 'p3v5.per', render: 'renderSummary()' }) + '</div>' +
+    '<div class="reg-foot">' + regFootHTML({ total: p3v5.total || 0, page: p3v5.page, per: p3v5.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3v5.page', perVar: 'p3v5.per', render: 'renderSummary()' }) + '</div>' + '</div>' +
     '</div>', true);
 
   p3BindSumTabs();
@@ -480,11 +545,47 @@ const P3_BY_FIELD = {
     ['Description 2', 'Description_2', 6, 5]
   ]
 };
-const p3ByField = bc => P3_BY_FIELD[bc] || [
-  ['Base Unit of Measure', 'Base_Unit_of_Measure', Math.ceil(p3ChkTot(bc).empty / 2), Math.ceil(p3ChkTot(bc).diff / 2)],
-  ['Item Category Code', 'Item_Category_Code', Math.floor(p3ChkTot(bc).empty / 2), Math.floor(p3ChkTot(bc).diff / 2)]
-];
 const p3ChkRowSt = r => r.code5 ? [r.code5] : Object.keys(r.iss).length ? Object.keys(r.iss) : ['same'];
+
+/* Demo data: the hand-written rows plus generated rows up to the BC's totals. Every count on the page
+   (status strip, By field, tab, pager) is counted from this one list, so a number always matches the rows. */
+const P3_CHK_POOL = ['CABLE GLAND M20', 'FAN FILTER UNIT', 'HEPA FILTER 610X610', 'LED LAMP 24V', 'SS304 SHEET 1.2MM', 'DOOR HINGE, SS', 'GASKET, SILICONE', 'PCB CONTROLLER', 'UV LAMP 30W', 'CASTER WHEEL 3IN', 'SCREW M4X10', 'POWER CORD 2M', 'LABEL, FRONT PANEL', 'GLASS SASH 1.5M', 'MOTOR BLOWER 230V', 'PRE-FILTER, MESH 30'];
+const p3ChkCache = {};
+function p3ChkData(bc) {
+  if (p3ChkCache[bc]) return p3ChkCache[bc];
+  const rows = (P3_CHK_ROWS[bc] || []).map(r => Object.assign({}, r, { iss: Object.assign({}, r.iss || {}) }));
+  const t = p3ChkTot(bc);
+  const first = p3IsSite(bc) ? bc : 'Bintan';
+  let n = 0;
+  const add = r => { n++; rows.push(Object.assign({ code: '1001' + String(n).padStart(4, '0') + '-A0', d1: P3_CHK_POOL[n % P3_CHK_POOL.length], first, iss: {} }, r)); };
+  const targets = P3_BY_FIELD[bc] || [
+    ['Base Unit of Measure', '', Math.ceil(t.empty / 2), Math.ceil(t.diff / 2)],
+    ['Item Category Code', '', Math.floor(t.empty / 2), Math.floor(t.diff / 2)]
+  ];
+  const inField = (fld, k) => rows.filter(r => (r.iss[k] || []).includes(fld)).length;
+  const inSt = k => rows.filter(r => p3ChkRowSt(r).includes(k)).length;
+  targets.forEach(([fld, , e, d]) => {
+    for (let i = inField(fld, 'empty'); i < e; i++) add({ iss: { empty: [fld] } });
+    for (let i = inField(fld, 'diff'); i < d; i++) add({ iss: { diff: [fld] } });
+  });
+  for (let i = inSt('same'); i < t.same; i++) add({});
+  for (let i = inSt('miss'); i < t.miss; i++) add({ code5: 'miss' });
+  for (let i = inSt('onlybc'); i < t.onlybc; i++) add({ code5: 'onlybc', first: '' });
+  return (p3ChkCache[bc] = rows);
+}
+const p3BcFieldName = f => f.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+/* [ICMS field, BC field, items with it empty in BC, items with it different] — counted from the rows */
+function p3ByField(bc) {
+  const rows = p3ChkData(bc);
+  const m = {};
+  rows.forEach(r => ['empty', 'diff'].forEach(k => (r.iss[k] || []).forEach(fld => {
+    const x = m[fld] || (m[fld] = [0, 0]);
+    x[k === 'empty' ? 0 : 1]++;
+  })));
+  return Object.entries(m)
+    .map(([fld, [e, d]]) => [fld, p3BcFieldName(fld), e, d])
+    .sort((a, b) => (b[2] + b[3]) - (a[2] + a[3]));
+}
 
 const P3_CHK_CATS = ['Status', 'Compare with', 'Field'];
 let p3ChkFilterOpen = false, p3ChkFilterCat = 'Status';
@@ -492,16 +593,12 @@ let p3ChkApplied = { Status: [], 'Compare with': ['Bintan'], Field: [] };
 let p3ChkDraftF = { Status: [], 'Compare with': ['Bintan'], Field: [] };
 const p3ChkCloneF = f => Object.fromEntries(P3_CHK_CATS.map(c => [c, (f[c] || []).slice()]));
 const p3ChkFilterCount = f => (f.Status || []).length + (f.Field || []).length + ((f['Compare with'] && f['Compare with'][0] && f['Compare with'][0] !== 'Bintan') ? 1 : 0);
+/* Item codes per status, counted from the rows (an item with empty and different fields counts in both) */
 function p3ChkCounts(bc) {
-  const t = p3ChkTot(bc);
-  return {
-    all: (t.same + p3ChkIssues(bc) - 3).toLocaleString('en-US'),
-    same: t.same.toLocaleString('en-US'),
-    empty: t.empty.toLocaleString('en-US'),
-    diff: t.diff.toLocaleString('en-US'),
-    miss: t.miss.toLocaleString('en-US'),
-    onlybc: t.onlybc.toLocaleString('en-US')
-  };
+  const rows = p3ChkData(bc);
+  const c = { all: rows.length, same: 0, empty: 0, diff: 0, miss: 0, onlybc: 0 };
+  rows.forEach(r => p3ChkRowSt(r).forEach(k => { c[k]++; }));
+  return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.toLocaleString('en-US')]));
 }
 function p3ChkFilterOpts(cat) {
   if (cat === 'Status') {
@@ -593,6 +690,42 @@ function renderP3ChkFilterPop() {
   });
 }
 
+/* Status overview above the table: each count is the filter itself, so the result shows right below it */
+/* Same words as the status pills in the table, so the filter and the rows read alike */
+const P3_CHK_ST = ['all', 'same', 'empty', 'diff', 'miss', 'onlybc'].map(k => [k, k === 'all' ? 'All' : P3_ST5[k][1]]);
+function p3ChkStripHTML(sync) {
+  const cnt = p3ChkCounts(p3chk.bc);
+  const st = p3ChkApplied.Status || [];
+  const cur = !st.length ? 'all' : st.length === 1 ? st[0] : '';
+  return '<section class="p3-chk-st" aria-label="Match status">' +
+    '<div class="p3-chk-st-row" role="radiogroup" aria-label="Show item codes by status">' +
+    P3_CHK_ST.map(([k, t]) => '<button type="button" role="radio" class="p3-chk-st-b' + (cur === k ? ' on' : '') + '" data-p3chkst="' + k + '" aria-checked="' + (cur === k) + '">' +
+      '<span class="p3-chk-st-l">' + (k === 'all' ? '' : '<span class="p3-chk-dot d-' + k + '"></span>') + esc(t) + '</span>' +
+      '<b>' + esc(cnt[k]) + '</b></button>').join('') +
+    '</div>' +
+    '<div class="p3-chk-st-sync">' + sync + '</div>' +
+    p3ChkByFieldHTML() +
+    '</section>';
+}
+
+/* By field: which BC fields cause the issues. Folded by default; each number filters the table below. */
+function p3ChkByFieldHTML() {
+  const st = p3ChkApplied.Status || [], fl = p3ChkApplied.Field || [];
+  const isOn = (k, fld) => st.length === 1 && st[0] === k && fl.length === 1 && fl[0] === fld;
+  const cell = (k, fld, n) => n
+    ? '<button type="button" class="p3-byf-n' + (isOn(k, fld) ? ' on' : '') + '" data-p3byf="' + esc(fld) + '" data-p3byk="' + k + '" aria-pressed="' + isOn(k, fld) + '">' + n.toLocaleString('en-US') + ' item' + (n === 1 ? '' : 's') + '</button>'
+    : '<span class="p3-null">0</span>';
+  const list = p3ByField(p3chk.bc);
+  return '<div class="p3-chk-byf' + (p3chk.byf ? ' open' : '') + '">' +
+    '<button type="button" class="p3-chk-byf-t" id="p3ChkByfT" aria-expanded="' + !!p3chk.byf + '" aria-controls="p3ChkByfP">' +
+    '<span class="p3-chk-byf-chev">' + ic('chev', 15) + '</span>By field <span class="p3-chk-byf-c">' + list.length + ' fields with issues</span></button>' +
+    /* Always in the page; opening animates its height (grid rows 0fr → 1fr) instead of re-rendering */
+    '<div class="p3-byf-panel"' + (p3chk.byf ? '' : ' inert') + '><div id="p3ChkByfP"><div class="p3-cmp-wrap p3-byf-card"><table class="p3-cmp-t p3-byf-t"><colgroup><col><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>ICMS field → BC field</th><th>Field empty in BC</th><th>Field different</th></tr></thead><tbody>' +
+      list.map(([l, bf, e, d]) => '<tr><td><b>' + esc(l) + '</b><span class="k">BC: ' + esc(bf) + '</span></td><td>' + cell('empty', l, e) + '</td><td>' + cell('diff', l, d) + '</td></tr>').join('') +
+      '</tbody></table></div><p class="p3-help">Counts item codes per field, so one item code with two fields shows in both rows. Only fields linked in BC Fields Link are compared.</p></div></div>' +
+    '</div>';
+}
+
 function renderSummaryCheck() {
   const bcs = p3AllBCs();
   if (!bcs.includes(p3chk.bc)) p3chk.bc = 'Bintan';
@@ -600,20 +733,17 @@ function renderSummaryCheck() {
   const stSel = p3ChkApplied.Status || [];
   const fldSel = p3ChkApplied.Field || [];
   const q = p3chk.q.trim().toLowerCase();
-  const list = (P3_CHK_ROWS[p3chk.bc] || []).filter(r =>
+  const list = p3ChkData(p3chk.bc).filter(r =>
     (!stSel.length || p3ChkRowSt(r).some(s => stSel.includes(s))) &&
     (!fldSel.length || Object.values(r.iss || {}).some(fs => fs.some(f => fldSel.includes(f)))) &&
     (!q || (r.code + ' ' + r.d1).toLowerCase().includes(q))
   );
-  const cnt = p3ChkCounts(p3chk.bc);
-
   const nF = n => n + ' field' + (n > 1 ? 's' : '');
-  const total = stSel.length
-    ? stSel.reduce((acc, k) => acc + parseInt(String(cnt[k] || 0).replace(/,/g, ''), 10), 0)
-    : parseInt(String(cnt.all || 0).replace(/,/g, ''), 10);
-  p3chk.total = list.length ? total : 0;
+  p3chk.total = list.length;
+  const pages = Math.max(1, Math.ceil(list.length / p3chk.per));
+  if (p3chk.page > pages) p3chk.page = pages;
 
-  const rows = list.map(r => {
+  const rows = list.slice((p3chk.page - 1) * p3chk.per, p3chk.page * p3chk.per).map(r => {
     const st = !r.code5 && !Object.keys(r.iss).length
       ? p3Pill5('same')
       : r.code5
@@ -624,11 +754,11 @@ function renderSummaryCheck() {
       '<td class="wrap-cell">' + esc(r.d1) + '</td>' +
       '<td>' + (r.first ? '<span class="p3-flag">' + esc(r.first) + '</span>' : '<span class="p3-null">—</span>') + '</td>' +
       '<td><div class="p3-stc">' + st + '</div></td>' +
-      '<td style="text-align:right"><button type="button" class="btn btn-sm" data-p3cmp="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmp)">' + ic('compare', 14) + ' Compare</button></td>' +
+      '<td style="text-align:right"><button type="button" class="btn btn-sm" data-p3cmp="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmp)" aria-label="Details of ' + esc(r.code) + '">Details' + ic('chevright', 14) + '</button></td>' +
       '</tr>';
   }).join('');
 
-  const sync = '<span>Synced from ' + esc(p3chk.bc) + ' BC <b>' + esc(p3chk.synced) + '</b> · ' + (P3_BC_COUNT[p3chk.bc] || 900).toLocaleString('en-US') + ' items</span>' +
+  const sync = '<span><b>' + esc(p3chk.bc) + ' BC</b> · synced ' + esc(p3chk.synced) + '</span>' +
     '<button type="button" class="p3-lnk" id="p3ChkSync">' + ic('refresh', 13) + ' Sync now</button>';
 
   p3SyncRegisterCTA(false);
@@ -636,7 +766,7 @@ function renderSummaryCheck() {
   const fCount = p3ChkFilterCount(p3ChkApplied);
 
   setView('<div class="reg p3-sum">' +
-    '<div class="reg-tools p3-chk-bar" role="toolbar" aria-label="ICMS BC check tools" style="position:relative">' +
+    '<div class="reg-tools p3-chk-bar" role="toolbar" aria-label="ICMS BC check tools">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" id="p3ChkQ" aria-label="Search item code" placeholder="Search item code…" value="' + esc(p3chk.q) + '">' +
     (p3chk.q ? '<button type="button" class="fb-clear-x" id="p3ChkQX" aria-label="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
@@ -645,18 +775,16 @@ function renderSummaryCheck() {
     fpBtnHTML({ id: 'p3ChkFilterBtn', count: fCount, onclick: 'toggleP3ChkFilter()', label: 'Filter ICMS BC check' }) +
     '<div id="p3ChkFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
     '</div>' +
-    '<div class="sp"></div>' +
-    '<button type="button" class="btn btn-md" id="p3ChkSum" onclick="p3OpenChkSummary()">' + ic('scale', 15) + ' Compare fields ICMS–BC</button>' +
     '</div>' +
     '<div id="p3ChkChips" class="fp-chips-slot">' + p3ChkChipsHTML() + '</div>' +
-    p3V5NoteHTML('scale', 'ICMS ↔ BC check', 'Every item code in both ICMS and the chosen BC, and whether they match. Click Compare, or anywhere on a row, to see each field. Read only.', sync) +
-    '<div class="reg-frame">' +
+    p3ChkStripHTML(sync) +
+    '<div class="p3-sum-card"><div class="reg-frame">' +
     '<div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl p3-chk-tbl">' +
-    '<colgroup><col style="width:155px"><col><col style="width:14%"><col style="width:26%"><col style="width:136px"></colgroup>' +
+    '<colgroup><col style="width:155px"><col><col style="width:14%"><col style="width:26%"><col style="width:120px"></colgroup>' +
     '<thead><tr><th class="p3-col-code">Item code</th><th>SKU description 1</th><th>First created</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>' +
     '<tbody>' + (rows || '<tr><td colspan="5"><div class="empty">No item code matches. Clear the search or pick another status or field.</div></td></tr>') + '</tbody>' +
     '</table></div></div>' +
-    '<div class="reg-foot">' + regFootHTML({ total: p3chk.total, page: p3chk.page, per: p3chk.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3chk.page', perVar: 'p3chk.per', render: 'renderSummary()' }) + '</div>' +
+    '<div class="reg-foot">' + regFootHTML({ total: p3chk.total, page: p3chk.page, per: p3chk.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3chk.page', perVar: 'p3chk.per', render: 'renderSummary()' }) + '</div>' + '</div>' +
     '</div>', true);
 
   p3BindSumTabs();
@@ -665,8 +793,32 @@ function renderSummaryCheck() {
   if (qEl) qEl.oninput = p3KeepFocus('p3ChkQ', v => { p3chk.q = v; p3chk.page = 1; }, renderSummary);
   const qX = document.getElementById('p3ChkQX');
   if (qX) qX.onclick = () => { p3chk.q = ''; p3chk.page = 1; renderSummary(); };
-  const sumBtn = document.getElementById('p3ChkSum');
-  if (sumBtn) sumBtn.onclick = p3OpenChkSummary;
+  const setChk = (k, fld) => {
+    p3ChkApplied.Status = k === 'all' ? [] : [k];
+    p3ChkApplied.Field = fld ? [fld] : [];
+    p3ChkDraftF = p3ChkCloneF(p3ChkApplied);
+    p3chk.page = 1;
+    renderSummary();
+  };
+  document.querySelectorAll('[data-p3chkst]').forEach(b => b.onclick = () => setChk(b.dataset.p3chkst, ''));
+  /* Picking a number folds the panel so the matching rows are right there under the status card */
+  const byf = document.querySelector('.p3-chk-byf');
+  const setByf = open => {
+    p3chk.byf = open;
+    if (!byf) return;
+    byf.classList.toggle('open', open);
+    const t = document.getElementById('p3ChkByfT');
+    if (t) t.setAttribute('aria-expanded', open);
+    const p = byf.querySelector('.p3-byf-panel');
+    if (p) p.inert = !open;
+  };
+  document.querySelectorAll('[data-p3byf]').forEach(b => b.onclick = () => {
+    setByf(false);
+    const go = () => setChk(b.dataset.p3byk, b.dataset.p3byf);
+    if (p3ReduceMotion()) go(); else setTimeout(go, 260);
+  });
+  const byfT = document.getElementById('p3ChkByfT');
+  if (byfT) byfT.onclick = () => setByf(!p3chk.byf);
   const expBtn = document.getElementById('p3ChkExp');
   if (expBtn) expBtn.onclick = () => toast('Exported ICMS_BC_check_' + p3chk.bc.replace(/\s/g, '_') + '.xlsx (' + p3ChkIssues(p3chk.bc) + ' issues)');
   const syncBtn = document.getElementById('p3ChkSync');
@@ -683,7 +835,7 @@ const p3KeyOf = l => l.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+
 
 function p3CmpData(code, bc) {
   const known = p3BcItems().find(x => x.code === code) || P3_ITEMS.find(x => x.code === code);
-  const r = (P3_CHK_ROWS[bc] || []).find(x => x.code === code) || { code, d1: (known || {}).d1 || '', iss: {} };
+  const r = p3ChkData(bc).find(x => x.code === code) || { code, d1: (known || {}).d1 || '', iss: {} };
   const it = known || {};
   const itm = { code, d1: it.d1 || r.d1, d2: it.d2 || '', uom: it.uom || 'PC', cat: it.cat || '', su: it.su != null ? it.su : (it.uom || 'PC'), pu: it.pu != null ? it.pu : (it.uom || 'PC') };
   const iss = r.iss || {}, mode = r.code5 || '';
@@ -704,6 +856,9 @@ function p3CmpData(code, bc) {
 function p3OpenCompare(code, bc) {
   Object.assign(p3cmp, { code, bc: bc || p3chk.bc });
   if (!bc) p3cmp.back = false;
+  /* Open on what needs fixing: an item with issues starts on "Only issues"; a clean one shows all fields */
+  const { secs } = p3CmpData(p3cmp.code, p3cmp.bc);
+  p3cmp.only = secs.some(([, fs]) => fs.some(x => x.res !== 'same'));
   p3RenderCompare();
 }
 
@@ -748,30 +903,6 @@ function p3RenderCompare() {
   document.querySelectorAll('[data-p3cmpo]').forEach(b => b.onclick = () => { p3cmp.only = b.dataset.p3cmpo === '1'; p3RenderCompare(); });
   const fetchBtn = document.getElementById('p3CmpFetch');
   if (fetchBtn) fetchBtn.onclick = () => { p3cmp.fetched = p3V5Now(); p3RenderCompare(); toast('Fetched ' + p3cmp.code + ' from ' + p3cmp.bc + ' BC'); };
-}
-
-function p3OpenChkSummary() {
-  const t = p3ChkTot(p3chk.bc);
-  const tiles = [
-    ['same', t.same, 'No issues'],
-    ['empty', t.empty, 'ICMS has a value, BC is empty'],
-    ['diff', t.diff, 'Same code, values not equal'],
-    ['miss', t.miss, 'Registered to ' + p3chk.bc + ', not in BC'],
-    ['onlybc', t.onlybc, 'Maybe an old code made in BC before ICMS']
-  ];
-  openModal('<div class="modal p3-xl-dlg"><div class="modal-head">' + mhIc('scale') + '<div><div class="mt">Compare fields ICMS–BC</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body p3-sum-mb"><p class="p3-help">ICMS item codes registered to <b>' + esc(p3chk.bc) + '</b> vs <b>' + esc(p3chk.bc) + ' BC</b> · synced ' + esc(p3chk.synced) + '</p>' +
-    '<div class="p3-tiles">' + tiles.map(([k, n, h]) => '<button type="button" class="p3-tile' + (p3chk.st === k ? ' on' : '') + '" data-p3tile="' + k + '">' + p3Pill5(k) + '<b>' + n.toLocaleString('en-US') + '</b><small>' + esc(h) + '</small></button>').join('') + '</div>' +
-    '<p class="p3-help">One item code can count under both field statuses. Click a tile or a number to filter the list.</p>' +
-    '<div><h3 class="p3-sum-h">By field</h3><div class="p3-cmp-wrap"><table class="p3-cmp-t"><thead><tr><th>ICMS field → BC field</th><th>Field empty in BC</th><th>Field different</th></tr></thead><tbody>' +
-    p3ByField(p3chk.bc).map(([l, bf, e, d]) => '<tr><td><b>' + esc(l) + '</b><span class="k">BC: ' + esc(bf) + '</span></td><td>' + (e ? '<button type="button" class="p3-lnk" data-p3byf="' + esc(l) + '" data-p3byk="empty">' + e + ' items</button>' : '<span class="p3-null">0</span>') + '</td><td>' + (d ? '<button type="button" class="p3-lnk" data-p3byf="' + esc(l) + '" data-p3byk="diff">' + d + ' items</button>' : '<span class="p3-null">0</span>') + '</td></tr>').join('') +
-    '</tbody></table></div><p class="p3-help" style="margin-top:8px">Only fields linked in BC Fields Link are compared.</p></div></div>' +
-    '<div class="modal-foot"><button type="button" class="btn" id="p3SumExp">' + ic('download', 15) + ' Export</button><div class="sp"></div><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
-
-  document.querySelectorAll('[data-p3tile]').forEach(b => b.onclick = () => { p3chk.st = b.dataset.p3tile; p3chk.field = ''; p3chk.page = 1; closeModal(); renderSummary(); });
-  document.querySelectorAll('[data-p3byf]').forEach(b => b.onclick = () => { p3chk.st = b.dataset.p3byk; p3chk.field = b.dataset.p3byf; p3chk.page = 1; closeModal(); renderSummary(); });
-  const exp = document.getElementById('p3SumExp');
-  if (exp) exp.onclick = () => toast('Exported ICMS_BC_check_' + p3chk.bc.replace(/\s/g, '_') + '.xlsx');
 }
 
 document.addEventListener('click', e => {

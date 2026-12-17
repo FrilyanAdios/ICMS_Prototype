@@ -292,6 +292,16 @@
   background: var(--bg);
 }
 
+/* Tables that sit flush inside a bordered frame: the header is the frame's top band, not a pill.
+   Flat corners and no side/top lines; the frame's own border and radius give the outline. */
+.p3-tbl-scroll thead th,
+.p3-sk thead th {
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+}
+
 .p3-tbl {
   width: 100%;
   border-collapse: separate;
@@ -933,6 +943,22 @@
   white-space: nowrap;
 }
 
+/* In this dialog the BC list opens in the flow (pushes content down) instead of floating,
+   so the dialog's own scroll area and footer can never cut it off */
+#p3TakeModal #p3PkField {
+  position: static;
+}
+
+#p3TakeModal .p3-drop {
+  position: static;
+  flex-shrink: 0;
+  box-shadow: none;
+}
+
+#p3TakeModal .p3-dlist {
+  max-height: 248px;
+}
+
 .p3-flag-rm {
   display: inline-flex;
   align-items: center;
@@ -1566,8 +1592,7 @@
 .p3-sum .p3-hint,
 .p3-sum .p3-sum-strip,
 .p3-sum .p3-v5-note,
-.p3-sum .reg-frame,
-.p3-sum .reg-foot,
+.p3-sum .p3-sum-card,
 .p3-sum .fp-chips-slot {
   margin-left: var(--gutter);
   margin-right: var(--gutter);
@@ -1584,6 +1609,42 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* Table + pager are one card. The page scrolls (toolbar and hint move away); the card is capped at
+   the visible height, so once it reaches the top the table body takes over the scroll (wheel order in JS). */
+.p3-sum-card {
+  display: flex;
+  flex-direction: column;
+  margin: var(--sp-4) var(--gutter);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* Cap = visible page height − sticky toolbar (64 + border) − card margins − card border (2) − pager (64 + border) */
+.p3-sum-card > .reg-frame {
+  flex: 0 1 auto;
+  max-height: calc(100cqh - 65px - 2 * var(--sp-4) - 67px);
+  min-height: 240px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.p3-sum-card > .reg-foot {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.p3-sum-card .p3-sum-tbl tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* Header stays put; it follows the body horizontally (scrollLeft sync in JS).
@@ -1808,7 +1869,7 @@
 }
 
 @media (max-width: 1100px) {
-  .p3-sum>.reg-frame {
+  .p3-sum .reg-frame {
     overflow-x: auto;
     overflow-y: visible;
     max-width: 100%;
@@ -1882,8 +1943,7 @@
 @media (max-width: 640px) {
   .p3-sum-strip,
   .p3-sum .p3-v5-note,
-  .p3-sum .reg-frame,
-  .p3-sum .reg-foot,
+  .p3-sum .p3-sum-card,
   .p3-sum .fp-chips-slot {
     margin-left: var(--sp-4);
     margin-right: var(--sp-4);
@@ -3839,17 +3899,10 @@ tr.picked .copy-ic,
   min-width: 255px;
 }
 
-.fp-main .fb-search.fp-search {
-  flex: 0 0 auto;
-  width: 100%;
-  height: var(--h-md);
-  min-height: var(--h-md);
-  margin-bottom: var(--sp-3);
-}
-
 .content.flush:has(> #view > .p3-sum) {
   overflow-y: auto;
   scrollbar-width: none;
+  container-type: size;
 }
 
 .content.flush:has(> #view > .p3-sum)::-webkit-scrollbar {
@@ -3875,26 +3928,16 @@ tr.picked .copy-ic,
   z-index: 20;
 }
 
-.p3-sum>.reg-frame {
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-
 .p3-sum .p3-sum-head,
 .p3-sum .p3-sum-body {
   scrollbar-gutter: auto;
 }
 
 .p3-sum .p3-sum-body {
-  flex: 0 0 auto;
-  overflow-x: auto;
-  overflow-y: visible;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
   max-height: none;
-}
-
-.p3-sum>.reg-foot {
-  margin-bottom: var(--sp-4);
 }
 
 .p3-v5-sep {
@@ -3915,6 +3958,280 @@ tr.picked .copy-ic,
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
+}
+
+/* ICMS ↔ BC check — status overview; every count is a filter */
+.p3-chk-st {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  margin: var(--sp-4) var(--gutter) 0;
+  padding: var(--sp-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.p3-chk-st-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.p3-chk-st-b {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 96px;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  background: none;
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.p3-chk-st-b:hover {
+  background: var(--muted);
+}
+
+.p3-chk-st-b.on {
+  background: var(--primary-50);
+  border-color: var(--primary);
+}
+
+.p3-chk-st-b:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.p3-chk-st-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.p3-chk-st-b.on .p3-chk-st-l {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.p3-chk-st-b b {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.p3-chk-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.p3-chk-dot.d-same { background: var(--approved-fg); }
+.p3-chk-dot.d-empty { background: var(--revision-fg); }
+.p3-chk-dot.d-diff { background: var(--rejected-fg); }
+.p3-chk-dot.d-miss { background: var(--pending-fg); }
+.p3-chk-dot.d-onlybc { background: var(--issued-fg); }
+
+.p3-chk-st-sync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px var(--sp-3);
+  margin-left: auto;
+  padding-right: var(--sp-2);
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.p3-chk-st-sync b {
+  color: var(--fg-2);
+  font-weight: 600;
+}
+
+/* By field — folded panel inside the status card */
+.p3-chk-byf {
+  flex: 1 0 100%;
+  border-top: 1px solid var(--border-2);
+  padding: var(--sp-1) var(--sp-1) 0;
+}
+
+.p3-chk-byf-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--h-xs);
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-family: var(--font);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+
+.p3-chk-byf-t:hover {
+  background: var(--muted);
+}
+
+.p3-chk-byf-t:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.p3-chk-byf-c {
+  font-weight: 400;
+  color: var(--fg-3);
+  font-size: var(--fs-help);
+}
+
+/* Open / close glides: the panel's grid row grows from 0fr to 1fr, the content fades with it */
+.p3-byf-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease;
+}
+
+.p3-chk-byf.open .p3-byf-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.p3-byf-panel>#p3ChkByfP {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+/* padding sits inside the clipped box so the closed panel is truly 0 high */
+#p3ChkByfP>.p3-byf-card {
+  margin-top: var(--sp-2);
+}
+
+#p3ChkByfP>.p3-help {
+  margin: 0 var(--sp-1) var(--sp-1);
+}
+
+.p3-chk-byf-chev {
+  display: inline-flex;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+.p3-chk-byf.open .p3-chk-byf-chev {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3-byf-panel,
+  .p3-chk-byf-chev {
+    transition: none;
+  }
+}
+
+/* By field table: a framed section card like the form sections (.fsec): border, rounded corners,
+   a light header band, row lines only (no column lines), compact count columns */
+.p3-byf-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.p3-byf-t {
+  min-width: 520px;
+  table-layout: fixed;
+}
+
+.p3-cmp-t.p3-byf-t th {
+  height: 40px;
+  padding: 0 var(--sp-4);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.p3-cmp-t.p3-byf-t td {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border-2);
+  vertical-align: middle;
+}
+
+.p3-cmp-t.p3-byf-t tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.p3-cmp-t.p3-byf-t th+th,
+.p3-cmp-t.p3-byf-t td+td,
+.p3-cmp-t.p3-byf-t thead th+th:last-child {
+  border-left: 0;
+}
+
+.p3-cmp-t.p3-byf-t tbody tr:hover td {
+  background: var(--muted);
+}
+
+.p3-cmp-t.p3-byf-t td b {
+  display: block;
+  font-size: var(--fs-sub);
+  line-height: 1.35;
+}
+
+.p3-cmp-t.p3-byf-t .k {
+  margin-top: 2px;
+  font-size: var(--fs-help);
+}
+
+.p3-cmp-t.p3-byf-t .p3-null {
+  color: var(--fg-4);
+}
+
+.p3-byf-n {
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: none;
+  font-family: var(--font);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.p3-byf-n:hover {
+  background: var(--primary-50);
+}
+
+.p3-byf-n.on {
+  background: var(--primary-50);
+  border-color: var(--primary);
+}
+
+.p3-byf-n:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
 .p3-v5-note+.reg-frame {
@@ -4106,14 +4423,18 @@ tr.picked .copy-ic,
   background: transparent;
 }
 
+/* List shrinks on short screens so search, quick picks and Apply always stay on screen */
 .p3-dlist {
-  max-height: 300px;
+  max-height: clamp(150px, calc(100vh - 400px), 300px);
   overflow-y: auto;
   scrollbar-width: thin;
 }
 
 .p3-dgrp {
-  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
   border-top: 1px solid var(--border-2);
   background: var(--surface-2);
   font-size: var(--fs-micro);
@@ -4127,10 +4448,83 @@ tr.picked .copy-ic,
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: 8px 12px;
+  padding: 0 12px;
+  min-height: 34px;
   font-size: var(--fs-sub);
   color: var(--fg);
+}
+
+.p3-drow>label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
   cursor: pointer;
+}
+
+.p3-drow.p3-dempty {
+  color: var(--fg-3);
+}
+
+/* BC picker: quick picks, group actions, per-row "Only" */
+.p3-dpre {
+  padding: 0 var(--sp-3) var(--sp-2);
+}
+
+.p3-dpre .p3-viewsw {
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.p3-dpre .p3-viewsw>button {
+  flex: 1 1 0;
+  justify-content: center;
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+
+.p3-dgrp-act,
+.p3-donly {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font);
+  font-size: var(--fs-help);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.p3-dgrp-act:hover,
+.p3-donly:hover {
+  background: var(--primary-50);
+}
+
+.p3-dgrp-act:focus-visible,
+.p3-donly:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* "Only" takes the code's place on hover / keyboard focus, so rows stay quiet at rest */
+.p3-drop .p3-donly {
+  display: none;
+  margin-left: auto;
+}
+
+.p3-drop .p3-drow:hover .p3-donly,
+.p3-drop .p3-drow:focus-within .p3-donly {
+  display: inline-flex;
+}
+
+.p3-drop .p3-drow:hover .p3-dmeta,
+.p3-drop .p3-drow:focus-within .p3-dmeta {
+  display: none;
 }
 
 .p3-drow input[type="checkbox"] {
@@ -4167,8 +4561,20 @@ tr.picked .copy-ic,
   text-align: right;
 }
 
+.p3-dfoot-n {
+  margin-right: auto;
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+}
+
+.p3-dfoot-n b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
 .p3-dfoot {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
@@ -4207,6 +4613,146 @@ tr.picked .copy-ic,
   color: var(--primary);
   font-weight: 600;
   box-shadow: var(--shadow-sm);
+}
+
+/* Summary view switch sits in the toolbar: same height as the search and selects */
+.p3-sumtabs {
+  flex-wrap: nowrap;
+  height: var(--h-md);
+  align-items: stretch;
+}
+
+/* Sliding marker: one white pill under the tabs; the buttons sit on top of it */
+.p3-sumtabs {
+  position: relative;
+}
+
+.p3-sumtabs>button {
+  position: relative;
+  z-index: 1;
+}
+
+.p3-sumtabs>button.on {
+  background: transparent;
+  box-shadow: none;
+}
+
+.p3-sumtabs-ind {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  box-shadow: var(--shadow-sm);
+}
+
+.p3-sumtabs-ind.anim {
+  transition: transform .24s cubic-bezier(.2, .8, .2, 1), width .24s cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Content under the toolbar fades in after a view switch */
+.p3-view-in {
+  animation: p3ViewIn .2s ease-out both;
+}
+
+@keyframes p3ViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* View switch with View Transitions (only while a switch runs: html.p3-vt).
+   Toolbar holds still, the info card and table card morph to their new size and place, the rest cross-fades. */
+html.p3-vt .p3-sum>.reg-tools {
+  view-transition-name: p3-tools;
+}
+
+html.p3-vt .p3-sum>.p3-hint,
+html.p3-vt .p3-sum>.p3-v5-note,
+html.p3-vt .p3-sum>.p3-chk-st {
+  view-transition-name: p3-info;
+}
+
+html.p3-vt .p3-sum>.p3-sum-card {
+  view-transition-name: p3-card;
+}
+
+/* Sidebar, header and everything else stay as they are: no page-wide fade */
+html.p3-vt::view-transition-old(root) {
+  animation: none;
+  display: none;
+}
+
+html.p3-vt::view-transition-new(root) {
+  animation: none;
+}
+
+/* Info and table cards fade through (old leaves first, new arrives after, never overlapping)
+   while their box glides to the new size and place */
+
+html.p3-vt::view-transition-group(p3-info),
+html.p3-vt::view-transition-group(p3-card) {
+  animation-duration: .34s;
+  animation-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+
+html.p3-vt::view-transition-old(p3-info),
+html.p3-vt::view-transition-old(p3-card) {
+  animation: p3VtOut .1s ease-out both;
+}
+
+html.p3-vt::view-transition-new(p3-info),
+html.p3-vt::view-transition-new(p3-card) {
+  animation: p3VtIn .24s ease-out .1s both;
+}
+
+/* The toolbar's own change (tab marker slide) shows live; no cross-fade on top of it */
+html.p3-vt::view-transition-old(p3-tools) {
+  display: none;
+}
+
+html.p3-vt::view-transition-new(p3-tools) {
+  animation: none;
+}
+
+@keyframes p3VtOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes p3VtIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p3-sumtabs-ind.anim {
+    transition: none;
+  }
+
+  .p3-view-in {
+    animation: none;
+  }
+}
+
+.p3-sumtabs>button {
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-sub);
+  white-space: nowrap;
+}
+
+.p3-sumtabs>button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
 .p3-viewsw .tn {
@@ -5123,6 +5669,7 @@ mark.p3-hit {
 .p3-tile.on {
   border-color: var(--primary);
 }
+
 
 @media (max-width: 960px) {
   .p3-chk-tbl {

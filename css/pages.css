@@ -1467,19 +1467,21 @@ textarea.input {
    line-height: 1
 }
 
+/* Register filter panel — same spec as SMS .fsm-filter-* (SMS_Prototype styles.css):
+   categories left, a search line + checklist right, Apply / Reset footer. */
 .fp-pop {
    display: none;
    position: absolute;
-   top: calc(100% + 6px);
+   top: calc(100% + var(--sp-2));
    left: 0;
    z-index: 40;
-   width: 600px;
-   max-width: calc(100vw - 32px);
+   width: min(640px, calc(100vw - 48px));
    background: var(--bg);
    border: 1px solid var(--border);
    border-radius: var(--radius-card);
    box-shadow: var(--shadow-lg);
-   overflow: hidden
+   overflow: hidden;
+   text-align: left
 }
 
 .fp-pop.open {
@@ -1500,14 +1502,13 @@ textarea.input {
 }
 
 .fp-body {
-   display: flex;
-   height: 340px
+   display: grid;
+   grid-template-columns: 200px minmax(0, 1fr);
+   min-height: 338px
 }
 
 .fp-rail {
-   width: 196px;
-   flex-shrink: 0;
-   padding: var(--sp-2) 0;
+   padding: var(--sp-3) var(--sp-2);
    background: var(--muted);
    border-right: 1px solid var(--border);
    overflow-y: auto;
@@ -1517,22 +1518,24 @@ textarea.input {
 }
 
 .fp-cat {
-   position: relative;
+   width: 100%;
+   min-height: 38px;
+   padding: 0 var(--sp-3);
    display: flex;
    align-items: center;
-   justify-content: space-between;
    gap: var(--sp-2);
-   width: 100%;
-   padding: 10px var(--sp-4);
    border: 0;
-   border-radius: 0;
+   border-left: 3px solid transparent;
+   border-radius: 0 var(--radius-control) var(--radius-control) 0;
    background: transparent;
    color: var(--fg-2);
-   font-family: var(--font);
-   font-size: var(--fs-body);
+   font: 400 var(--fs-sub) var(--font);
    text-align: left;
-   cursor: pointer;
-   transition: background .15s ease, color .15s ease
+   cursor: pointer
+}
+
+.fp-cat>span:first-child {
+   flex: 1
 }
 
 .fp-cat:hover {
@@ -1541,75 +1544,90 @@ textarea.input {
 }
 
 .fp-cat.active {
+   border-left-color: var(--primary);
    background: var(--bg);
    color: var(--fg);
-   font-weight: 600;
-   box-shadow: var(--shadow-sm)
+   font-weight: 600
 }
 
-.fp-cat.active::before {
-   content: '';
-   position: absolute;
-   left: 0;
-   top: 0;
-   bottom: 0;
-   width: 3px;
-   background: var(--primary)
+.fp-cat:focus-visible {
+   outline: 2px solid var(--primary);
+   outline-offset: -2px
 }
 
 .fp-cnt {
-   min-width: 20px;
-   height: 20px;
-   padding: 0 6px;
-   border-radius: var(--radius-full);
-   background: var(--primary-50);
+   min-width: 19px;
+   height: 19px;
+   padding: 0 5px;
+   border-radius: var(--radius-pill);
+   background: var(--bg);
    color: var(--primary);
    font-size: var(--fs-micro);
-   font-weight: 700;
+   font-weight: 600;
    display: inline-flex;
    align-items: center;
    justify-content: center
 }
 
 .fp-main {
-   flex: 1;
    min-width: 0;
-   min-height: 0;
-   display: flex;
-   flex-direction: column;
-   padding: var(--sp-3) var(--sp-4)
+   padding: var(--sp-4) var(--sp-5)
 }
 
+/* Search line: underline only, icon on the right */
 .fp-search {
-   flex: 0 0 auto;
-   height: var(--h-md);
+   position: relative;
+   height: 40px;
    display: flex;
    align-items: center;
-   margin-bottom: var(--sp-3)
+   margin-bottom: var(--sp-2);
+   border-bottom: 1px solid var(--border-hover);
+   background: var(--bg)
 }
 
-.fp-search input {
-   height: var(--h-md)
+.fp-search:focus-within {
+   border-bottom-color: var(--primary)
+}
+
+.fp-search svg {
+   position: absolute;
+   right: var(--sp-1);
+   color: var(--fg-3);
+   pointer-events: none
+}
+
+.fp-search input,
+.fp-search input:focus,
+.fp-search input:focus-visible {
+   width: 100%;
+   height: 100%;
+   padding: 0 34px 0 0;
+   border: 0 !important;
+   outline: 0 !important;
+   box-shadow: none !important;
+   background: var(--bg) !important;
+   color: var(--fg);
+   font: 400 var(--fs-sub) var(--font)
 }
 
 .fp-opts {
-   flex: 1 1 auto;
-   min-height: 0;
+   max-height: 252px;
    overflow-y: auto;
-   display: flex;
-   flex-direction: column;
-   gap: 2px;
-   padding-bottom: var(--sp-2)
+   padding: 2px 0
 }
 
 .fp-opt {
+   min-height: var(--h-lg);
    display: flex;
-   align-items: flex-start;
+   align-items: center;
    gap: var(--sp-3);
-   padding: var(--sp-2) 10px;
-   border-radius: var(--radius-field);
-   cursor: pointer;
-   transition: background .15s ease
+   padding: 0 var(--sp-2);
+   margin: 0;
+   border-radius: var(--radius-control);
+   color: var(--fg-2);
+   font-size: var(--fs-sub);
+   font-weight: 400;
+   cursor: pointer
 }
 
 .fp-opt:hover {
@@ -1617,9 +1635,9 @@ textarea.input {
 }
 
 .fp-opt input {
-   width: 16px;
-   height: 16px;
-   margin: 2px 0 0;
+   width: 18px;
+   height: 18px;
+   margin: 0;
    flex-shrink: 0;
    accent-color: var(--primary);
    cursor: pointer
@@ -1627,36 +1645,44 @@ textarea.input {
 
 .fp-opt-t {
    display: block;
-   font-size: var(--fs-body);
-   color: var(--fg);
    line-height: 1.4
 }
 
 .fp-opt-d {
    display: block;
    margin-top: 2px;
-   font-size: var(--fs-label);
+   font-size: var(--fs-help);
    color: var(--fg-3);
    line-height: 1.4
 }
 
+/* Long labels and labels with a hint wrap: give them room top and bottom */
+.fp-opt:has(.fp-opt-d),
+.fp-opt.wrap {
+   padding-top: var(--sp-2);
+   padding-bottom: var(--sp-2)
+}
+
 .fp-empty {
-   padding: var(--sp-3) 10px;
-   font-size: var(--fs-sub);
-   color: var(--fg-3)
+   padding: var(--sp-5) var(--sp-2);
+   color: var(--fg-3);
+   font-size: var(--fs-help);
+   text-align: center
 }
 
 .fp-foot {
+   height: 68px;
+   padding: 0 var(--sp-5);
    display: flex;
    align-items: center;
-   gap: var(--sp-2);
-   padding: var(--sp-3) var(--sp-4);
+   gap: var(--sp-4);
    border-top: 1px solid var(--border);
    background: var(--bg)
 }
 
-.fp-foot .btn-primary {
-   min-width: 88px
+.fp-foot .btn {
+   min-width: 86px;
+   height: 36px
 }
 
 .fp-chips-slot {
@@ -1732,27 +1758,15 @@ textarea.input {
 
 @media(max-width:640px) {
    .fp-body {
-      flex-direction: column;
-      height: auto;
+      grid-template-columns: 140px minmax(0, 1fr);
+      min-height: 0;
       max-height: 70vh
    }
 
-   .fp-rail {
-      width: auto;
-      flex-direction: row;
-      overflow-x: auto;
-      border-right: 0;
-      border-bottom: 1px solid var(--border)
+   .fp-main {
+      padding: var(--sp-3)
    }
 
-   .fp-cat {
-      width: auto;
-      flex-shrink: 0
-   }
-
-   .fp-cat.active::before {
-      display: none
-   }
 
    .reg-chips {
       padding-left: var(--sp-4);
@@ -2025,7 +2039,7 @@ textarea.input {
       left: var(--sp-4);
       right: var(--sp-4);
       width: auto;
-      max-width: 600px;
+      max-width: 640px;
       top: auto;
       margin-top: 6px
    }
