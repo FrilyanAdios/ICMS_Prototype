@@ -920,9 +920,9 @@ function renderRegistrations() {
   if (q3X) q3X.onclick = () => { p3s3.q = ''; p3s3.page = 1; renderRegistrations(); };
   const exp = document.getElementById('p3ExportReg');
   if (exp) exp.onclick = () => toast('Exported ' + list.length + ' registration' + (list.length === 1 ? '' : 's'));
-  document.querySelectorAll('[data-p3hist]').forEach(b => b.onclick = () => p3OpenHistory(+b.dataset.p3hist));
+  document.querySelectorAll('[data-p3hist]').forEach(b => b.onclick = e => { e.stopPropagation(); p3OpenHistory(+b.dataset.p3hist); });
   document.querySelectorAll('[data-p3fields]').forEach(b => b.onclick = e => { e.stopPropagation(); p3OpenFields(+b.dataset.p3fields); });
-  document.querySelectorAll('[data-p3fieldsrow]').forEach(tr => tr.onclick = () => p3OpenFields(+tr.dataset.p3fieldsrow));
+  document.querySelectorAll('[data-p3fieldsrow]').forEach(tr => tr.onclick = e => { if (e.target.closest('button, a, input, label, select')) return; p3OpenFields(+tr.dataset.p3fieldsrow); });
 }
 
 function p3OpenFields(ix) {
