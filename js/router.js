@@ -13,6 +13,10 @@ function go(page) {
   if (tbReg) tbReg.style.display = 'none';
   const tbExp = document.getElementById('tbChkExport');
   if (tbExp) tbExp.style.display = 'none';
+  const tbSExp = document.getElementById('tbSeriesExport');
+  if (tbSExp) tbSExp.style.display = 'none';
+  const tbSAdd = document.getElementById('tbSeriesAdd');
+  if (tbSAdd) tbSAdd.style.display = 'none';
   closeMobileSidebar();
   ({ dashboard: renderDashboard, new: renderNew, my: renderMy, pending: renderPending, archive: renderArchive, categories: renderCategories, email: renderEmail, users: renderUsers, notif: renderNotifPage, summary: renderSummary, registrations: renderRegistrations, entities: renderEntities }[page])();
   document.querySelector('.content').scrollTop = 0;

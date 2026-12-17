@@ -1,9 +1,27 @@
 /* Item Categories tab */
 /* ════════ ITEM CATEGORIES + SERIES ════════ */
 let catTab='series';
+function syncSeriesTopbar(show) {
+  const expBtn = document.getElementById('tbSeriesExport');
+  const addBtn = document.getElementById('tbSeriesAdd');
+  if (expBtn) {
+    expBtn.style.display = show ? '' : 'none';
+    const ico = document.getElementById('tbSeriesExpIco');
+    if (ico && !ico.innerHTML) ico.innerHTML = ic('download', 15);
+  }
+  if (addBtn) {
+    addBtn.style.display = show ? '' : 'none';
+    const ico = document.getElementById('tbSeriesAddIco');
+    if (ico && !ico.innerHTML) ico.innerHTML = ic('plus', 15);
+  }
+}
 function renderCategories(){
-  setView('<div class="tabs"><div class="tab '+(catTab==='series'?'active':'')+'" onclick="catTab=\'series\';renderCategories()">Series &amp; forms <span class="badge">'+SERIES.length+'</span></div>'+
-    '<div class="tab '+(catTab==='categories'?'active':'')+'" onclick="catTab=\'categories\';renderCategories()">Categories</div></div>'+
+  syncSeriesTopbar(catTab === 'series');
+  const tab = (k, label, n) => '<button type="button" role="radio" aria-checked="' + (catTab === k) + '" class="' + (catTab === k ? 'on' : '') + '" onclick="catTab=\'' + k + '\';renderCategories()">' + label + (catTab === k && n != null ? ' <span class="tn">' + n + '</span>' : '') + '</button>';
+  setView('<div class="sc-tabs-bar"><div class="p3-viewsw" role="radiogroup" aria-label="Series &amp; Category view">' +
+    tab('series', 'Series &amp; forms', SERIES.length) +
+    tab('categories', 'Categories', CATEGORIES.length) +
+    '</div></div>' +
     (catTab==='categories'?catsView():seriesView()));
 }
 function catsView() {

@@ -65,11 +65,8 @@ function seriesView() {
   }).join('');
 
   return topSiteCard + block('Series &amp; request forms', 'layers', cards, {
-    sub: 'Each series defines the form fields used when requesting its categories.',
-    actions: '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<button type="button" class="btn btn-md" onclick="exportSeriesFields()">' + ic('download', 15) + ' Export fields</button>' +
-      '<button type="button" class="btn btn-primary btn-md" onclick="openSeriesForm(null)">' + ic('plus', 15) + ' Add series</button>' +
-      '</div>'
+    bodyCls: 'sc-series-body',
+    sub: 'Each series defines the form fields used when requesting its categories.'
   });
 }
 
@@ -114,8 +111,7 @@ function openSeriesForm(id) {
   efProdFam = isEdit ? (!!s.itemCats || efFields.some(f => f.type === 'category')) : true;
   efName = isEdit ? (s.name || '') : '';
   efPrefix = isEdit ? (s.prefix || '') : '';
-  efActive = efFields.findIndex(f => !f.section);
-  if (efActive < 0) efActive = null;
+  efActive = null;
   efRefIdx = null;
   efRefExpanded = false;
   efRefHideForm = false;
@@ -134,25 +130,34 @@ function renderSeriesModal(id) {
   const refField = hasRef ? efFields[efRefIdx] : null;
   const modalCls = hasRef ? (efRefExpanded ? 'modal sc-modal-full' : 'modal sc-modal-split') : 'modal wide sc-modal-std';
 
-  const leftPane = '<div class="sc-left">' +
-    '<div class="sc-site-banner">' + ic('mappin', 15) + '<div><b>' + esc(scSite) + '</b><div class="t-sub">Field changes here are for ' + esc(scSite) + ' only, and a field you add starts here only. Other sites keep theirs.</div></div></div>' +
-    '<div class="field"><label>Series Number <span class="req">*</span></label><input class="input" id="sf_prefix" value="' + esc(prevPrefix) + '" placeholder="e.g. 3" oninput="efPrefix=this.value"><div class="hint">Single digit 1–9. It\'s the first digit of every item code in this series.</div></div>' +
-    '<div class="field"><label>Name' + (isEdit ? '' : ' <span class="req">*</span>') + '</label><input class="input" id="sf_name" value="' + esc(prevName) + '" placeholder="e.g. Raw Materials..." oninput="efName=this.value"><div class="hint">' + (isEdit ? 'The name ' + esc(scSite) + ' sees. Leave blank to use the default name. Other sites keep theirs.' : 'Shown in Request form and Series list.') + '</div></div>' +
-    '<div class="sc-sec-hdr">Module Integration</div>' +
-    '<div class="sc-mod-card"><label class="sc-mod-row"><input type="checkbox" id="sf_itemcats"' + (efProdFam ? ' checked' : '') + ' onchange="toggleEfProdFam(this.checked)"><span><b>Product Family</b><small>Adds a "Product Family Code" field to the request form</small></span></label><button type="button" class="icon-btn" title="Module info" onclick="toast(\'Product Family links to Categories\', \'info\')">' + ic('dots', 15) + '</button></div>' +
-    '<div class="t-sub" style="margin-top:-4px">Approval and Editor are configured per series in Admin → User Management → Approval setup.</div>' +
-    '<div class="sc-cat-hdr"><div><b>Series categories</b><div class="t-sub">The requestor picks one per line. With none at ' + esc(scSite) + ', its fields follow Hint &amp; wording there.</div></div>' +
-      '<button type="button" class="btn btn-sm" ' + (efCats.length ? 'onclick="toast(\'Per-category fields configured\', \'info\')"' : 'disabled') + '>Set fields per category</button></div>' +
-    (efCats.length ? '<div class="sc-cats-list">' + efCats.map((c, ci) => '<div class="sc-cat-item"><input class="input" value="' + esc(c) + '" placeholder="Category name…" oninput="efCats[' + ci + ']=this.value"><button type="button" class="icon-btn danger" onclick="efCats.splice(' + ci + ',1);renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('x', 14) + '</button></div>').join('') + '</div>' : '') +
-    '<button type="button" class="sc-link-btn" onclick="efCats.push(\'\');renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('plus', 14) + ' Add series category</button>' +
-    '<div class="sc-ff-hdr"><span><b>Form fields</b> <span class="t-sub" id="ffCount">(' + efFields.filter(f => !f.section).length + ')</span></span>' +
-      '<button type="button" class="btn btn-sm" onclick="toast(\'Drag fields with the grip handle to arrange for ' + esc(scSite) + '\', \'info\')">' + ic('list', 14) + ' Arrange for ' + esc(scSite) + '</button></div>' +
-    '<div id="fieldList"></div>' +
+  const detailsBody = '<div class="sc-form-grid">' +
+    '<div class="field"><label>Series Number <span class="req">*</span></label><input class="input" id="sf_prefix" value="' + esc(prevPrefix) + '" placeholder="e.g. 3" oninput="efPrefix=this.value"><div class="hint">Single digit 1–9 (first digit of item code).</div></div>' +
+    '<div class="field"><label>Name' + (isEdit ? '' : ' <span class="req">*</span>') + '</label><input class="input" id="sf_name" value="' + esc(prevName) + '" placeholder="e.g. Raw Materials..." oninput="efName=this.value"><div class="hint">' + (isEdit ? 'Blank uses default name.' : 'Shown in Request form.') + '</div></div>' +
+    '</div>';
+
+  const moduleBody = '<label class="sc-mod-row"><input type="checkbox" id="sf_itemcats"' + (efProdFam ? ' checked' : '') + ' onchange="toggleEfProdFam(this.checked)"><span><b>Product Family</b><small>Adds a "Product Family Code" field to the request form</small></span></label>';
+
+  const catsBody = (efCats.length ? '<div class="sc-cats-list">' + efCats.map((c, ci) => '<div class="sc-cat-item"><input class="input" value="' + esc(c) + '" placeholder="Category name…" oninput="efCats[' + ci + ']=this.value"><button type="button" class="icon-btn danger" onclick="efCats.splice(' + ci + ',1);renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('x', 14) + '</button></div>').join('') + '</div>' : '') +
+    '<button type="button" class="sc-link-btn" onclick="efCats.push(\'\');renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('plus', 14) + ' Add series category</button>';
+
+  const fieldsBody = '<div id="fieldList"></div>' +
     '<div class="sc-add-row">' +
       '<button type="button" class="add-line" onclick="addField()">' + ic('plus', 15) + ' Add Field</button>' +
       '<button type="button" class="add-line" onclick="addSection()">' + ic('layers', 15) + ' Add Section</button>' +
       '<button type="button" class="add-line" onclick="addSubSection()">' + ic('list', 15) + ' Add Sub Section</button>' +
-    '</div>' +
+    '</div>';
+
+  const leftPane = '<div class="sc-left">' +
+    '<div class="sc-site-banner">' + ic('mappin', 15) + '<span><b>' + esc(scSite) + '</b> — Changes here apply to this site only.</span></div>' +
+    block('Series details', 'layers', detailsBody) +
+    block('Module integration', 'settings', moduleBody, { sub: 'Approval and Editor are configured per series in Admin → User Management → Approval setup.' }) +
+    block('Series categories', 'tags', catsBody, {
+      sub: 'The requestor picks one per line. With none at ' + esc(scSite) + ', its fields follow Hint & wording there.',
+      actions: '<button type="button" class="btn btn-sm" ' + (efCats.length ? 'onclick="toast(\'Per-category fields configured\', \'info\')"' : 'disabled') + '>Set fields per category</button>'
+    }) +
+    block('Form fields <span class="t-sub" id="ffCount">(' + efFields.filter(f => !f.section).length + ')</span>', 'list', fieldsBody, {
+      actions: '<button type="button" class="btn btn-sm" onclick="toast(\'Drag fields with the grip handle to arrange for ' + esc(scSite) + '\', \'info\')">' + ic('list', 14) + ' Arrange for ' + esc(scSite) + '</button>'
+    }) +
     '</div>';
 
   const rightPane = hasRef ? '<div class="sc-right">' +
@@ -170,12 +175,28 @@ function renderSeriesModal(id) {
     }) +
     '</div>' : '';
 
-  openModal('<div class="' + modalCls + '"><div class="modal-head"><div class="mt">' + (isEdit ? 'Edit series' : 'Add series') + '</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="' + modalCls + '"><div class="modal-head">' + mhIc('layers') + '<div class="mh-txt"><div class="mt">' + (isEdit ? 'Edit series' : 'Add series') + '</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body sc-modal-body">' +
       (hasRef ? '<div class="sc-split' + (efRefExpanded ? ' is-wide' : '') + (efRefExpanded && efRefHideForm ? ' is-full' : '') + '">' + (efRefExpanded && efRefHideForm ? '' : leftPane) + rightPane + '</div>' : leftPane) +
     '</div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveSeries(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + (isEdit ? 'Save Changes' : 'Add Series') + '</button></div></div>');
   renderFieldEditor(id);
+  const mb = document.querySelector('.sc-modal-body');
+  const lp = document.querySelector('.sc-split .sc-left');
+  const collapseActive = () => {
+    if (efActive !== null || efFieldMenu !== null) {
+      efActive = null;
+      efFieldMenu = null;
+      renderFieldEditor(id);
+    }
+  };
+  if (mb) {
+    mb.onclick = e => {
+      if (!e.target.closest('.sc-fcard, .sc-float-acts, .sc-field-menu')) collapseActive();
+    };
+    mb.addEventListener('scroll', collapseActive, { passive: true });
+  }
+  if (lp) lp.addEventListener('scroll', collapseActive, { passive: true });
 }
 
 function toggleEfProdFam(on) {
@@ -417,7 +438,7 @@ function renderFieldEditor(modalId) {
         ? '<span class="sc-type-pill">text</span><span class="sc-req-pill">always required</span>'
         : '<select class="select fe-type" onchange="setFieldType(' + i + ',this.value)">' + types.map(t => '<option value="' + t + '"' + (f.type === t ? ' selected' : '') + '>' + t[0].toUpperCase() + t.slice(1) + '</option>').join('') + '</select>';
 
-    const refBtn = '<button type="button" class="icon-btn sc-ref-btn' + (efRefIdx === i ? ' on' : '') + '" title="Field reference" onclick="event.stopPropagation();openFieldRef(' + i + ',' + idArg + ')">' + ic('book', 15) + (hasRefVal ? '<span class="sc-ref-dot"></span>' : '') + '</button>';
+    const refBtn = '<button type="button" class="icon-btn sc-ref-btn' + (efRefIdx === i ? ' on' : '') + '" title="Field reference" onclick="event.stopPropagation();openFieldRef(' + i + ',' + idArg + ')">' + ic('book', 15) + '</button>';
     const moreBtn = (!isCat && !isReqBuiltIn)
       ? '<div style="position:relative"><button type="button" class="icon-btn" title="More options" onclick="event.stopPropagation();efFieldMenu=efFieldMenu===' + i + '?null:' + i + ';renderFieldEditor(' + idArg + ')">' + ic('dots', 15) + '</button>' +
         (efFieldMenu === i ? '<div class="sc-menu" onclick="event.stopPropagation()">' +
@@ -433,7 +454,7 @@ function renderFieldEditor(modalId) {
       '<button type="button" class="icon-btn" title="Add sub-section below" onclick="efFields.splice(' + (i + 1) + ',0,{section:true,sub:true,name:\'\',desc:\'\'});renderFieldEditor(' + idArg + ')">' + ic('list', 15) + '</button>' +
       '</div>' : '';
 
-    const subInputs = (isReqBuiltIn || isActive) ? '<div class="sc-fcard-sub">' +
+    const subInputs = isActive ? '<div class="sc-fcard-sub">' +
       '<input class="input sc-hint-inp" value="' + esc(f.desc || '') + '" placeholder="Field hint, shown under the field on the request form (optional)…" oninput="efFields[' + i + '].desc=this.value">' +
       (f.type === 'text' ? '<div class="sc-maxlen"><span>Max length</span><input class="input" value="' + esc(f.maxLen || '') + '" placeholder="e.g. 100" oninput="efFields[' + i + '].maxLen=this.value"></div>' : '') +
       '</div>' : '';

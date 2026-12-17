@@ -60,6 +60,12 @@
             Select to register</button>
           <button type="button" class="btn" id="tbChkExport" style="display:none"><span id="tbChkExpIco"></span>
             Export</button>
+          <button type="button" class="btn" id="tbSeriesExport" style="display:none"
+            onclick="if(typeof exportSeriesFields==='function')exportSeriesFields()"><span id="tbSeriesExpIco"></span>
+            Export fields</button>
+          <button type="button" class="btn btn-primary" id="tbSeriesAdd" style="display:none"
+            onclick="if(typeof openSeriesForm==='function')openSeriesForm(null)"><span id="tbSeriesAddIco"></span>
+            Add series</button>
         </div>
       </header>
       <div class="content">
