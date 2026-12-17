@@ -225,6 +225,7 @@ function renderSummaryBC() {
       'Every item code in the BCs you pick. Read only, no BC licence needed.' + (canView ? '' : ' Opening an item\'s BC details needs the View BC item code details permission.'),
       sync) +
     '<div class="reg-frame"><div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl">' +
+    '<colgroup><col style="width:155px"><col style="width:11%"><col><col style="width:11%"><col style="width:8%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:120px"></colgroup>' +
     '<thead><tr><th class="p3-col-code">Item code</th><th>Item category code</th><th>SKU description 1</th><th>Description 2</th><th>Base UOM</th><th>Purchase UOM</th><th>Sales UOM</th><th>Requestor</th><th>In BC</th></tr></thead>' +
     '<tbody>' + (rows || '<tr><td colspan="9"><div class="empty">No BC item code matches. Clear the search or show more BCs.</div></td></tr>') + '</tbody>' +
     '</table></div></div>' +
@@ -651,7 +652,7 @@ function renderSummaryCheck() {
     p3V5NoteHTML('scale', 'ICMS ↔ BC check', 'Every item code in both ICMS and the chosen BC, and whether they match. Click Compare, or anywhere on a row, to see each field. Read only.', sync) +
     '<div class="reg-frame">' +
     '<div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl p3-chk-tbl">' +
-    '<colgroup><col style="width:14%"><col style="width:32%"><col style="width:12%"><col style="width:28%"><col style="width:14%"></colgroup>' +
+    '<colgroup><col style="width:155px"><col><col style="width:14%"><col style="width:26%"><col style="width:136px"></colgroup>' +
     '<thead><tr><th class="p3-col-code">Item code</th><th>SKU description 1</th><th>First created</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>' +
     '<tbody>' + (rows || '<tr><td colspan="5"><div class="empty">No item code matches. Clear the search or pick another status or field.</div></td></tr>') + '</tbody>' +
     '</table></div></div>' +

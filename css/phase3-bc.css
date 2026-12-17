@@ -1762,6 +1762,8 @@
   position: sticky;
   left: 0;
   z-index: 3;
+  min-width: 155px;
+  white-space: nowrap;
   background: var(--bg);
 }
 
@@ -1806,9 +1808,25 @@
 }
 
 @media (max-width: 1100px) {
+  .p3-sum>.reg-frame {
+    overflow-x: auto;
+    overflow-y: visible;
+    max-width: 100%;
+    max-height: none;
+  }
+
+  .p3-sum .p3-sum-head,
+  .p3-sum .p3-sum-body .p3-sum-tbl thead th {
+    top: 0;
+  }
+
   .p3-sum-tbl {
     table-layout: fixed;
-    min-width: 1100px;
+    min-width: 1160px;
+  }
+
+  .p3-chk-tbl {
+    min-width: 820px;
   }
 
   .p3-sum-tbl thead th {
@@ -1817,6 +1835,11 @@
 
   .p3-sum-tbl tbody td {
     padding: 10px 12px;
+  }
+
+  .p3-sum-tbl thead th:last-child,
+  .p3-sum-tbl tbody td:last-child {
+    padding-right: var(--sp-5);
   }
 
   .p3-sum-tbl tbody td.wrap-cell {
@@ -1857,7 +1880,11 @@
 }
 
 @media (max-width: 640px) {
-  .p3-sum-strip {
+  .p3-sum-strip,
+  .p3-sum .p3-v5-note,
+  .p3-sum .reg-frame,
+  .p3-sum .reg-foot,
+  .p3-sum .fp-chips-slot {
     margin-left: var(--sp-4);
     margin-right: var(--sp-4);
   }

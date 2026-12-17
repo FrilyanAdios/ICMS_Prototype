@@ -400,8 +400,8 @@ function renderSummary() {
   const cols = showTick ? 10 : 9;
   const colGroup = '<colgroup>' +
     (showTick ? '<col style="width:44px">' : '') +
-    '<col style="width:11%"><col style="width:12%"><col style="width:19%"><col style="width:12%">' +
-    '<col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:11%"><col style="width:12%">' +
+    '<col style="width:155px"><col style="width:11%"><col><col style="width:11%">' +
+    '<col style="width:8%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:120px">' +
     '</colgroup>';
   if (typeof p3SyncRegisterCTA === 'function') p3SyncRegisterCTA(canRegister && !p3SumSelMode);
   setView('<div class="reg p3-sum">' +
