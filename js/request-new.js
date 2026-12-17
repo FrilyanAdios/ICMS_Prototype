@@ -204,7 +204,7 @@ function paintNew() {
     { sub: 'Select the requesting site — this sets the approval and editor flow.' });
   const typeCard = block('Request type', 'layers',
     '<div class="field" style="margin:0"><select class="select" aria-label="Request type" ' + ((reqSite && !reqTypeLocked) ? '' : 'disabled ') + 'onchange="setType(this.value)"><option value="" disabled hidden' + (sel ? '' : ' selected') + '>' + (reqSite ? 'Select a request type…' : 'Select a site first…') + '</option>' +
-    reqTypeOptions().map(g => '<option value="' + g + '"' + (sel === g ? ' selected' : '') + '>' + typeLabel(g) + ' (' + typeSeriesText(g) + ((reqSite && requestSteps(g, reqSite, false).length) ? ' · needs approval' : ' · auto-approved') + ')</option>').join('') + '</select></div>',
+    reqTypeOptions().map(g => '<option value="' + esc(g) + '"' + (sel === g ? ' selected' : '') + '>' + esc(typeLabel(g)) + ' (' + esc(typeSeriesText(g)) + ((reqSite && requestSteps(g, reqSite, false).length) ? ' · needs approval' : ' · auto-approved') + ')</option>').join('') + '</select></div>',
     { sub: 'Pick what you\'re requesting. Available options depend on the selected site.' });
   const topRow = '<div class="np-grid" style="margin-bottom:18px">' + siteCard + typeCard + '</div>';
   const reqDateField = '<div class="field"><label>Request date</label><input class="input" value="Not submitted" disabled></div>';
@@ -392,8 +392,8 @@ function lineCard(l, i, num, ro) {
   const editorBtn = canEdit
     ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
     : (ro ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
-  const title = pending ? '<span class="code-final">' + esc(l.code) + '</span>' : esc(l.title);
-  const codeBadge = (l.code && l.code !== '—') ? '<span class="code-final" style="background:var(--success-bg);color:var(--success);border:1px solid var(--success-line);padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600">' + esc(l.code) + '</span>' : '';
+  const title = pending ? '<span class="code-final">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : esc(l.title);
+  const codeBadge = (l.code && l.code !== '—') ? '<span class="code-final" style="display:inline-flex;align-items:center;gap:4px;background:var(--success-bg);color:var(--success);border:1px solid var(--success-line);padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : '';
   const compBadge = showMissingInfo
     ? (hasMiss ? '<span class="badge b-wait">Incomplete</span>' : '<span class="badge b-approved">Complete</span>')
     : '';
@@ -573,7 +573,10 @@ function editLineProblemFieldEls(fieldName) {
 function editLineReqFields(typeId, kind) {
   if (typeof bcRequiredFields === 'function') return bcRequiredFields(typeId, kind);
   const k = kind || typeKind(typeId), hasCats = groupHasCats(typeId), out = [];
-  (FORM_FIELDS[k] || []).forEach(sec => sec.fields.forEach(f => { if (!f.sub && f.req && !(f.t === 'cat' && !hasCats)) out.push({ k: f.k, t: f.t }); }));
+  const ser = typeof seriesForType === 'function' ? seriesForType(typeId) : null;
+  const secs = (ser && (typeof GROUP_KIND === 'undefined' || !GROUP_KIND[typeId]) && typeof customSeriesSections === 'function')
+    ? customSeriesSections(ser) : (FORM_FIELDS[k] || []);
+  secs.forEach(sec => sec.fields.forEach(f => { if (!f.sub && f.req && !(f.t === 'cat' && !hasCats)) out.push({ k: f.k, t: f.t }); }));
   return out;
 }
 function editLineFieldEl(f) {

@@ -37,7 +37,7 @@ function bcpCreateRows(q, st) {
     return '<div class="bcp-row has-more' + (open ? ' open' : '') + '">' +
       '<button type="button" class="bcp-bar" onclick="bcpToggle(this)" aria-expanded="' + open + '">' +
       '<span class="bcp-ic">' + ic('clock', 16) + '</span>' +
-      '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + esc(l.code || '\u2014') + '</span></div></span>' +
+      '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + copyableHTML(esc(l.code || '\u2014'), l.code, 'item code') + '</span></div></span>' +
       incPill + '<span class="bcp-pill">Not sent yet</span><span class="bcp-chev">' + ic('chev', 15) + '</span>' +
       '</button><div class="bcp-more"' + tone + '>' + more + '</div></div>';
   }).join('');
@@ -47,7 +47,7 @@ function bcpSyncRows(q) {
   return (q.lines || []).map(l =>
     '<div class="bcp-row"><div class="bcp-bar" style="cursor:default">' +
     '<span class="bcp-ic ok">' + ic('checkc', 16) + '</span>' +
-    '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + esc(l.code || '—') + '</span><span>Created ' + esc(when) + '</span><span class="lock">' + ic('lock', 12) + ' Blocked in BC</span></div></span>' +
+    '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + copyableHTML(esc(l.code || '—'), l.code, 'item code') + '</span><span>Created ' + esc(when) + '</span><span class="lock">' + ic('lock', 12) + ' Blocked in BC</span></div></span>' +
     '<span class="bcp-pill ok">In sync with BC</span><span class="bcp-chev" style="visibility:hidden">' + ic('chev', 15) + '</span>' +
     '</div></div>').join('');
 }
@@ -99,7 +99,7 @@ function bcpLogTable(q, st) {
     const isBlk = !st.issued && st.blockedIdx.has(idx);
     const lPill = st.issued ? '<span class="bcp-pill ok">Created in BC</span>' : (isBlk ? '<span class="bcp-pill" style="background:var(--warning-bg);border-color:var(--warning-line);color:var(--warning)">Incomplete</span>' : '<span class="bcp-pill">Not sent yet</span>');
     const bcRef = st.issued ? esc(l.code || '—') : '—';
-    return '<tr style="border-top:1px solid var(--border)"><td>' + (idx + 1) + '</td><td>' + esc((l.title && l.title !== '(pending details)') ? l.title : '—') + '</td><td class="ln">' + esc(l.code || '—') + '</td><td>' + lPill + '</td><td class="ln">' + bcRef + '</td></tr>';
+    return '<tr style="border-top:1px solid var(--border)"><td>' + (idx + 1) + '</td><td>' + esc((l.title && l.title !== '(pending details)') ? l.title : '—') + '</td><td class="ln">' + copyableHTML(esc(l.code || '—'), l.code, 'item code') + '</td><td>' + lPill + '</td><td class="ln">' + bcRef + '</td></tr>';
   };
   const first2 = allLines.slice(0, 2).map(mkLineTr).join('');
   const restRows = allLines.slice(2).map((l, idx) => mkLineTr(l, idx + 2)).join('');
@@ -167,7 +167,7 @@ function bcpPartialRows(q) {
     if (rec.status === 'success') {
       return '<div class="bcp-row"><div class="bcp-bar" style="cursor:default">' +
         '<span class="bcp-ic ok">' + ic('checkc', 16) + '</span>' +
-        '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + esc(l.code || '—') + '</span><span>Created ' + esc(rec.completedAt || bi.lastAttempt || '—') + '</span><span class="lock">' + ic('lock', 12) + ' Blocked in BC</span></div></span>' +
+        '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + copyableHTML(esc(l.code || '—'), l.code, 'item code') + '</span><span>Created ' + esc(rec.completedAt || bi.lastAttempt || '—') + '</span><span class="lock">' + ic('lock', 12) + ' Blocked in BC</span></div></span>' +
         '<span class="bcp-pill ok">In sync with BC</span><span class="bcp-chev" style="visibility:hidden">' + ic('chev', 15) + '</span>' +
         '</div></div>';
     }
@@ -204,7 +204,7 @@ function bcpPartialRows(q) {
     return '<div class="bcp-row has-more open">' +
       '<button type="button" class="bcp-bar" onclick="bcpToggle(this)" aria-expanded="true">' +
       '<span class="bcp-ic" style="background:var(--error-bg);border-color:var(--error-line);color:var(--error)">' + ic('xc', 16) + '</span>' +
-      '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + esc(l.code || '—') + '</span><span>Edited by ' + esc(q.requestor || 'Editor') + ' · ' + esc(rec.completedAt || bi.lastAttempt || '—') + '</span><span class="lock">' + ic('lock', 12) + ' Blocked in BC</span></div></span>' +
+      '<span class="bcp-main"><div class="bcp-title">' + bcpName(l) + '</div><div class="bcp-sub">' + bcpSeries(l) + '<span class="code">' + copyableHTML(esc(l.code || '—'), l.code, 'item code') + '</span><span>Edited by ' + esc(q.requestor || 'Editor') + ' · ' + esc(rec.completedAt || bi.lastAttempt || '—') + '</span><span class="lock">' + ic('lock', 12) + ' Blocked in BC</span></div></span>' +
       '<span class="bcp-pill" style="background:var(--error-bg);border-color:var(--error-line);color:var(--error)">' + errs.length + ' issue to fix</span><span class="bcp-chev">' + ic('chev', 15) + '</span>' +
       '</button>' +
       '<div class="bcp-more" style="color:var(--fg)">' +
@@ -272,7 +272,7 @@ function bcpLineIssueBoxHTML(l, rec) {
   if (rec.fixed) {
     return '<div style="padding:12px;border:1px solid var(--success-line);border-radius:var(--radius-field);background:var(--success-bg);margin-bottom:14px">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
-      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + esc(l.code || '—') + '</span><span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + copyableHTML(esc(l.code || '—'), l.code, 'item code') + '</span><span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span></div>' +
       '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + rec.lineIndex + ')">Edit</button>' +
       '</div>' +
       '<div style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:10px">All ' + errs.length + ' issue' + (errs.length === 1 ? '' : 's') + ' on this line have been updated in ICMS. Click <b>Send data to BC</b> below to push these changes to Business Central.</div>' +
@@ -312,7 +312,7 @@ function bcpLineIssueBoxHTML(l, rec) {
   }).join('');
   return '<div style="padding:12px;border:1px solid var(--error-line);border-radius:var(--radius-field);background:var(--error-bg);margin-bottom:14px">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
-    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + esc(l.code || '—') + '</span><span class="badge" style="background:var(--bg);border:1px solid var(--error-line);color:var(--error)">' + errs.length + ' issue to fix</span></div>' +
+    '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:var(--fs-body);color:var(--fg)">' + bcpName(l) + '</b><span class="code">' + copyableHTML(esc(l.code || '—'), l.code, 'item code') + '</span><span class="badge" style="background:var(--bg);border:1px solid var(--error-line);color:var(--error)">' + errs.length + ' issue to fix</span></div>' +
     '</div>' +
     errList +
     '<div style="font-size:var(--fs-label);color:var(--fg-2);margin:10px 0 8px">Fix the line with Fill in details, save it, then send again. BC kept its previous values for this item.</div>' +

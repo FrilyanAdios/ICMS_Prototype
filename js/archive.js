@@ -207,7 +207,7 @@ function renderArchiveTable() {
   const wrap = document.getElementById('archWrap'); if (!wrap) return;
   wrap.innerHTML = '<table class="reg-table"><thead><tr><th>Request no.</th><th>Requestor</th><th>ESCO entity</th><th>Type</th><th>Status</th><th>Archived on</th><th>Archived by</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
     (items.length ? items.map(({ q, i }) => '<tr class="clickable" tabindex="0" onclick="viewArchived(' + i + ')" onkeydown="if(event.key===\'Enter\')viewArchived(' + i + ')" title="Open ' + esc(q.no) + '">' +
-      '<td class="mono">' + q.no + '</td><td>' + esc(q.requestor) + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td><td>' + esc(q.archivedAt || '—') + '</td><td>' + esc(q.archivedBy || '—') + '</td>' +
+      '<td class="mono">' + copyableHTML(esc(q.no), q.no, 'request no.') + '</td><td>' + esc(q.requestor) + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td><td>' + esc(q.archivedAt || '—') + '</td><td>' + esc(q.archivedBy || '—') + '</td>' +
       '<td class="reg-go"><span class="reg-acts">' +
       ic('cright', 16) +
       '</span></td></tr>').join('')

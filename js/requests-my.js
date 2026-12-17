@@ -140,12 +140,12 @@ function renderMyTable() {
   const wrap = document.getElementById('myTableWrap'); if (!wrap) return;
   wrap.onscroll = closeMyMenu;
   // the row opens the request (draft: its editor); secondary + destructive jobs live in the row menu
-  wrap.innerHTML = '<table class="reg-table"><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="reg-table my-table"><colgroup><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:22%"><col style="width:9%"><col style="width:23%"><col style="width:8%"></colgroup><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
     (list.length ? list.map(({ r, i }) => {
       const isDraft = r.status === 'draft';
       const open = isDraft ? 'editDraftMy(' + i + ')' : 'viewMy(' + i + ')';
       return '<tr class="clickable" tabindex="0" onclick="' + open + '" onkeydown="if(event.key===\'Enter\')' + open + '" title="Open ' + esc(r.no) + '">' +
-        '<td class="mono">' + r.no + '</td><td>' + (r.requested || '—') + '</td><td>' + esc(mySiteName(r)) + '</td><td class="my-type-td">' + myTypeCell(r) + '</td><td>' + r.lines.length + '</td><td>' + statusBadge(r.status) + '</td>' +
+        '<td class="mono">' + copyableHTML(esc(r.no), r.no, 'request no.') + '</td><td>' + (r.requested || '—') + '</td><td>' + esc(mySiteName(r)) + '</td><td class="my-type-td">' + myTypeCell(r) + '</td><td>' + r.lines.length + '</td><td>' + statusBadge(r.status) + '</td>' +
         '<td style="text-align:right"><button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(r.no) + '" aria-haspopup="menu" onkeydown="event.stopPropagation()" onclick="toggleMyMenu(' + i + ',event)">' + ic('dots', 16) + '</button></td></tr>';
     }).join('')
       : '<tr><td colspan="7"><div class="empty">No requests match your filters.' + ((myQuery || FB.myStatus.length || FB.myType.length) ? ' <button class="fb-reset" style="height:auto" onclick="myReset()">Reset filters</button>' : '') + '</div></td></tr>') +

@@ -197,16 +197,15 @@ function renderQueueTable() {
   const pageIdx = items.map(o => o.i), pageSel = pageIdx.filter(i => qSel.has(i)).length;
   const ckHead = qSelMode ? '<th class="ck"><input type="checkbox" id="qSelAll" aria-label="Select all requests on this page"' + (pageIdx.length && pageSel === pageIdx.length ? ' checked' : '') + ' onchange="qToggleSelAll(this.checked)"></th>' : '';
   const ckCol = qSelMode ? '<col style="width:44px">' : '';
-  wrap.innerHTML = '<table class="reg-table' + (qSelMode ? ' selecting' : '') + '" style="width:100%;table-layout:fixed"><colgroup>' + ckCol + '<col style="width:12%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:16%"><col style="width:10%"><col style="width:18%"><col style="width:7%"></colgroup><thead><tr>' + ckHead + '<th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th style="text-align:right">' + (qSelMode ? '' : 'Action') + '</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="reg-table q-table' + (qSelMode ? ' selecting' : '') + '"><colgroup>' + ckCol + '<col style="width:13%"><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:18%"><col style="width:11%"><col style="width:18%"></colgroup><thead><tr>' + ckHead + '<th class="q-col-no">Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th></tr></thead><tbody>' +
     (items.length ? items.map(({ q, i }) => {
       const on = qSel.has(i);
       const act = qSelMode ? 'qToggleSel(' + i + ')' : 'review(' + i + ')';
       return '<tr class="clickable' + (on ? ' sel' : '') + '" tabindex="0" onclick="' + act + '" onkeydown="if(event.key===\'Enter\'||(event.key===\' \'&&' + qSelMode + ')){event.preventDefault();' + act + '}"' + (qSelMode ? ' aria-selected="' + on + '"' : ' title="Open ' + esc(q.no) + '"') + '>' +
-      (qSelMode ? '<td class="ck"><input type="checkbox" aria-label="Select ' + esc(q.no) + '"' + (on ? ' checked' : '') + ' onclick="event.stopPropagation()" onchange="qToggleSel(' + i + ')"></td>' : '') +
-      '<td class="mono">' + q.no + '</td><td>' + esc(q.requestor) + '</td><td>' + (q.requested || '—') + '</td><td>' + q.due + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td>' +
-      '<td style="text-align:right">' + (qSelMode ? '' : '<button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(q.no) + '" onclick="toggleQMenu(' + i + ',event)">' + dotsSvg + '</button>') + '</td></tr>';
+      (qSelMode ? '<td class="ck" data-label="Select"><input type="checkbox" aria-label="Select ' + esc(q.no) + '"' + (on ? ' checked' : '') + ' onclick="event.stopPropagation()" onchange="qToggleSel(' + i + ')"></td>' : '') +
+      '<td class="mono q-col-no" data-label="Request no.">' + copyableHTML(esc(q.no), q.no, 'request no.') + '</td><td data-label="Requestor">' + esc(q.requestor) + '</td><td data-label="Requested date">' + (q.requested || '—') + '</td><td data-label="Due date">' + q.due + '</td><td data-label="ESCO entity">' + esc(q.entity) + '</td><td data-label="Type">' + typeCell(q) + '</td><td data-label="Status">' + statusBadge(q.status) + '</td></tr>';
     }).join('')
-      : '<tr><td colspan="' + (qSelMode ? 9 : 8) + '"><div class="empty">No requests match your filters.' + ((queueQuery || qFilterCount(qApplied)) ? ' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>' : '') + '</div></td></tr>') +
+      : '<tr><td colspan="' + (qSelMode ? 8 : 7) + '"><div class="empty">No requests match your filters.' + ((queueQuery || qFilterCount(qApplied)) ? ' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>' : '') + '</div></td></tr>') +
     '</tbody></table>';
   const sa = document.getElementById('qSelAll'); if (sa) sa.indeterminate = pageSel > 0 && pageSel < pageIdx.length;
   const sb = document.getElementById('qSelBar'); if (sb) sb.innerHTML = qSelBarHTML();

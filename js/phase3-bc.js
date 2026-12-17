@@ -180,6 +180,62 @@ function p3KeepFocus(id, fn, rerender) {
 
 /* ════════ ITEM CODE SUMMARY ════════ */
 const p3s2 = { q: '', notIn: '', sel: new Set(), page: 1, per: 10, batch: null };
+let p3SumSelMode = false;
+function p3SumSetSelMode(on) {
+  p3SumSelMode = on;
+  p3s2.sel.clear();
+  if (typeof p3SumFilterOpen !== 'undefined' && p3SumFilterOpen) { p3SumFilterOpen = false; renderP3SumFilterPop(); }
+  renderSummary();
+}
+function p3SumStartSelect() {
+  if (typeof p3v5 !== 'undefined' && p3v5.tab !== 'icms') p3v5.tab = 'icms';
+  p3SumSetSelMode(true);
+}
+function p3SumCancelSelect() { p3SumSetSelMode(false); }
+function p3SumSelBarHTML(mine) {
+  if (!p3SumSelMode) return '';
+  const n = p3s2.sel.size;
+  return '<div class="qsel-bar" role="region" aria-label="Register selection">' +
+    '<span class="qsel-ic">' + ic('database', 16) + '</span>' +
+    '<div class="qsel-t"><b>' + (n ? n + ' item code' + (n === 1 ? '' : 's') + ' selected' : 'Select item codes to register') + '</b>' +
+    '<span>' + (n ? 'Ready to register into your Business Central' + (mine.length > 1 ? 's' : '') + '.' : 'Tick the item codes you want to register into another Business Central.') + '</span></div>' +
+    '<div class="sp"></div>' +
+    '<button type="button" class="btn btn-md" id="p3CancelSel">Cancel</button>' +
+    '<button type="button" class="btn btn-md btn-primary" id="p3TakeGo"' + (n ? '' : ' disabled') + '>' + ic('database', 15) + ' Register' + (n ? ' ' + n : '') + '</button>' +
+    '</div>';
+}
+function p3SumSyncSelUI(mine) {
+  const bar = document.getElementById('p3SumSelBar');
+  if (bar) {
+    const n = p3s2.sel.size;
+    const titleEl = bar.querySelector('.qsel-t b');
+    const subEl = bar.querySelector('.qsel-t span');
+    const goBtn = document.getElementById('p3TakeGo');
+    if (titleEl && subEl && goBtn) {
+      titleEl.textContent = n ? n + ' item code' + (n === 1 ? '' : 's') + ' selected' : 'Select item codes to register';
+      subEl.textContent = n ? 'Ready to register into your Business Central' + (mine.length > 1 ? 's' : '') + '.' : 'Tick the item codes you want to register into another Business Central.';
+      goBtn.disabled = !n;
+      goBtn.innerHTML = ic('database', 15) + ' Register' + (n ? ' ' + n : '');
+    } else {
+      bar.innerHTML = p3SumSelBarHTML(mine);
+    }
+  }
+  const cbs = [...document.querySelectorAll('[data-p3s]')];
+  cbs.forEach(cb => {
+    const on = p3s2.sel.has(cb.dataset.p3s);
+    cb.checked = on;
+    const tr = cb.closest('tr');
+    if (tr) tr.classList.toggle('picked', on);
+  });
+  const selectable = cbs.filter(cb => !cb.disabled);
+  const pageSel = selectable.filter(cb => cb.checked).length;
+  const selAll = document.getElementById('p3SelAll');
+  if (selAll) {
+    selAll.checked = selectable.length > 0 && pageSel === selectable.length;
+    selAll.indeterminate = pageSel > 0 && pageSel < selectable.length;
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && p3SumSelMode && !document.querySelector('.modal') && document.querySelector('.p3-sum')) p3SumCancelSelect(); });
 const p3tk = { targets: new Set(), open: false, q: '', row: '' };
 let p3SumFilterOpen = false, p3SumFilterCat = 'Type';
 let p3SumApplied = { Type: [], 'Series Category': [], Site: [], Sellable: [], Requestor: [] };
@@ -228,8 +284,10 @@ function renderP3SumFilterPop() {
   const btn = document.getElementById('p3SumFilterBtn'); if (btn) { btn.classList.toggle('open', p3SumFilterOpen); btn.setAttribute('aria-expanded', p3SumFilterOpen); }
   pop.classList.toggle('open', p3SumFilterOpen);
   if (!p3SumFilterOpen) { pop.innerHTML = ''; return; }
-  pop.innerHTML = fpPopHTML({ cats: P3_SUM_CATS, cat: p3SumFilterCat, draft: p3SumDraftF, opts: p3SumFilterOpts,
-    fn: { cat: 'setP3SumFilterCat', toggle: 'toggleP3SumFilterVal', apply: 'applyP3SumFilter', reset: 'resetP3SumFilter' } });
+  pop.innerHTML = fpPopHTML({
+    cats: P3_SUM_CATS, cat: p3SumFilterCat, draft: p3SumDraftF, opts: p3SumFilterOpts,
+    fn: { cat: 'setP3SumFilterCat', toggle: 'toggleP3SumFilterVal', apply: 'applyP3SumFilter', reset: 'resetP3SumFilter' }
+  });
 }
 
 /* Segmented modal section — shared .fsec card (grey header bar + body), as in the item form */
@@ -272,6 +330,7 @@ function p3BatchStrip() {
 }
 
 function renderSummary() {
+  if (typeof p3v5RouteSummary === 'function' && p3v5RouteSummary()) return;
   const canReg = hasPerm('registerItemCodes');
   const mine = canReg ? (p3MyBCs() || P3_ENTITIES.filter(e => e.conn === 'connected').map(e => e.code)) : [];
   const canRegister = canReg && mine.length > 0;
@@ -303,21 +362,28 @@ function renderSummary() {
   });
   const holds = (code, m) => (P3_ITEMS.find(i => i.code === code) || {}).site === m || p3HeldIn(code).some(r => r.to === m);
   const inAll = code => mine.every(m => holds(code, m));
-  const selectable = canRegister ? list.filter(i => !inAll(i.code)) : [];
-  const allOn = selectable.length > 0 && selectable.every(i => p3s2.sel.has(i.code));
   const pages = Math.max(1, Math.ceil(list.length / p3s2.per));
   if (p3s2.page > pages) p3s2.page = pages;
   const pageRows = list.slice((p3s2.page - 1) * p3s2.per, p3s2.page * p3s2.per);
+  const showTick = canRegister && p3SumSelMode;
+  const selectable = showTick ? pageRows.filter(i => !inAll(i.code)) : [];
+  const pageSel = selectable.filter(i => p3s2.sel.has(i.code)).length;
+  const allOn = selectable.length > 0 && pageSel === selectable.length;
 
   const rows = pageRows.map(i => {
     const n = p3HeldIn(i.code).length;
+    const disabled = inAll(i.code);
+    const on = showTick && p3s2.sel.has(i.code);
     const reg = '<div class="p3-flags"><span class="p3-flag owner" title="First created in ' + esc(i.site) + '">' + esc(i.site) + '</span>' +
-      (n ? '<button type="button" class="p3-flag p3-more-btn" data-p3reg="' + esc(i.code) + '">' + ic('building', 12) + ' +' + n + ' more</button>' : '') + '</div>';
-    const codeCell = canView
-      ? '<button type="button" class="p3-code-link" data-p3view="' + esc(i.code) + '">' + esc(i.code) + '</button>'
-      : esc(i.code);
-    return '<tr class="' + (p3s2.sel.has(i.code) ? 'picked' : '') + '">' +
-      (canRegister ? '<td class="p3-tick"><input type="checkbox" data-p3s="' + esc(i.code) + '"' + (p3s2.sel.has(i.code) ? ' checked' : '') + (inAll(i.code) ? ' disabled' : '') + ' aria-label="Select ' + esc(i.code) + '"></td>' : '') +
+      (n ? '<button type="button" class="p3-flag p3-more-btn" data-p3reg="' + esc(i.code) + '" onclick="event.stopPropagation()">' + ic('building', 12) + ' +' + n + ' more</button>' : '') + '</div>';
+    const codeCell = copyableHTML(canView
+      ? '<button type="button" class="p3-code-link" data-p3view="' + esc(i.code) + '" onclick="event.stopPropagation()">' + esc(i.code) + '</button>'
+      : esc(i.code), i.code, 'item code');
+    const rowAttrs = showTick && !disabled
+      ? ' class="clickable' + (on ? ' picked' : '') + '" data-p3sumrow="' + esc(i.code) + '"'
+      : (!showTick && canView ? ' class="clickable" data-p3viewrow="' + esc(i.code) + '" title="View details of ' + esc(i.code) + '"' : ' class="' + (on ? 'picked' : '') + '"');
+    return '<tr' + rowAttrs + '>' +
+      (showTick ? '<td class="p3-tick"><input type="checkbox" data-p3s="' + esc(i.code) + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + ' onclick="event.stopPropagation()" aria-label="Select ' + esc(i.code) + '"></td>' : '') +
       '<td class="mono p3-col-code" data-label="Item code">' + codeCell + '</td>' +
       '<td class="' + (i.cat ? '' : 'p3-null') + '" data-label="Item category code">' + esc(i.cat || '—') + '</td>' +
       '<td class="wrap-cell" data-label="SKU description 1">' + esc(i.d1) + '</td>' +
@@ -326,24 +392,24 @@ function renderSummary() {
       '<td class="wrap-cell" data-label="Requestor">' + esc(i.req) + '</td><td data-label="Registered in">' + reg + '</td></tr>';
   }).join('');
 
-  const nSel = p3s2.sel.size;
-  const banner = p3SumHint(canRegister
+  const banner = (canRegister && p3SumSelMode) ? '' : p3SumHint(canRegister
     ? '<span class="p3-hint-lbl">You can register into</span><button type="button" class="btn btn-sm" id="p3MyBCs">' + ic('building', 14) + mine.length + ' BC' + (mine.length > 1 ? 's' : '') + '</button>'
     : noBC ? '<span class="badge b-wait">No BC assigned</span><span class="p3-hint-lbl">A System Admin must add you as a site or entity admin in BC Connections before you can register codes.</span>'
-    : '<span class="badge b-draft">View only</span><span class="p3-hint-lbl">You can search codes and see where each one is registered.</span>');
-  const strip = p3BatchStrip() +
-    (canRegister && nSel ? '<div class="p3-bulk"><span class="p3-bulk-n">' + ic('check', 14) + '<b>' + nSel + '</b> item code' + (nSel > 1 ? 's' : '') + ' selected</span><button type="button" class="btn btn-sm" id="p3Clr">Clear selection</button><span class="p3-spacer"></span><button type="button" class="btn btn-primary btn-sm" id="p3TakeGo">Register ' + nSel + ' item code' + (nSel > 1 ? 's' : '') + '…</button></div>' : '');
-  const cols = canRegister ? 10 : 9;
+      : '<span class="badge b-draft">View only</span><span class="p3-hint-lbl">You can search codes and see where each one is registered.</span>');
+  const strip = p3BatchStrip();
+  const cols = showTick ? 10 : 9;
   const colGroup = '<colgroup>' +
-    (canRegister ? '<col style="width:44px">' : '') +
-    '<col style="width:11%"><col style="width:13%"><col style="width:17%"><col style="width:12%">' +
-    '<col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:11%"><col style="width:13%">' +
+    (showTick ? '<col style="width:44px">' : '') +
+    '<col style="width:11%"><col style="width:12%"><col style="width:19%"><col style="width:12%">' +
+    '<col style="width:7%"><col style="width:9%"><col style="width:7%"><col style="width:11%"><col style="width:12%">' +
     '</colgroup>';
+  if (typeof p3SyncRegisterCTA === 'function') p3SyncRegisterCTA(canRegister && !p3SumSelMode);
   setView('<div class="reg p3-sum">' +
     '<div class="reg-tools" role="toolbar" aria-label="Item code tools" style="position:relative">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" id="p3q" aria-label="Search item codes" placeholder="Search code, description, requestor…" value="' + esc(p3s2.q) + '">' +
     (p3s2.q ? '<button type="button" class="fb-clear-x" id="p3qX" aria-label="Clear search" title="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
+    (typeof p3SumTabsHTML === 'function' ? p3SumTabsHTML('icms') : '') +
     '<div style="position:relative">' +
     fpBtnHTML({ id: 'p3SumFilterBtn', count: fCount, onclick: 'toggleP3SumFilter()', label: 'Filter item codes' }) +
     '<div id="p3SumFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
@@ -352,14 +418,15 @@ function renderSummary() {
     (canRegister ? '<select class="fb-sel" id="p3fNotIn" aria-label="Show"><option value="">All item codes</option>' + mine.map(m => '<option value="' + esc(m) + '"' + (p3s2.notIn === m ? ' selected' : '') + '>Not yet in ' + esc(m) + '</option>').join('') + '</select>' : '') +
     '</div>' +
     '<div id="p3SumChips" class="fp-chips-slot">' + p3SumChipsHTML() + '</div>' +
+    (canRegister && p3SumSelMode ? '<div id="p3SumSelBar" class="fp-chips-slot">' + p3SumSelBarHTML(mine) + '</div>' : '') +
     (strip ? '<div class="p3-sum-strip">' + strip + '</div>' : '') +
     banner +
     '<div class="reg-frame">' +
-    '<div class="p3-sum-head"><table class="reg-table p3-sum-tbl' + (canRegister ? ' has-tick' : '') + '">' + colGroup + '<thead><tr>' +
-    (canRegister ? '<th class="p3-tick"><input type="checkbox" id="p3SelAll"' + (allOn ? ' checked' : '') + (selectable.length ? '' : ' disabled') + ' aria-label="Select all"></th>' : '') +
+    '<div class="p3-sum-head"><table class="reg-table p3-sum-tbl' + (showTick ? ' has-tick selecting' : '') + '">' + colGroup + '<thead><tr>' +
+    (showTick ? '<th class="p3-tick"><input type="checkbox" id="p3SelAll"' + (allOn ? ' checked' : '') + (selectable.length ? '' : ' disabled') + ' aria-label="Select all"></th>' : '') +
     '<th class="p3-col-code">Item code</th><th>Item category code</th><th>SKU description 1</th><th>Description 2</th><th>Base UOM</th><th>Purchase UOM</th><th>Sales UOM</th><th>Requestor</th><th>Registered in</th>' +
     '</tr></thead></table></div>' +
-    '<div class="p3-sum-body"><table class="reg-table p3-sum-tbl' + (canRegister ? ' has-tick' : '') + '">' + colGroup + '<tbody>' +
+    '<div class="p3-sum-body"><table class="reg-table p3-sum-tbl' + (showTick ? ' has-tick selecting' : '') + '">' + colGroup + '<tbody>' +
     (rows || '<tr><td colspan="' + cols + '"><div class="empty">No item code matches. Clear the search or filter to see all codes.</div></td></tr>') +
     '</tbody></table></div></div>' +
     '<div class="reg-foot">' + regFootHTML({ total: list.length, page: p3s2.page, per: p3s2.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3s2.page', perVar: 'p3s2.per', render: 'renderSummary()' }) + '</div>' +
@@ -382,24 +449,30 @@ function renderSummary() {
   if (fNotIn) fNotIn.onchange = e => { p3s2.notIn = e.target.value; p3s2.page = 1; renderSummary(); };
   renderP3SumFilterPop();
   document.querySelectorAll('[data-p3view]').forEach(b => b.onclick = () => p3OpenItemDetails(b.dataset.p3view));
+  document.querySelectorAll('[data-p3viewrow]').forEach(tr => tr.onclick = () => p3OpenItemDetails(tr.dataset.p3viewrow));
   document.querySelectorAll('[data-p3reg]').forEach(b => b.onclick = () => p3OpenRegisteredIn(b.dataset.p3reg));
-  document.querySelectorAll('[data-p3s]').forEach(cb => cb.onchange = () => { if (cb.checked) p3s2.sel.add(cb.dataset.p3s); else p3s2.sel.delete(cb.dataset.p3s); renderSummary(); });
+  document.querySelectorAll('[data-p3s]').forEach(cb => cb.onchange = () => { if (cb.checked) p3s2.sel.add(cb.dataset.p3s); else p3s2.sel.delete(cb.dataset.p3s); p3SumSyncSelUI(mine); });
+  document.querySelectorAll('[data-p3sumrow]').forEach(tr => tr.onclick = () => { const c = tr.dataset.p3sumrow; if (p3s2.sel.has(c)) p3s2.sel.delete(c); else p3s2.sel.add(c); p3SumSyncSelUI(mine); });
   const selAll = document.getElementById('p3SelAll');
-  if (selAll) selAll.onchange = e => { document.querySelectorAll('[data-p3s]:not(:disabled)').forEach(cb => { if (e.target.checked) p3s2.sel.add(cb.dataset.p3s); else p3s2.sel.delete(cb.dataset.p3s); }); renderSummary(); };
-  const clr = document.getElementById('p3Clr');
-  if (clr) clr.onclick = () => { p3s2.sel.clear(); renderSummary(); };
+  if (selAll) {
+    selAll.indeterminate = pageSel > 0 && pageSel < selectable.length;
+    selAll.onchange = e => { document.querySelectorAll('[data-p3s]:not(:disabled)').forEach(cb => { if (e.target.checked) p3s2.sel.add(cb.dataset.p3s); else p3s2.sel.delete(cb.dataset.p3s); }); p3SumSyncSelUI(mine); };
+  }
+  const cancelSel = document.getElementById('p3CancelSel');
+  if (cancelSel) cancelSel.onclick = p3SumCancelSelect;
   const bx = document.getElementById('p3BatchX');
   if (bx) bx.onclick = () => { p3s2.batch = null; renderSummary(); };
   const takeGo = document.getElementById('p3TakeGo');
   if (takeGo) takeGo.onclick = () => {
     p3tk.targets = new Set(mine.length === 1 ? mine : [...p3tk.targets].filter(m => mine.includes(m)));
-    p3tk.open = !p3tk.targets.size; p3tk.q = ''; p3tk.row = '';
+    p3tk.open = false; p3tk.q = ''; p3tk.row = null;
     p3OpenTakeDialog(mine);
   };
   const myBC = document.getElementById('p3MyBCs');
   if (myBC) myBC.onclick = p3OpenMyBCs;
   const qX = document.getElementById('p3qX');
   if (qX) qX.onclick = () => { p3s2.q = ''; p3s2.page = 1; renderSummary(); };
+  if (typeof p3BindSumTabs === 'function') p3BindSumTabs();
 }
 
 function p3OpenRegisteredIn(code) {
@@ -444,9 +517,9 @@ function p3OpenItemDetails(code) {
   const seriesLabel = ser === 1 ? 'Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware' : 'Finished Goods, OEM/Trading Equipment, Consumables';
   const d = v => (v == null || v === '' ? '<span class="p3-null">—</span>' : esc(v));
   const sec = (title, fields) => p3Sec(esc(title), '<dl class="p3-icd-grid">' + fields.map(([k, v]) => '<div><dt>' + esc(k) + '</dt><dd>' + d(v) + '</dd></div>').join('') + '</dl>');
-  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('barcode') + '<div><div class="mt">Item Code Details</div><div class="ms" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="p3-flag code">' + esc(code) + '</span><span class="p3-flag owner">' + esc(seriesLabel) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('barcode') + '<div><div class="mt">Item Code Details</div><div class="ms" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="p3-flag code">' + copyableHTML(esc(code), code, 'item code') + '</span><span class="p3-flag owner">' + esc(seriesLabel) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body p3-msecs" style="max-height:68vh;overflow-y:auto">' +
-    p3Sec('Request', '<dl class="p3-icd-grid"><div><dt>Request</dt><dd>' + esc(p3ReqNoFor(code)) + '</dd></div><div><dt>Status</dt><dd>' + p3Pill('created') + '</dd></div><div><dt>Site</dt><dd>' + esc(it.site) + '</dd></div><div><dt>Entity</dt><dd>' + (P3_SITE_ENTITY_ID[it.site] || '—') + '</dd></div><div><dt>Requestor</dt><dd>' + esc(it.req) + '</dd></div><div><dt>Request date</dt><dd>' + (P3_FIRST_CREATED[code] || '02 Dec 2026') + '</dd></div></dl>') +
+    p3Sec('Request', '<dl class="p3-icd-grid"><div><dt>Request</dt><dd>' + copyableHTML(esc(p3ReqNoFor(code)), p3ReqNoFor(code), 'request no.') + '</dd></div><div><dt>Status</dt><dd>' + p3Pill('created') + '</dd></div><div><dt>Site</dt><dd>' + esc(it.site) + '</dd></div><div><dt>Entity</dt><dd>' + (P3_SITE_ENTITY_ID[it.site] || '—') + '</dd></div><div><dt>Requestor</dt><dd>' + esc(it.req) + '</dd></div><div><dt>Request date</dt><dd>' + (P3_FIRST_CREATED[code] || '02 Dec 2026') + '</dd></div></dl>') +
     p3IcdSections(it).map(([t, f]) => sec(t, f)).join('') +
     '</div><div class="modal-foot"><button type="button" class="btn btn-primary" onclick="p3OpenRequestFromItem(\'' + esc(code) + '\')">Open Request ' + ic('arrowupright', 14) + '</button></div></div>');
 }
@@ -554,7 +627,7 @@ function p3TakePlan() {
   return { rows, tg, nw: sum(r => r.nw), linked: sum(r => r.linked.length), conflict: sum(r => r.conflict.length), skipped: sum(r => r.skipRows.length), already: sum(r => r.already.length) };
 }
 
-function p3OpenTakeDialog(mine) {
+function p3OpenTakeDialog(mine, onlyPicker) {
   mine = mine || (p3MyBCs() || P3_ENTITIES.filter(e => e.conn === 'connected').map(e => e.code));
   const P = p3TakePlan(), n = p3s2.sel.size;
   const sel = [...p3tk.targets], codes = [...p3s2.sel];
@@ -562,53 +635,111 @@ function p3OpenTakeDialog(mine) {
   const usable = mine.filter(m => (p3EntityOf(m) || {}).conn === 'connected');
   const allOn = usable.length && usable.every(m => p3tk.targets.has(m));
   const tags = sel.slice(0, 3).map(m => '<span class="p3-flag sel">' + esc(m) + '</span>').join('') + (sel.length > 3 ? '<span class="p3-flag">+' + (sel.length - 3) + '</span>' : '');
-  const picker = '<div class="field"><label>Register in <span class="req">*</span></label>' +
-    '<button type="button" class="p3-msel" id="p3PkBtn"><span class="tags">' + (tags || '<span class="ph">Choose one or more BCs</span>') + '</span><span class="cnt">' + sel.length + ' of ' + mine.length + ' selected</span>' + ic(p3tk.open ? 'chevup' : 'chev', 16) + '</button>' +
+  const pickerInner = '<label>Register in <span class="req">*</span></label>' +
+    '<button type="button" class="p3-msel' + (p3tk.open ? ' focus' : '') + '" id="p3PkBtn" style="width:100%" aria-expanded="' + p3tk.open + '"><span class="tags">' + (tags || '<span class="ph">Choose one or more BCs</span>') + '</span><span class="cnt">' + sel.length + ' of ' + mine.length + ' selected</span>' + ic(p3tk.open ? 'chevup' : 'chev', 16) + '</button>' +
     (p3tk.open ? '<div class="p3-drop"><div class="p3-dsearch">' + ic('search', 16) + '<input id="p3PkQ" type="search" placeholder="Search entity or legal company…" value="' + esc(p3tk.q) + '"></div>' +
       (p3tk.q ? '' : '<label class="p3-drow head"><input type="checkbox" id="p3PkAll"' + (allOn ? ' checked' : '') + '><b>Select all</b><span class="dmeta">' + sel.length + ' selected</span></label>') +
       '<div class="p3-dlist">' + (shown.map(m => {
         const e = p3EntityOf(m) || {}, off = e.conn !== 'connected';
         const hasAll = codes.length && codes.every(c => (P3_ITEMS.find(i => i.code === c) || {}).site === m || p3HeldIn(c).some(r => r.to === m));
         return '<label class="p3-drow' + (off ? ' off' : '') + '"><input type="checkbox" data-p3pk="' + esc(m) + '"' + (p3tk.targets.has(m) ? ' checked' : '') + (off ? ' disabled' : '') + '><span class="nm"><b>' + esc(m) + '</b><small>' + esc(e.company || '') + '</small></span><span class="dmeta' + (off ? ' err' : '') + '">' + (off ? "Can't connect right now" : hasAll ? 'Already has all ' + codes.length + ' codes' : '') + '</span></label>';
-      }).join('') || '<div class="p3-drow">No entity matches.</div>') + '</div></div>' : '') + '</div>';
+      }).join('') || '<div class="p3-drow">No entity matches.</div>') + '</div></div>' : '');
 
-  const body = !P.tg.length ? '<div class="empty">Choose one or more BCs above to see what will be created in each.</div>' :
-    '<div class="p3-facts"><div><b>' + P.nw + '</b><span>To create</span></div><div><b>' + P.linked + '</b><span>Link only</span></div><div><b class="' + (P.skipped ? 'warn' : '') + '">' + P.skipped + '</b><span>Skipped fields</span></div><div><b class="' + (P.conflict ? 'err' : '') + '">' + P.conflict + '</b><span>Code conflict</span></div><div><b class="mute">' + P.already + '</b><span>Already there</span></div></div>' +
-    '<div class="p3-tbl-scroll"><table class="p3-tbl"><thead><tr><th>Item code</th><th>Description</th><th>Remark</th><th></th></tr></thead><tbody>' +
-    P.rows.filter(r => r.nw || r.linked.length || r.conflict.length).map(r => {
-      const open = p3tk.row === r.it.code, skN = r.skipRows.length;
-      const ps = [
-        r.conflict.length ? p3Pill('conflict', r.conflict.length + ' code conflict') : '',
-        skN ? p3Pill('partial', skN + ' field' + (skN > 1 ? 's' : '') + ' skipped') : '',
-        r.linked.length ? p3Pill('none', r.linked.length + ' link only') : ''
-      ].filter(Boolean);
-      const grp = (cls, icon, title, count, inner) => '<section class="p3-g ' + cls + '"><div class="p3-gh">' + ic(icon, 14) + '<b>' + title + '</b><span class="gc">' + count + ' BC' + (count > 1 ? 's' : '') + '</span></div>' + inner + '</section>';
-      const flags = xs => '<div class="p3-flags">' + xs.map(b => '<span class="p3-flag">' + esc(b) + '</span>').join('') + '</div>';
-      return '<tr class="' + (open ? 'picked' : '') + '"><td><span class="p3-no">' + esc(r.it.code) + '</span></td><td class="wrap-cell">' + esc(r.it.d1) + '</td>' +
-        '<td>' + (ps.length ? '<div style="display:flex;flex-direction:column;gap:4px">' + ps.join('') + '</div>' : '<span class="p3-null">—</span>') + '</td>' +
-        '<td><button type="button" class="icon-btn" data-p3row="' + esc(r.it.code) + '">' + ic(open ? 'chevup' : 'chev', 16) + '</button></td></tr>' +
-        (open ? '<tr><td colspan="4" style="background:var(--muted)"><div class="p3-grp3">' +
-          (r.conflict.length ? grp('bad', 'xc', 'Code used by a different item, not sent', r.conflict.length, '<table class="p3-sk"><thead><tr><th>Entity / site</th><th>In that BC</th><th>In ICMS</th></tr></thead><tbody>' + r.conflict.map(c => '<tr><td>' + esc(c.bc) + '</td><td>' + esc(c.desc) + '</td><td>' + esc(r.it.d1) + '</td></tr>').join('') + '</tbody></table>') : '') +
-          (r.skipped.length ? grp('w', 'alert', 'Created, fields skipped', r.skipped.length, '<table class="p3-sk"><thead><tr><th>Entity / site</th><th>Field</th><th>Value</th><th>Reason</th></tr></thead><tbody>' + r.skipRows.map(x => '<tr><td>' + esc(x.bc) + '</td><td>' + esc(x.field) + '</td><td class="p3-mono">' + esc(x.value) + '</td><td>' + esc(x.reason) + '</td></tr>').join('') + '</tbody></table>') : '') +
-          (r.linked.length ? grp('ok', 'link', 'Already in BC, linked (nothing sent)', r.linked.length, flags(r.linked)) : '') +
-          (r.clean.length ? grp('ok', 'check', 'Created with all fields', r.clean.length, flags(r.clean)) : '') +
-          (r.already.length ? grp('', 'minuscircle', 'Already there, left out', r.already.length, flags(r.already)) : '') +
-          '</div></td></tr>' : '');
-    }).join('') + '</tbody></table></div>';
+  const existingModal = document.getElementById('p3TakeModal');
+  if (onlyPicker === 'sync' && existingModal) {
+    const tagsEl = document.querySelector('#p3PkBtn .tags');
+    const cntEl = document.querySelector('#p3PkBtn .cnt');
+    const allMeta = document.querySelector('#p3PkField .p3-drow.head .dmeta');
+    const allCb = document.getElementById('p3PkAll');
+    if (tagsEl) tagsEl.innerHTML = tags || '<span class="ph">Choose one or more BCs</span>';
+    if (cntEl) cntEl.textContent = sel.length + ' of ' + mine.length + ' selected';
+    if (allMeta) allMeta.textContent = sel.length + ' selected';
+    if (allCb) {
+      allCb.checked = !!allOn;
+      allCb.indeterminate = sel.length > 0 && !allOn;
+    }
+    document.querySelectorAll('[data-p3pk]').forEach(cb => { cb.checked = p3tk.targets.has(cb.dataset.p3pk); });
+  } else if (onlyPicker && existingModal) {
+    const f = document.getElementById('p3PkField');
+    if (f) f.innerHTML = pickerInner;
+  }
+  if (onlyPicker !== true) {
+    const shownRows = P.rows.filter(r => r.nw || r.linked.length || r.conflict.length);
+    if (p3tk.row === null && shownRows.length === 1) p3tk.row = shownRows[0].it.code;
+    const body = !P.tg.length ? '<div class="p3-take-empty"><b>Choose where to register</b><span>Pick one or more BCs above to see what will be created in each.</span></div>' :
+      '<div class="p3-take-facts">' +
+      '<div tabindex="0" data-ftip="Not in BC yet; item will be created (arrives Blocked)"><b>' + P.nw + '</b><span>To create</span></div>' +
+      '<div tabindex="0" data-ftip="same code and description already there, nothing sent"><b>' + P.linked + '</b><span>Link only</span></div>' +
+      '<div tabindex="0" data-ftip="Created, but some fields not in BC list were skipped"><b class="' + (P.skipped ? 'warn' : '') + '">' + P.skipped + '</b><span>Skipped fields</span></div>' +
+      '<div tabindex="0" data-ftip="BC uses this code for a different item, nothing sent"><b class="' + (P.conflict ? 'err' : '') + '">' + P.conflict + '</b><span>Code conflict</span></div>' +
+      '<div tabindex="0" data-ftip="Already registered via ICMS or at its first site"><b class="mute">' + P.already + '</b><span>Already there</span></div>' +
+      '</div>' +
+      '<div class="p3-tbl-scroll"><table class="p3-tbl"><thead><tr><th>Item code</th><th>Description</th><th>Remark</th><th></th></tr></thead><tbody>' +
+      shownRows.map(r => {
+        const open = p3tk.row === r.it.code, skN = r.skipRows.length;
+        const ps = [
+          r.conflict.length ? p3Pill('conflict', r.conflict.length + ' code conflict') : '',
+          skN ? p3Pill('partial', skN + ' field' + (skN > 1 ? 's' : '') + ' skipped') : '',
+          r.linked.length ? p3Pill('none', r.linked.length + ' link only') : ''
+        ].filter(Boolean);
+        const grp = (cls, icon, title, count, inner) => '<section class="p3-tgrp ' + cls + '"><div class="p3-tgh"><b>' + title + '</b><span class="gc"> · ' + count + ' BC' + (count > 1 ? 's' : '') + '</span></div>' + inner + '</section>';
+        const flags = xs => '<div class="p3-flags">' + xs.map(b => '<span class="p3-flag">' + esc(b) + '</span>').join('') + '</div>';
+        return '<tr class="p3-trow"><td><span class="p3-tcode">' + esc(r.it.code) + '</span></td><td class="wrap-cell">' + esc(r.it.d1) + '</td>' +
+          '<td>' + (ps.length ? '<div style="display:flex;flex-direction:column;gap:4px">' + ps.join('') + '</div>' : '<span class="p3-null">—</span>') + '</td>' +
+          '<td style="text-align:right"><button type="button" class="p3-tchev" data-p3row="' + esc(r.it.code) + '" aria-expanded="' + open + '">' + ic(open ? 'chevup' : 'chev', 16) + '</button></td></tr>' +
+          (open ? '<tr class="p3-tdet"><td colspan="4"><div class="p3-tgrp-list">' +
+            (r.conflict.length ? grp('bad', 'xc', 'Code used by a different item, not sent', r.conflict.length, '<table class="p3-sk"><thead><tr><th>Entity / site</th><th>In that BC</th><th>In ICMS</th></tr></thead><tbody>' + r.conflict.map(c => '<tr><td>' + esc(c.bc) + '</td><td>' + esc(c.desc) + '</td><td>' + esc(r.it.d1) + '</td></tr>').join('') + '</tbody></table>') : '') +
+            (r.skipped.length ? grp('w', 'alert', 'Created, fields skipped', r.skipped.length, '<table class="p3-sk"><thead><tr><th>Entity / site</th><th>Field</th><th>Value</th><th>Reason</th></tr></thead><tbody>' + r.skipRows.map(x => '<tr><td>' + esc(x.bc) + '</td><td>' + esc(x.field) + '</td><td class="p3-mono">' + esc(x.value) + '</td><td>' + esc(x.reason) + '</td></tr>').join('') + '</tbody></table>') : '') +
+            (r.linked.length ? grp('ok', 'link', 'Already in BC, linked (nothing sent)', r.linked.length, flags(r.linked)) : '') +
+            (r.clean.length ? grp('ok', 'check', 'Created with all fields', r.clean.length, flags(r.clean)) : '') +
+            (r.already.length ? grp('', 'minuscircle', 'Already there, left out', r.already.length, flags(r.already)) : '') +
+            '</div></td></tr>' : '');
+      }).join('') + '</tbody></table></div>';
 
-  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('database') + '<div class="mt">Register ' + n + ' item code' + (n > 1 ? 's' : '') + '</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body" style="max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px">' + picker + body + '</div>' +
-    '<div class="modal-foot" style="justify-content:space-between;gap:12px"><span style="font-size:var(--fs-help);color:var(--fg-3)">' + ic('lock', 13) + ' Items arrive <b>Blocked</b> in each BC. Unblock them in BC after review.</span>' +
-    '<div style="display:flex;gap:8px"><button type="button" class="btn" onclick="closeModal()">Cancel</button>' +
-    '<button type="button" class="btn btn-primary" id="p3TmGo"' + (P.nw + P.linked ? '' : ' disabled') + '>' + (P.tg.length ? 'Register ' + (P.nw + P.linked) + ' in ' + P.tg.length + ' BC' + (P.tg.length > 1 ? 's' : '') : 'Register') + '</button></div></div></div>');
+    const regN = P.nw + P.linked;
+    const footHTML = '<div class="p3-take-fnote">' + ic('lock', 13) + '<div><span><b>Blocked</b> on arrival in each BC. Unblock them in BC after review.</span>' + (P.tg.length ? '<span>' + regN + ' registration' + (regN !== 1 ? 's' : '') + ' (' + n + ' code' + (n !== 1 ? 's' : '') + ' × ' + P.tg.length + ' BC' + (P.tg.length > 1 ? 's' : '') + ')</span>' : '') + '</div></div>' +
+      '<div style="display:flex;gap:8px;flex-shrink:0"><button type="button" class="btn" onclick="closeModal()">Cancel</button>' +
+      '<button type="button" class="btn btn-primary" id="p3TmGo"' + (regN ? '' : ' disabled') + '>' + (P.tg.length ? 'Register in ' + P.tg.length + ' BC' + (P.tg.length > 1 ? 's' : '') : 'Register') + '</button></div>';
 
-  document.getElementById('p3PkBtn').onclick = () => { p3tk.open = !p3tk.open; p3OpenTakeDialog(mine); };
+    if (existingModal) {
+      if (onlyPicker !== 'sync' && onlyPicker !== 'body') {
+        const f = document.getElementById('p3PkField');
+        if (f) f.innerHTML = pickerInner;
+      }
+      const bEl = document.getElementById('p3TakeBody');
+      if (bEl) bEl.innerHTML = body;
+      const ft = document.getElementById('p3TakeFoot');
+      if (ft) ft.innerHTML = footHTML;
+    } else {
+      openModal('<div class="modal wide" id="p3TakeModal"><div class="modal-head"><div class="mt">Register ' + n + ' item code' + (n > 1 ? 's' : '') + '</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+        '<div class="modal-body" style="max-height:66vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px">' +
+        '<div class="field" id="p3PkField" style="position:relative">' + pickerInner + '</div>' +
+        '<div id="p3TakeBody">' + body + '</div></div>' +
+        '<div class="modal-foot" id="p3TakeFoot" style="justify-content:space-between;gap:12px">' + footHTML + '</div></div>');
+    }
+  }
+
+  document.getElementById('p3PkBtn').onclick = () => { p3tk.open = !p3tk.open; p3OpenTakeDialog(mine, true); };
+  if (window._p3PkOutside) { document.removeEventListener('mousedown', window._p3PkOutside, true); window._p3PkOutside = null; }
+  if (p3tk.open) {
+    window._p3PkOutside = e => {
+      const f = document.getElementById('p3PkField');
+      if (!f) { document.removeEventListener('mousedown', window._p3PkOutside, true); window._p3PkOutside = null; return; }
+      if (!f.contains(e.target)) {
+        p3tk.open = false;
+        document.removeEventListener('mousedown', window._p3PkOutside, true);
+        window._p3PkOutside = null;
+        p3OpenTakeDialog(mine, true);
+      }
+    };
+    document.addEventListener('mousedown', window._p3PkOutside, true);
+  }
   const pkQ = document.getElementById('p3PkQ');
-  if (pkQ) pkQ.oninput = e => { p3tk.q = e.target.value; p3OpenTakeDialog(mine); const el = document.getElementById('p3PkQ'); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) { } } };
+  if (pkQ) pkQ.oninput = e => { p3tk.q = e.target.value; p3OpenTakeDialog(mine, true); const el = document.getElementById('p3PkQ'); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) { } } };
   const pkAll = document.getElementById('p3PkAll');
-  if (pkAll) pkAll.onchange = e => { usable.forEach(m => { if (e.target.checked) p3tk.targets.add(m); else p3tk.targets.delete(m); }); p3OpenTakeDialog(mine); };
-  document.querySelectorAll('[data-p3pk]').forEach(cb => cb.onchange = () => { if (cb.checked) p3tk.targets.add(cb.dataset.p3pk); else p3tk.targets.delete(cb.dataset.p3pk); p3OpenTakeDialog(mine); });
-  document.querySelectorAll('[data-p3row]').forEach(b => b.onclick = () => { p3tk.row = p3tk.row === b.dataset.p3row ? '' : b.dataset.p3row; p3OpenTakeDialog(mine); });
+  if (pkAll) pkAll.onchange = e => { usable.forEach(m => { if (e.target.checked) p3tk.targets.add(m); else p3tk.targets.delete(m); }); p3OpenTakeDialog(mine, 'sync'); };
+  document.querySelectorAll('[data-p3pk]').forEach(cb => cb.onchange = () => { if (cb.checked) p3tk.targets.add(cb.dataset.p3pk); else p3tk.targets.delete(cb.dataset.p3pk); p3OpenTakeDialog(mine, 'sync'); });
+  document.querySelectorAll('[data-p3row]').forEach(b => b.onclick = () => { p3tk.row = p3tk.row === b.dataset.p3row ? '' : b.dataset.p3row; p3OpenTakeDialog(mine, 'body'); });
   document.getElementById('p3TmGo').onclick = () => {
     const P2 = p3TakePlan(), me = (ROLE_INFO[ROLE] || {}).name || 'Admin';
     const batch = { total: 0, done: 0, bcs: P2.tg.length, res: { ok: 0, partial: 0, fail: 0, conflict: 0 }, pending: [] };
@@ -622,7 +753,7 @@ function p3OpenTakeDialog(mine) {
       r.conflict.forEach(c => { put({ code: r.it.code, from: r.it.site, to: c.bc, how: 'pull', pic: me, at: p3Stamp(), st: 'conflict', bcDesc: c.desc, skip: [] }); batch.total++; batch.done++; batch.res.conflict++; });
       [...r.clean, ...r.skipped].forEach(b => { batch.pending.push(put({ code: r.it.code, from: r.it.site, to: b, how: 'pull', pic: me, at: p3Stamp(), st: 'wait', skip: [] })); batch.total++; });
     });
-    p3s2.sel.clear(); p3tk.open = false; p3tk.row = ''; closeModal();
+    p3s2.sel.clear(); p3SumSelMode = false; p3tk.open = false; p3tk.row = ''; closeModal();
     p3s2.batch = batch;
     toast(batch.total + ' registration' + (batch.total > 1 ? 's' : '') + ' sending to ' + batch.bcs + ' BC' + (batch.bcs > 1 ? 's' : ''));
     renderSummary();
@@ -663,13 +794,28 @@ function p3RegScope() {
 }
 function p3RegFilterOpts(cat) {
   const { mine, scope } = p3RegScope();
-  if (cat === 'Status') return [['ok', 'In sync'], ['partial', 'Fields skipped'], ['fail', 'Failed'], ['conflict', 'Code conflict'], ['wait', 'Sending']].filter(([k]) => scope.some(r => r.st === k) || (p3RegApplied.Status || []).includes(k));
-  if (cat === 'From') return P3_SITES.map(s => [s.code, s.code]);
+  if (cat === 'Status') return [
+    ['ok', 'In sync', 'All fields sent and accepted by BC'],
+    ['partial', 'Fields skipped', 'Created in BC, some fields were skipped'],
+    ['fail', 'Failed', 'BC refused the item; nothing created'],
+    ['conflict', 'Code conflict', 'BC uses this code for a different item'],
+    ['wait', 'Sending', 'Sending to Business Central']
+  ].filter(([k]) => scope.some(r => r.st === k) || (p3RegApplied.Status || []).includes(k));
+  if (cat === 'From') return P3_SITES.map(s => [s.code, s.code, 'Site · ' + s.company]);
   if (cat === 'To') {
-    const toOpts = mine ? [...new Set(scope.map(r => r.to))].sort() : [...P3_SITES.map(s => s.code), ...P3_ENTITIES.map(e => e.code)];
-    return toOpts.map(v => [v, v]);
+    const toOpts = mine ? [...new Set(scope.map(r => r.to))].sort() : [...P3_SITES.map(s => s.code), ...P3_ENTITIES.map(e => e.code).sort()];
+    return toOpts.map(v => {
+      const s = P3_SITES.find(x => x.code === v);
+      if (s) return [v, v, 'Site · ' + s.company];
+      const e = P3_ENTITIES.find(x => x.code === v);
+      return [v, v, e ? e.country + ' · ' + e.company : 'Entity'];
+    });
   }
-  if (cat === 'Method') return [['push', P3_HOW.push], ['pull', P3_HOW.pull], ['found', P3_HOW.found]];
+  if (cat === 'Method') return [
+    ['push', P3_HOW.push, 'Sent from Request Details by site BC Admin'],
+    ['pull', P3_HOW.pull, 'Registered from Item Code Summary by Entity Admin'],
+    ['found', P3_HOW.found, 'Already in that BC with matching description']
+  ];
   return [];
 }
 function toggleP3RegFilter() {
@@ -693,8 +839,10 @@ function renderP3RegFilterPop() {
   const btn = document.getElementById('p3RegFilterBtn'); if (btn) { btn.classList.toggle('open', p3RegFilterOpen); btn.setAttribute('aria-expanded', p3RegFilterOpen); }
   pop.classList.toggle('open', p3RegFilterOpen);
   if (!p3RegFilterOpen) { pop.innerHTML = ''; return; }
-  pop.innerHTML = fpPopHTML({ cats: P3_REG_CATS, cat: p3RegFilterCat, draft: p3RegDraftF, opts: p3RegFilterOpts,
-    fn: { cat: 'setP3RegFilterCat', toggle: 'toggleP3RegFilterVal', apply: 'applyP3RegFilter', reset: 'resetP3RegFilter' } });
+  pop.innerHTML = fpPopHTML({
+    cats: P3_REG_CATS, cat: p3RegFilterCat, draft: p3RegDraftF, opts: p3RegFilterOpts,
+    fn: { cat: 'setP3RegFilterCat', toggle: 'toggleP3RegFilterVal', apply: 'applyP3RegFilter', reset: 'resetP3RegFilter' }
+  });
 }
 
 function renderRegistrations() {
@@ -732,14 +880,14 @@ function renderRegistrations() {
     (rows.length ? rows.map(r => {
       const it = P3_ITEMS.find(i => i.code === r.code), ix = P3_REGS.indexOf(r);
       const canOpenFields = canFields && r.st !== 'fail' && r.st !== 'conflict';
-      const codeHtml = canOpenFields
+      const codeHtml = copyableHTML(canOpenFields
         ? '<button type="button" class="p3-code-link" data-p3fields="' + ix + '">' + esc(r.code) + '</button>'
-        : '<span class="p3-no">' + esc(r.code) + '</span>';
-      return '<tr><td class="p3-col-code">' + codeHtml + '</td><td class="wrap-cell">' + esc(it ? it.d1 : '') + '</td>' +
+        : '<span class="p3-no">' + esc(r.code) + '</span>', r.code, 'item code');
+      return '<tr' + (canOpenFields ? ' class="clickable" data-p3fieldsrow="' + ix + '" title="View fields sent to ' + esc(r.to) + ' BC"' : '') + '><td class="p3-col-code">' + codeHtml + '</td><td class="wrap-cell">' + esc(it ? it.d1 : '') + '</td>' +
         '<td><span class="p3-route">' + esc(r.from) + ic('aright', 14) + esc(r.to) + '</span></td>' +
         '<td class="nowrap">' + esc(P3_HOW[r.how]) + '</td><td>' + esc(r.pic) + '</td><td>' + p3Pill(r.st) + '</td>' +
         '<td><div class="p3-acts">' +
-        '<button type="button" class="icon-btn" title="History" aria-label="History" data-p3hist="' + ix + '">' + ic('history', 16) + '</button></div></td></tr>';
+        '<button type="button" class="icon-btn" title="History" aria-label="History" data-p3hist="' + ix + '" onclick="event.stopPropagation()">' + ic('history', 16) + '</button></div></td></tr>';
     }).join('') : '<tr><td colspan="7"><div class="empty">No registration matches. Clear the search or reset the filters.</div></td></tr>') +
     '</tbody></table></div>' +
     '<div class="reg-foot">' + regFootHTML({ total: list.length, page: p3s3.page, per: p3s3.per, sizes: [10, 20, 50], unit: 'registration', pageVar: 'p3s3.page', perVar: 'p3s3.per', render: 'renderRegistrations()' }) + '</div>' +
@@ -753,7 +901,8 @@ function renderRegistrations() {
   const exp = document.getElementById('p3ExportReg');
   if (exp) exp.onclick = () => toast('Exported ' + list.length + ' registration' + (list.length === 1 ? '' : 's'));
   document.querySelectorAll('[data-p3hist]').forEach(b => b.onclick = () => p3OpenHistory(+b.dataset.p3hist));
-  document.querySelectorAll('[data-p3fields]').forEach(b => b.onclick = () => p3OpenFields(+b.dataset.p3fields));
+  document.querySelectorAll('[data-p3fields]').forEach(b => b.onclick = e => { e.stopPropagation(); p3OpenFields(+b.dataset.p3fields); });
+  document.querySelectorAll('[data-p3fieldsrow]').forEach(tr => tr.onclick = () => p3OpenFields(+tr.dataset.p3fieldsrow));
 }
 
 function p3OpenFields(ix) {
@@ -771,9 +920,9 @@ function p3OpenFields(ix) {
   const sentAt = last ? last.meta : r.at;
   const tgt = p3EntityOf(r.to) || {};
   const sk = r.skip || [];
-  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('send') + '<div><div class="mt">Fields sent to ' + esc(r.to) + ' BC</div><div class="ms" style="display:flex;gap:6px;margin-top:4px"><span class="p3-flag owner">' + esc(r.code) + '</span><span class="p3-flag">' + esc(r.from) + ' → ' + esc(r.to) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('send') + '<div><div class="mt">Fields sent to ' + esc(r.to) + ' BC</div><div class="ms" style="display:flex;gap:6px;margin-top:4px"><span class="p3-flag owner">' + copyableHTML(esc(r.code), r.code, 'item code') + '</span><span class="p3-flag">' + esc(r.from) + ' → ' + esc(r.to) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body p3-msecs" style="max-height:68vh;overflow-y:auto">' +
-    p3Sec('Registration', '<dl class="p3-icd-grid"><div><dt>Item code</dt><dd>' + esc(r.code) + '</dd></div><div><dt>From → To</dt><dd>' + esc(r.from) + ' → ' + esc(r.to) + '</dd></div><div><dt>Status</dt><dd>' + p3Pill(r.st) + '</dd></div><div><dt>Last sent</dt><dd>' + esc(sentAt) + '</dd></div><div><dt>Sent by</dt><dd>' + esc(last ? ((ROLE_INFO[ROLE] || {}).name || r.pic) : r.pic) + ' · ' + esc(P3_HOW[r.how]) + '</dd></div><div><dt>BC company</dt><dd class="p3-mono">' + esc(tgt.bc || (P3_SITE_ENTITY_ID[r.to] ? P3_SITE_ENTITY_ID[r.to] + ' (site BC)' : '—')) + '</dd></div></dl>') +
+    p3Sec('Registration', '<dl class="p3-icd-grid"><div><dt>Item code</dt><dd>' + copyableHTML(esc(r.code), r.code, 'item code') + '</dd></div><div><dt>From → To</dt><dd>' + esc(r.from) + ' → ' + esc(r.to) + '</dd></div><div><dt>Status</dt><dd>' + p3Pill(r.st) + '</dd></div><div><dt>Last sent</dt><dd>' + esc(sentAt) + '</dd></div><div><dt>Sent by</dt><dd>' + esc(last ? ((ROLE_INFO[ROLE] || {}).name || r.pic) : r.pic) + ' · ' + esc(P3_HOW[r.how]) + '</dd></div><div><dt>BC company</dt><dd class="p3-mono">' + esc(tgt.bc || (P3_SITE_ENTITY_ID[r.to] ? P3_SITE_ENTITY_ID[r.to] + ' (site BC)' : '—')) + '</dd></div></dl>') +
     (sk.length && r.st !== 'wait' ? '<div class="p3-callout">' + ic('alert', 16) + '<span><b>' + sk.length + ' field' + (sk.length > 1 ? 's' : '') + ' skipped</b> · ' + sk.map(s => esc(s.field)).join(', ') + '</span></div>' : '') +
     p3IcdSections(it).map(([t, f]) => sec(t, f)).join('') +
     '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
@@ -851,7 +1000,7 @@ function p3OpenHistory(ix, keepOpen) {
 }
 
 /* ════════ BC CONNECTIONS ════════ */
-const p3s5 = { tab: 'entities', q: '', page: 1, per: 10, testing: false, lastTest: '10/12/26 at 09:30' };
+const p3s5 = { tab: 'entities', q: '', page: 1, per: 10, testing: false, lastTest: '04/12/26 at 10:52' };
 const P3_DIRECTORY = { 'nur.aisyah@escolifesciences.com': 'Nur Aisyah', 'somchai.prasert@escolifesciences.com': 'Somchai Prasert', 'lim.weijie@escolifesciences.com': 'Lim Wei Jie', 'nguyen.thiha@escolifesciences.com': 'Nguyen Thi Ha', 'maria.santos@escolifesciences.com': 'Maria Santos' };
 const P3_NO_REGISTER = new Set(['maria.santos@escolifesciences.com', 'nguyen.thiha@escolifesciences.com']);
 const P3_ADDED = {};
@@ -874,8 +1023,9 @@ function renderEntities() {
 
   if (!ent) {
     setView('<div class="p3-wrap"><div class="p3-surface tabbed">' + tabs +
-      '<div class="empty" style="padding:36px"><b>BC Fields Link</b><div class="t-sub" style="margin-top:6px">Manages field mapping between ICMS and Business Central (moved here from Admin Panel).</div></div></div></div>');
+      '<div role="tabpanel" aria-label="BC Fields Link">' + (typeof p3ViewFields === 'function' ? p3ViewFields() : '') + '</div></div></div>');
     document.querySelectorAll('[data-p3tab5]').forEach(b => b.onclick = () => { p3s5.tab = b.dataset.p3tab5; renderEntities(); });
+    if (typeof p3BindFields === 'function') p3BindFields();
     return;
   }
 
@@ -953,7 +1103,7 @@ function p3OpenEntityDialog(e, keep) {
     p3ed.vals = { name: e ? e.code : '', co: e ? e.company : '', bc: e ? e.bc : '', env: e ? e.env : '', add: '' };
   }
   const v = p3ed.vals;
-  const companies = [...new Set([...P3_ENTITIES.map(x => x.bc), 'ESCO-PH-PROD', 'ESCO-AU-PROD', 'ESCO-KR-PROD'])].filter(Boolean).sort();
+  const companies = [...new Set([...P3_ENTITIES.map(x => x.bc), 'ESCO-PH-PROD', 'ESCO-AU-PROD', 'ESCO-KR-PROD', 'ESCO-MX-PROD', 'ESCO-CA-PROD'])].filter(x => x && x !== '—').sort();
   const linked = c => { const o = P3_ENTITIES.find(x => x.bc === c && x !== p3ed.entity); return o ? o.code : ''; };
   const n = p3ed.admins.length, ns = p3ed.sel.size, allOn = n && ns === n;
   const noReg = p3ed.admins.filter(a => P3_NO_REGISTER.has(a.email)).length;
@@ -965,8 +1115,10 @@ function p3OpenEntityDialog(e, keep) {
     '<div class="field"><label>Legal company name <span class="req">*</span></label><input class="input" id="p3fCo" value="' + esc(v.co) + '" placeholder="Esco Philippines Inc.">' + err('co') + '</div></div>' +
     '<div class="form-row"><div class="field"><label>BC company <span class="req">*</span></label><select class="select" id="p3fBc"><option value="">Choose a BC company</option>' + companies.map(c => { const l = linked(c); return '<option value="' + esc(c) + '"' + (v.bc === c ? ' selected' : '') + (l ? ' disabled' : '') + '>' + esc(c) + (l ? ' (linked to ' + esc(l) + ')' : '') + '</option>'; }).join('') + '</select>' + err('bc') + '</div>' +
     '<div class="field"><label>Environment <span class="req">*</span></label><select class="select" id="p3fEnv"><option value="">Choose an environment</option><option' + (v.env === 'Production' ? ' selected' : '') + '>Production</option><option' + (v.env === 'Sandbox' ? ' selected' : '') + '>Sandbox</option></select>' + err('env') + '</div></div>' +
+    '<div style="font-size:var(--fs-help);color:var(--fg-3)">ICMS reaches every BC company through one shared connection, so no API keys are needed here.</div>' +
     '<div style="border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:10px">' +
     '<div style="font-size:var(--fs-card);font-weight:600">Entity Admins <span class="badge">' + n + '</span></div>' +
+    '<div style="font-size:var(--fs-help);color:var(--fg-3)">They get the Entity Admin role and can register item codes into this BC. Paste several emails at once, separated by commas, spaces or new lines.</div>' +
     '<div style="display:flex;gap:8px"><input class="input" id="p3fAdd" style="flex:1" value="' + esc(v.add) + '" placeholder="name@escolifesciences.com, another@escolifesciences.com"><button type="button" class="btn btn-sm" id="p3AddAdm">' + ic('plus', 14) + ' Add</button></div>' +
     (p3ed.msg ? '<div style="font-size:var(--fs-help);color:var(--success)">' + p3ed.msg + '</div>' : '') +
     (noReg ? '<div class="p3-callout">' + ic('alert', 15) + '<span><b>' + noReg + ' admin' + (noReg > 1 ? 's' : '') + ' can\'t register yet.</b> They need Register item codes to BC in User management.</span></div>' : '') +
@@ -981,14 +1133,15 @@ function p3OpenEntityDialog(e, keep) {
     grab();
     const parts = v.add.split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
     if (!parts.length) { p3ed.msg = ''; p3OpenEntityDialog(null, true); return; }
-    const have = new Set(p3ed.admins.map(a => a.email)); let added = 0; const bad = [];
-    parts.forEach(p => { if (!P3_EMAIL_RE.test(p)) bad.push(p); else if (!have.has(p)) { have.add(p); p3ed.admins.push({ email: p, name: P3_DIRECTORY[p] || '' }); added++; } });
+    const have = new Set(p3ed.admins.map(a => a.email)); let added = 0; const dup = [], bad = [];
+    parts.forEach(p => { if (!P3_EMAIL_RE.test(p)) bad.push(p); else if (have.has(p)) dup.push(p); else { have.add(p); p3ed.admins.push({ email: p, name: P3_DIRECTORY[p] || '' }); added++; } });
     v.add = bad.join(', ');
-    p3ed.msg = [added ? 'Added ' + added + '.' : '', bad.length ? bad.length + ' invalid email(s).' : ''].filter(Boolean).join(' ');
+    p3ed.msg = [added ? 'Added ' + added + '.' : '', dup.length ? dup.length + ' already in the list.' : '', bad.length ? '<span style="color:var(--error)">' + bad.length + ' not a valid email: ' + esc(bad.join(', ')) + '. Fix it above and add again.</span>' : ''].filter(Boolean).join(' ');
     p3OpenEntityDialog(null, true);
   };
   document.getElementById('p3AddAdm').onclick = addEmails;
   document.getElementById('p3fAdd').onkeydown = k => { if (k.key === 'Enter') { k.preventDefault(); addEmails(); } };
+  document.getElementById('p3fAdd').onpaste = () => setTimeout(() => { if (/[\s,;]/.test((document.getElementById('p3fAdd') || {}).value || '')) addEmails(); }, 0);
   const admAll = document.getElementById('p3AdmAll');
   if (admAll) admAll.onchange = x => { grab(); p3ed.sel = x.target.checked ? new Set(p3ed.admins.map((_, i) => i)) : new Set(); p3OpenEntityDialog(null, true); };
   document.querySelectorAll('[data-p3adm]').forEach(cb => cb.onchange = () => { grab(); const i = +cb.dataset.p3adm; if (cb.checked) p3ed.sel.add(i); else p3ed.sel.delete(i); p3OpenEntityDialog(null, true); });

@@ -1,6 +1,6 @@
 /* Modal + overlay wiring */
 /* ════════ MODAL ════════ */
-function openModal(html){ const mc=document.getElementById('modalContent'); mc.innerHTML=html; document.getElementById('overlay').classList.add('open'); if(typeof initSelects==='function') initSelects(mc); }
+function openModal(html){ const ov=document.getElementById('overlay'), wasOpen=ov.classList.contains('open'), mc=document.getElementById('modalContent'); mc.innerHTML=html; if(wasOpen && mc.firstElementChild) mc.firstElementChild.classList.add('no-anim'); ov.classList.add('open'); if(typeof initSelects==='function') initSelects(mc); }
 function closeModal(){ if(typeof closeDSelect==='function') closeDSelect(); document.getElementById('overlay').classList.remove('open'); }
 function openModal2(html){ const mc=document.getElementById('modalContent2'); mc.innerHTML=html; document.getElementById('overlay2').classList.add('open'); if(typeof initSelects==='function') initSelects(mc); }
 function closeModal2(){ if(typeof closeDSelect==='function') closeDSelect(); document.getElementById('overlay2').classList.remove('open'); }

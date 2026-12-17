@@ -9,8 +9,8 @@ function go(page) {
   document.querySelector('.topbar').classList.remove('is-detail');
   if (typeof qSelMode !== 'undefined') { qSelMode = false; qSel.clear(); }
   document.getElementById('view').classList.remove('has-djump');
-  // one primary per region: the New request form owns its submit, so the header action hides there
-  document.getElementById('tbNew').style.display = (page !== 'new' && NAVS[ROLE].some(n => n.p === 'new')) ? '' : 'none';
+  const tbReg = document.getElementById('tbRegister');
+  if (tbReg) tbReg.style.display = 'none';
   closeMobileSidebar();
   ({ dashboard: renderDashboard, new: renderNew, my: renderMy, pending: renderPending, archive: renderArchive, categories: renderCategories, email: renderEmail, users: renderUsers, notif: renderNotifPage, summary: renderSummary, registrations: renderRegistrations, entities: renderEntities }[page])();
   document.querySelector('.content').scrollTop = 0;
