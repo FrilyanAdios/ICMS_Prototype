@@ -681,7 +681,19 @@ function p3OpenTakeDialog(mine, onlyPicker) {
   if (onlyPicker !== true) {
     const shownRows = P.rows.filter(r => r.nw || r.linked.length || r.conflict.length);
     if (p3tk.row === null && shownRows.length === 1) p3tk.row = shownRows[0].it.code;
-    const body = !P.tg.length ? '<div class="p3-take-empty"><b>Choose where to register</b><span>Pick one or more BCs above to see what will be created in each.</span></div>' :
+    /* Before any BC is picked the plan area says what it is waiting for (SMS .trc-gate pattern):
+       icon, title, one line of why, the steps with the current one marked, and a reassurance hint */
+    const gate = (n, on, title, sub) => '<li class="p3-gate-s' + (on ? ' on' : '') + '"><span class="n">' + n + '</span><span><b>' + title + '</b><em>' + sub + '</em></span></li>';
+    const body = !P.tg.length ? '<div class="p3-gate">' +
+      '<div class="p3-gate-ic">' + ic('database', 26) + '</div>' +
+      '<h3>The registration plan appears here</h3>' +
+      '<p>Pick the BCs in <b>Register in</b> above. You then see what will be created in each BC, before anything is sent.</p>' +
+      '<ol class="p3-gate-l">' +
+      gate(1, true, 'Choose BCs', 'Pick one or more Business Centrals to register into') +
+      gate(2, false, 'Review &amp; register', 'Available after Step 1 is complete') +
+      '</ol>' +
+      '<div class="p3-gate-hint">' + ic('info', 14) + 'Nothing is sent until you click Register.</div>' +
+      '</div>' :
       '<div class="p3-take-facts">' +
       '<div tabindex="0" data-ftip="Not in BC yet; item will be created (arrives Blocked)"><b>' + P.nw + '</b><span>To create</span></div>' +
       '<div tabindex="0" data-ftip="same code and description already there, nothing sent"><b>' + P.linked + '</b><span>Link only</span></div>' +
