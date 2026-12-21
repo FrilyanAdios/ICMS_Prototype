@@ -1,0 +1,652 @@
+/* Guide page — How ICMS works */
+.guide-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: 100%;
+}
+
+.guide-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.guide-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.guide-hero-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-prog-pill {
+  flex-shrink: 0;
+}
+
+.guide-hero-ic {
+  width: var(--h-md);
+  height: var(--h-md);
+  border-radius: var(--radius-field);
+  background: var(--primary-50);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guide-hero-top h2 {
+  margin: 0;
+  font-size: var(--fs-card);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-hero-top p {
+  margin: 2px 0 0;
+  font-size: var(--fs-sub);
+  color: var(--fg-3);
+}
+
+.guide-proc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.guide-proc-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.guide-prog-track {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--muted-2);
+  overflow: hidden;
+}
+
+.guide-prog-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  transition: width .3s cubic-bezier(.4, 0, .2, 1);
+}
+
+.guide-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.guide-step-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  text-align: left;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .15s ease;
+}
+
+.guide-step-btn:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-step-btn:active {
+  transform: translateY(0);
+}
+
+.guide-step-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.guide-step-btn.on {
+  border-color: var(--primary);
+  background: var(--primary-50);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.guide-step-btn.done .guide-step-num {
+  background: var(--approved-bg);
+  color: var(--approved-fg);
+}
+
+.guide-panel-in {
+  animation: guideSlideIn .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes guideSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.guide-step-num {
+  width: var(--h-xs);
+  height: var(--h-xs);
+  border-radius: var(--radius-full);
+  background: var(--muted-2);
+  color: var(--fg-2);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.guide-step-btn.on .guide-step-num {
+  background: var(--primary);
+  color: var(--navy-text);
+}
+
+.guide-step-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.guide-step-txt b {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.3;
+}
+
+.guide-step-btn.on .guide-step-txt b {
+  color: var(--primary);
+}
+
+.guide-step-txt span {
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+  line-height: 1.35;
+}
+
+.guide-main-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border-2);
+}
+
+.guide-main-hd h3 {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-main-hd p {
+  margin: 4px 0 0;
+  font-size: var(--fs-sub);
+  color: var(--fg-3);
+}
+
+.guide-review-hd {
+  font-size: var(--fs-help);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--fg-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-2);
+}
+
+.guide-acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.guide-acc {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.guide-acc:hover {
+  border-color: var(--border-hover);
+}
+
+.guide-acc.open {
+  border-color: var(--primary-100);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-acc-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 12px var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  text-align: left;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.guide-acc-btn:hover {
+  background: var(--surface-2);
+}
+
+.guide-acc.open>.guide-acc-btn {
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.guide-acc-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
+}
+
+.guide-acc-ic {
+  width: var(--h-sm);
+  height: var(--h-sm);
+  border-radius: var(--radius-field);
+  background: var(--primary-50);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.guide-acc-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.guide-acc-t {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-acc-sub {
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+}
+
+.guide-acc-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+  color: var(--fg-3);
+}
+
+.guide-acc-cnt {
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.guide-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+.guide-acc.open>.guide-acc-btn .guide-chev,
+.guide-sub.open>.guide-sub-btn .guide-chev {
+  transform: rotate(180deg);
+}
+
+.guide-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .26s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+}
+
+.guide-collapse.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.guide-collapse-in {
+  overflow: hidden;
+  min-height: 0;
+  transform: translateY(-4px);
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+}
+
+.guide-collapse.open > .guide-collapse-in {
+  transform: translateY(0);
+}
+
+.guide-acc-body {
+  padding: var(--sp-4) 56px var(--sp-4) 56px;
+  border-top: 1px solid var(--border-2);
+  font-size: var(--fs-sub);
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.guide-p {
+  margin: 0 0 var(--sp-2);
+}
+
+.guide-p:last-child {
+  margin-bottom: 0;
+}
+
+.guide-ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.guide-ol li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: var(--sp-2);
+  align-items: start;
+}
+
+.guide-num {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--primary-50);
+  color: var(--primary);
+  font-size: var(--fs-help);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.guide-li-txt {
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.guide-bullets {
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.guide-tbl-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  margin: var(--sp-2) 0;
+}
+
+.guide-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sub);
+}
+
+.guide-tbl th {
+  text-align: left;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--muted);
+  color: var(--fg-3);
+  font-size: var(--fs-help);
+  font-weight: 600;
+  letter-spacing: .03em;
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-tbl td {
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--border-2);
+  color: var(--fg-2);
+  vertical-align: middle;
+}
+
+.guide-tbl tbody tr {
+  transition: background-color .15s ease;
+}
+
+.guide-tbl tbody tr:hover {
+  background: var(--row-hover);
+}
+
+.guide-tbl tr:first-child td {
+  border-top: 0;
+}
+
+.guide-sub-hd {
+  margin: var(--sp-4) 0 var(--sp-2);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-subs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.guide-sub {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  overflow: hidden;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.guide-sub.open {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-sub-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 0;
+  background: transparent;
+  font-family: var(--font);
+  cursor: pointer;
+  text-align: left;
+}
+
+.guide-sub-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-card);
+}
+
+.guide-sub-t {
+  flex: 1;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-sub-body {
+  padding: 0 var(--sp-4) var(--sp-4);
+  font-size: var(--fs-sub);
+  color: var(--fg-2);
+}
+
+.guide-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-line);
+  border-radius: var(--radius-field);
+  color: var(--warning);
+  font-size: var(--fs-sub);
+  line-height: 1.5;
+}
+
+.guide-callout svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.guide-vid-wrap {
+  margin-top: var(--sp-3);
+  max-width: 760px;
+  width: 100%;
+}
+
+.guide-vid {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--navy-2);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s ease;
+}
+
+.guide-vid:hover {
+  box-shadow: var(--shadow);
+}
+
+.guide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-2);
+}
+
+@media (max-width: 960px) {
+  .guide-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .guide-acc-body {
+    padding: var(--sp-3) var(--sp-4) var(--sp-4) 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .guide-card {
+    padding: var(--sp-3);
+  }
+
+  .guide-hero-top {
+    flex-wrap: wrap;
+  }
+
+  .guide-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+
+  .guide-main-hd {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .guide-main-hd .btn {
+    align-self: flex-start;
+  }
+
+  .guide-acc-btn {
+    padding: var(--sp-3);
+    gap: var(--sp-2);
+  }
+
+  .guide-acc-body {
+    padding: var(--sp-3);
+  }
+
+  .guide-sub-btn {
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  .guide-sub-body {
+    padding: 0 var(--sp-3) var(--sp-3);
+  }
+
+  .guide-vid-wrap {
+    max-width: 100%;
+  }
+
+  .guide-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .guide-foot .btn {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-panel-in {
+    animation: none;
+  }
+
+  .guide-step-btn,
+  .guide-step-num,
+  .guide-prog-fill,
+  .guide-acc-btn,
+  .guide-chev,
+  .guide-collapse,
+  .guide-collapse-in,
+  .guide-sub,
+  .guide-tbl tbody tr,
+  .guide-vid {
+    transition: none;
+  }
+}

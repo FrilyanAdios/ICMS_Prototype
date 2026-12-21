@@ -711,13 +711,15 @@ let SERIES = [
 ];
 function groupEditor(g) { const s = SERIES.find(x => x.group === g); return s ? !!s.editor : false; }
 let CATEGORIES = [
-  // 2 series — Finished Goods (Item Categories enabled). Dropdown shows the 3-digit code only.
-  { code: '201', name: 'BSC', desc: 'Biological Safety Cabinet', series: 's2', entity: 'Esco Micro' },
-  { code: '202', name: 'PHARMA', desc: 'Pharma / CR Products', series: 's2', entity: 'Esco Micro' },
-  { code: '204', name: 'DUCT F/H', desc: 'Ductless fume hood', series: 's2', entity: 'Esco Micro' },
-  { code: '207', name: 'MEDICAL', desc: 'Medical equipment (EMT/EM)', series: 's2', entity: 'Esco Micro', note: 'EMT/EM only — confirm regulatory class with QA before use.' },
-  { code: '209', name: 'LAB F/H', desc: 'Lab Fume Hood', series: 's2', entity: 'Esco Micro' },
-  { code: '210', name: 'LAB INC', desc: 'Lab Incubator', series: 's2', entity: 'Esco Micro' }
+  // 2 series — Finished Goods (Product Family Codes). Dropdown shows the 3-digit code + name.
+  { code: '201', name: 'AIRFLOW', desc: 'BSC, DUCTLESS FUMEHOOD, FORMALIN VAPORIZER, VIVA STATION, DUCTED FUMEHOOD, LAMINAR FLOW, PCR CABINET, POWDER WEIGHING', label: 'AIRFLOW', series: 's2', entity: 'Esco Bintan Indonesia' },
+  { code: '202', name: 'CCFIB (PHARMA)', desc: 'AIRSHOWER PASSBOX MODULAR AIRLOCK SWAB BOOTH BIOPASS HARD CAPSULE SOFT CAPSULE', label: 'CCFIB (PHARMA)', series: 's2', entity: 'Esco Bintan Indonesia' },
+  { code: '203', name: 'VENTILATION CONTAINMENT (VBE)', desc: 'VBE', label: 'VBE', series: 's2', entity: 'Esco Bintan Indonesia' },
+  { code: '206', name: 'ISOLATION CONTAINMENT (ISOLATOR)', desc: '', label: 'ISOLATION CONTAINMENT (ISOLATOR)', series: 's2', entity: 'Esco Bintan Indonesia' },
+  { code: '207', name: 'IVF MEDICAL INSTRUMENT & SYSTEM (MAW, MIRI, EVIDENCE)', desc: 'MAW / MIRI / MLF / MIRI - BSC / EVIDENCE', label: 'MAW / MIRI / MLF / MIRI - BSC / EVIDENCE', series: 's2', entity: 'Esco Micro', note: 'EMT/EM only — confirm regulatory class with QA before use.' },
+  { code: '213', name: 'COLD STORAGE (LAB REF / FREEZER, ULT FREEZER, LN TANK)', desc: '', label: 'COLD STORAGE (LAB REF / FREEZER, ULT FREEZER, LN TANK)', series: 's2', entity: 'Esco Micro' },
+  { code: '217', name: 'INCUBATION (CO2 INCUBATOR)', desc: '', label: 'INCUBATION (CO2 INCUBATOR)', series: 's2', entity: 'Esco Micro' },
+  { code: '219', name: 'AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)', desc: 'BIOBOOTH GARMENT STORAGE STRADDLE UNITS DOWNFLOW BOOTH CEILING LAMINAR FLOW LAMINAR FLOW TROLLEY LF STORAGE CABINET SPUTUM BOOTH FLOWHOOD EVIDENCE CABINET AIRSTREAM PURE FFU, LAMINAR FLOW EXTRACTION HOOD CYTOCULTURE', label: 'AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)', series: 's2', entity: 'Esco Bintan Indonesia' }
 ];
 
 const MY_REQUESTS = [

@@ -169,7 +169,7 @@ function bcHierTableHTML() {
     ).join('') + '</tbody></table></div>';
 }
 function openBcHierarchyRef() {
-  openSideRef('bcHierarchy', 'Reference — Product Hierarchy & BC Dimensions', bcHierTableHTML());
+  openSideRef('bcHierarchy', 'Reference: Product Hierarchy & BC Dimensions', bcHierTableHTML());
 }
 function toggleRefExpand() {
   const modal = document.getElementById('lineFormModal');
@@ -258,7 +258,7 @@ function openLeadTimeRef() {
     '<tr class="ref-grp-row"><td colspan="2">Scientific - Standard Models</td></tr>' +
     rows +
     '</tbody></table></div>';
-  openSideRef('leadTime', 'Reference — Lead Time Calculation (Weeks)', tbl);
+  openSideRef('leadTime', 'Reference: Lead Time Calculation (Weeks)', tbl);
 }
 function versionFieldHTML() {
   return secCardHTML('Version',
@@ -271,13 +271,13 @@ function openFieldCustomRef(typeId, fieldLabel) {
   const sf = ser && (ser.fields || []).find(f => !f.section && ((f.label || '').toLowerCase() === (fieldLabel || '').toLowerCase() || (f.type === 'category' && fieldLabel === 'Product Family Code')));
   if (!sf || !hasHtmlContent(sf.refHtml)) return;
   const html = '<div class="ref-table-wrap ref-custom-html">' + sf.refHtml + '</div>';
-  openSideRef('fldRef:' + typeId + ':' + fieldLabel, 'Reference — ' + esc(fieldLabel), html, { showSearch: sf.refSearch !== false });
+  openSideRef('fldRef:' + typeId + ':' + fieldLabel, 'Reference: ' + esc(fieldLabel), html, { showSearch: sf.refSearch !== false });
 }
 function openProductFamilyRef(typeId) {
   const ser = seriesForType(typeId);
   const pf = ser && (ser.fields || []).find(f => f.type === 'category');
   if (pf && hasHtmlContent(pf.refHtml)) {
-    openSideRef('prodFam:' + typeId, 'Reference — Product Family Code', '<div class="ref-table-wrap ref-custom-html">' + pf.refHtml + '</div>', { showSearch: pf.refSearch !== false });
+    openSideRef('prodFam:' + typeId, 'Reference: Product Family Code', '<div class="ref-table-wrap ref-custom-html">' + pf.refHtml + '</div>', { showSearch: pf.refSearch !== false });
     return;
   }
   const pfRows = [
@@ -296,15 +296,15 @@ function openProductFamilyRef(typeId) {
       cats.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></td></tr>'
     ).join('') +
     '</tbody></table></div>';
-  openSideRef('prodFam:' + typeId, 'Reference — Product Family Code', body);
+  openSideRef('prodFam:' + typeId, 'Reference: Product Family Code', body);
 }
 function openSeriesRef(typeId) {
   const ser = seriesForType(typeId);
   if (ser && hasHtmlContent(ser.seriesRefHtml)) {
-    openSideRef('series:' + typeId, 'Reference — ' + esc(typeLabel(typeId)), '<div class="ref-table-wrap ref-custom-html">' + ser.seriesRefHtml + '</div>', { showSearch: !!ser.seriesRefSearch });
+    openSideRef('series:' + typeId, 'Reference: ' + esc(typeLabel(typeId)), '<div class="ref-table-wrap ref-custom-html">' + ser.seriesRefHtml + '</div>', { showSearch: !!ser.seriesRefSearch });
     return;
   }
-  openSideRef('series:' + typeId, 'Reference — ' + esc(typeLabel(typeId)), bcHierTableHTML());
+  openSideRef('series:' + typeId, 'Reference: ' + esc(typeLabel(typeId)), bcHierTableHTML());
 }
 let _scrollFadeT = null;
 function bindFormPaneScroll() {
@@ -368,21 +368,12 @@ function openLineForm(typeId, idx) {
 }
 function syncLineSubmitBtn(typeId) {
   const btn = document.getElementById('lineSubmitBtn'); if (!btn) return;
-  const scEl = document.getElementById('f_seriesCat');
-  if (scEl && !scEl.value) { btn.disabled = true; return; }
-  const seriesCat = scEl ? scEl.value : '';
-  const kind = seriesCat ? seriesCatKind(typeId, seriesCat) : typeKind(typeId), hasCats = groupHasCats(typeId);
-  let missing = false;
-  (FORM_FIELDS[kind] || []).forEach(sec => sec.fields.forEach(f => {
-    if (missing || f.sub || !f.req) return;
-    if (f.t === 'cat' && !hasCats) return;
-    let v;
-    if (f.t === 'cat') v = (document.getElementById('f_cat') || {}).value;
-    else if (f.k === 'SKU description 1') v = (document.getElementById('f_title') || {}).value;
-    else v = (document.getElementById('f_' + f.k) || {}).value;
-    if (!v || !String(v).trim()) missing = true;
-  }));
-  btn.disabled = missing;
+  const pane = document.getElementById('lineFormPane'); if (!pane) return;
+  const anyFilled = [...pane.querySelectorAll('input, select, textarea')].some(el => {
+    if (el.disabled) return false;
+    return String(el.value || '').trim().length > 0;
+  });
+  btn.disabled = !anyFilled;
 }
 function setSel(id, val) { const el = document.getElementById(id); if (el && el.tagName === 'SELECT') { el.value = val; if (typeof syncSelect === 'function') syncSelect(el); } }
 function saveLine(typeId, idx) {
@@ -390,8 +381,11 @@ function saveLine(typeId, idx) {
   const seriesCat = scEl ? scEl.value : '';
   if (scEl && !seriesCat) { toast('Select a series category first', false); return; }
   const kind = seriesCat ? seriesCatKind(typeId, seriesCat) : typeKind(typeId), hasCats = groupHasCats(typeId);
+  const ser = typeof seriesForType === 'function' ? seriesForType(typeId) : null;
+  const secs = (ser && (typeof GROUP_KIND === 'undefined' || !GROUP_KIND[typeId]) && typeof customSeriesSections === 'function')
+    ? customSeriesSections(ser) : (FORM_FIELDS[kind] || []);
   const missing = [];
-  FORM_FIELDS[kind].forEach(sec => sec.fields.forEach(f => {
+  secs.forEach(sec => sec.fields.forEach(f => {
     if (f.sub || !f.req) return;
     if (f.t === 'cat' && !hasCats) return;
     let v;
@@ -401,8 +395,9 @@ function saveLine(typeId, idx) {
     if (!v || !String(v).trim()) missing.push(f.k);
   }));
   if (missing.length) { toast('Please fill in required fields (' + missing.length + '): ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : ''), false); return; }
-  const title = document.getElementById('f_title').value.trim();
+  const titleEl = document.getElementById('f_title');
   const catEl = document.getElementById('f_cat'); const cat = catEl && catEl.value ? catEl.value : '—';
+  const title = titleEl ? titleEl.value.trim() : cat;
   const verEl = document.getElementById('f_version'); const version = verEl ? verEl.value : '';
   const vals = {};
   document.querySelectorAll('[id^="f_"]').forEach(el => { const k = el.id.slice(2); if (!['title', 'cat', 'seriesCat', 'version'].includes(k) && el.value) vals[k] = el.value; });

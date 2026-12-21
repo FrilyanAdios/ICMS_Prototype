@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/bc-integration.css?v=20261202f">
   <link rel="stylesheet" href="css/bc-code-panel.css?v=20261211a">
   <link rel="stylesheet" href="css/phase3-bc.css?v=20261218v">
+  <link rel="stylesheet" href="css/guide.css?v=20261221a">
 </head>
 
 <body>
@@ -31,6 +32,8 @@
       <button type="button" class="btn btn-sm" id="tbSuggest"
         onclick="toast('Suggest improvement is coming soon','info')"><span id="tbSuggestIco"></span> Suggest
         improvement</button>
+      <button type="button" class="nb-bell" id="tbBell" aria-label="Notifications" aria-expanded="false"
+        onclick="toggleNotif(event)"><span id="tbBellIco"></span><span class="nb-bell-cnt" id="bellDot"></span></button>
     </div>
   </header>
   <div class="app">
@@ -51,6 +54,7 @@
         <div class="sf-sub">ESCO Micro · Item Code System</div>
       </div>
     </aside>
+    <aside class="notif-panel" id="notifPanel" aria-label="Notifications"></aside>
     <div class="main">
       <header class="topbar">
         <h1 id="pageTitle">Dashboard</h1>
@@ -66,6 +70,9 @@
           <button type="button" class="btn btn-primary" id="tbSeriesAdd" style="display:none"
             onclick="if(typeof openSeriesForm==='function')openSeriesForm(null)"><span id="tbSeriesAddIco"></span>
             Add series</button>
+          <button type="button" class="btn btn-primary" id="tbCatAdd" style="display:none"
+            onclick="if(typeof openCatForm==='function')openCatForm(null)"><span id="tbCatAddIco"></span>
+            Add Product Family Code</button>
         </div>
       </header>
       <div class="content">
@@ -106,6 +113,7 @@
   <script src="js/data.js?v=20261215a"></script>
   <script src="js/router.js?v=20261217a"></script>
   <script src="js/dashboard.js?v=20261202f"></script>
+  <script src="js/guide.js?v=20261221a"></script>
   <script src="js/request-new.js?v=20261215a"></script>
   <script src="js/item-detail.js?v=20261215a"></script>
   <script src="js/filter-bar.js?v=20261218a"></script>

@@ -969,7 +969,12 @@ function p3OpenFields(ix) {
   const sentAt = last ? last.meta : r.at;
   const tgt = p3EntityOf(r.to) || {};
   const sk = r.skip || [];
-  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('send') + '<div><div class="mt">Fields sent to ' + esc(r.to) + ' BC</div><div class="ms" style="display:flex;gap:6px;margin-top:4px"><span class="p3-flag owner">' + copyableHTML(esc(r.code), r.code, 'item code') + '</span><span class="p3-flag">' + esc(r.from) + ' → ' + esc(r.to) + '</span></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide" style="max-width:820px"><div class="modal-head">' + mhIc('send') +
+    '<div class="p3-icd-title"><div class="mt">Fields sent to ' + esc(r.to) + ' BC</div><div class="p3-icd-tags">' +
+    '<span class="p3-flag code">' + copyableHTML(esc(r.code), r.code, 'item code') + '</span>' +
+    '<span class="p3-flag owner">' + esc(r.from) + ' → ' + esc(r.to) + '</span>' +
+    p3Pill(r.st) +
+    '</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body p3-msecs" style="max-height:68vh;overflow-y:auto">' +
     p3Sec('Registration', '<dl class="p3-icd-grid"><div><dt>Item code</dt><dd>' + copyableHTML(esc(r.code), r.code, 'item code') + '</dd></div><div><dt>From → To</dt><dd>' + esc(r.from) + ' → ' + esc(r.to) + '</dd></div><div><dt>Status</dt><dd>' + p3Pill(r.st) + '</dd></div><div><dt>Last sent</dt><dd>' + esc(sentAt) + '</dd></div><div><dt>Sent by</dt><dd>' + esc(last ? ((ROLE_INFO[ROLE] || {}).name || r.pic) : r.pic) + ' · ' + esc(P3_HOW[r.how]) + '</dd></div><div><dt>BC company</dt><dd class="p3-mono">' + esc(tgt.bc || (P3_SITE_ENTITY_ID[r.to] ? P3_SITE_ENTITY_ID[r.to] + ' (site BC)' : '—')) + '</dd></div></dl>') +
     (sk.length && r.st !== 'wait' ? '<div class="p3-callout">' + ic('alert', 16) + '<span><b>' + sk.length + ' field' + (sk.length > 1 ? 's' : '') + ' skipped</b> · ' + sk.map(s => esc(s.field)).join(', ') + '</span></div>' : '') +
@@ -986,7 +991,7 @@ function p3HistOf(r) {
       : st0 === 'fail' ? { kind: 'e', title: 'Failed in ' + r.to + ' BC', meta: r.at + ' · ' + r.pic + ' · ' + P3_HOW[r.how], note: r.why || 'BC refused the item. Nothing was created.', skip: [] }
         : r.st === 'wait' && !r.createdSkip ? { kind: 'n', title: 'Sending to ' + r.to + ' BC', meta: r.at + ' · ' + r.pic + ' · ' + P3_HOW[r.how], skip: [] }
           : { kind: created.length ? 'w' : '', title: 'Created in ' + r.to + ' BC' + (created.length ? ' · ' + created.length + ' field' + (created.length > 1 ? 's' : '') + ' skipped' : ''), meta: r.at + ' · ' + r.pic + ' · ' + P3_HOW[r.how], skip: created };
-  return [{ kind: '', title: 'First created in ' + r.from + ' BC', meta: P3_FIRST_CREATED[r.code] || '', skip: [] }, main, ...(r.events || [])].reverse();
+  return [{ kind: '', title: 'First created in ' + r.from + ' BC' + (P3_FIRST_CREATED[r.code] ? ' · ' + P3_FIRST_CREATED[r.code] : ''), meta: '', skip: [] }, main, ...(r.events || [])].reverse();
 }
 function p3OpenHistory(ix, keepOpen) {
   const r = P3_REGS[ix]; if (!r) return;
@@ -996,21 +1001,32 @@ function p3OpenHistory(ix, keepOpen) {
     if (withSkip.length === 1) p3hs.open.add(withSkip[0]);
   }
   const ev = p3HistOf(r);
-  const skTable = rows => '<table class="p3-sk" style="margin-top:8px"><thead><tr><th>Field</th><th>Value</th><th>Reason</th></tr></thead><tbody>' + rows.map(s => '<tr><td>' + esc(s.field) + '</td><td class="p3-mono">' + esc(s.value) + '</td><td>' + esc(s.reason || 'Not in BC list') + '</td></tr>').join('') + '</tbody></table>';
+  const skCards = rows => '<div class="p3-sk-list">' + rows.map(s =>
+    '<div class="p3-sk-card"><div class="p3-sk-row"><b>' + esc(s.field) + '</b><span class="p3-sk-sep"> · </span><span class="p3-sk-val">' + esc(s.value) + '</span></div>' +
+    '<div class="p3-sk-why">' + esc(s.reason || 'Not in BC list') + '</div></div>'
+  ).join('') + '</div>';
   const own = p3OwnReg(r);
   const canResend = r.st === 'partial' && hasPerm('resendSkippedFields') && own;
   const canAgain = (r.st === 'fail' || r.st === 'conflict') && hasPerm('registerItemCodes') && own;
-  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('history') + '<div class="mt">History</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('history') +
+    '<div class="p3-icd-title"><div class="mt">History</div><div class="p3-icd-tags">' +
+    '<span class="p3-flag code">' + copyableHTML(esc(r.code), r.code, 'item code') + '</span>' +
+    '<span class="p3-flag owner">' + esc(r.from) + ' → ' + esc(r.to) + '</span>' +
+    p3Pill(r.st) +
+    '</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
     '<div class="modal-body p3-hist-body">' +
-    '<dl class="p3-hist-card">' +
-    '<div><dt>Item code</dt><dd class="mono">' + esc(r.code) + '</dd></div>' +
-    '<div><dt>From → To</dt><dd>' + esc(r.from) + ' → ' + esc(r.to) + '</dd></div>' +
-    '<div><dt>Status</dt><dd>' + p3Pill(r.st) + '</dd></div>' +
-    '</dl>' +
     '<ul class="p3-log">' + ev.map((e, i) => {
       const n = (e.skip || []).length, on = p3hs.open.has(i);
-      return '<li><span class="p3-dot ' + (e.kind === 'w' ? 'warn' : e.kind === 'n' ? 'wait' : e.kind === 'e' ? 'err' : 'ok') + '" style="margin-top:5px"></span><div><b>' + esc(e.title) + '</b>' + (e.meta ? '<span>' + esc(e.meta) + '</span>' : '') + (e.note ? '<em>' + esc(e.note) + '</em>' : '') +
-        (n ? '<button type="button" class="p3-sktog" data-p3ev="' + i + '">' + ic(on ? 'chevup' : 'chev', 14) + (on ? 'Hide' : 'Show') + ' ' + n + ' skipped field' + (n > 1 ? 's' : '') + '</button>' + (on ? skTable(e.skip) : '') : '') + '</div></li>';
+      const dotCls = e.kind === 'e' ? 'err' : e.kind === 'n' ? 'wait' : 'info';
+      const skLabel = (on ? 'Hide' : 'Show') + ' ' + n + ' skipped field' + (n > 1 ? 's' : '');
+      return '<li><span class="p3-dot ' + dotCls + '"></span><div class="p3-log-cnt">' +
+        '<b' + (e.kind === 'e' ? ' class="is-err"' : '') + '>' + esc(e.title) + '</b>' +
+        (e.meta ? '<span class="p3-log-meta">' + esc(e.meta) + '</span>' : '') +
+        (e.note ? '<em>' + esc(e.note) + '</em>' : '') +
+        (n ? '<button type="button" class="p3-sktog' + (on ? ' open' : '') + '" data-p3ev="' + i + '" data-count="' + n + '" aria-expanded="' + on + '">' +
+          '<span class="p3-sktog-txt">' + skLabel + '</span>' + ic('chev', 14) + '</button>' +
+          '<div class="p3-sk-collapse' + (on ? ' open' : '') + '" data-p3skwrap="' + i + '"><div class="p3-sk-collapse-in">' + skCards(e.skip) + '</div></div>' : '') +
+        '</div></li>';
     }).join('') + '</ul>' +
     '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Close</button>' +
     (canResend ? '<button type="button" class="btn btn-primary" id="p3HsResend">' + ic('refresh', 14) + ' Resend to ' + esc(r.to) + '</button>' : '') +
@@ -1018,7 +1034,18 @@ function p3OpenHistory(ix, keepOpen) {
     (r.st === 'wait' ? '<button type="button" class="btn btn-primary" disabled>Sending…</button>' : '') +
     '</div></div>');
 
-  document.querySelectorAll('[data-p3ev]').forEach(b => b.onclick = () => { const i = +b.dataset.p3ev; if (p3hs.open.has(i)) p3hs.open.delete(i); else p3hs.open.add(i); p3OpenHistory(ix, true); });
+  document.querySelectorAll('[data-p3ev]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.p3ev, n = +b.dataset.count;
+    const isOpen = p3hs.open.has(i);
+    if (isOpen) p3hs.open.delete(i); else p3hs.open.add(i);
+    const next = !isOpen;
+    b.classList.toggle('open', next);
+    b.setAttribute('aria-expanded', String(next));
+    const txt = b.querySelector('.p3-sktog-txt');
+    if (txt) txt.textContent = (next ? 'Hide' : 'Show') + ' ' + n + ' skipped field' + (n > 1 ? 's' : '');
+    const wrap = document.querySelector('[data-p3skwrap="' + i + '"]');
+    if (wrap) wrap.classList.toggle('open', next);
+  });
   const hsAgain = document.getElementById('p3HsAgain');
   if (hsAgain) hsAgain.onclick = () => {
     r.origin = r.origin || r.st; r.st = 'wait'; renderRegistrations(); p3OpenHistory(ix, true);
@@ -1065,15 +1092,20 @@ function renderEntities() {
   else if (!canFields) p3s5.tab = 'entities';
   const ent = p3s5.tab === 'entities';
   const all = p3BcRows();
-  const tabs = '<div class="p3-tabbar"><div class="tabs" role="tablist">' +
-    (canFields ? '<div role="tab" class="tab' + (!ent ? ' active' : '') + '" data-p3tab5="fields">BC Fields Link</div>' : '') +
-    (canEnt ? '<div role="tab" class="tab' + (ent ? ' active' : '') + '" data-p3tab5="entities">BC Entities Connections <span class="badge">' + all.length + '</span></div>' : '') +
-    '</div></div>';
+  const topAction = ent
+    ? '<button type="button" class="btn btn-primary btn-sm" id="p3AddEntity">' + ic('plus', 14) + ' Add entity</button>'
+    : '<button type="button" class="btn btn-sm" id="p3TopExport">' + ic('download', 15) + ' Export</button>';
+  const tabs = '<div class="p3-bc-top"><div class="tabs" role="tablist">' +
+    (canFields ? '<button type="button" role="tab" class="tab' + (!ent ? ' active' : '') + '" aria-selected="' + (!ent) + '" data-p3tab5="fields">BC Fields Link</button>' : '') +
+    (canEnt ? '<button type="button" role="tab" class="tab' + (ent ? ' active' : '') + '" aria-selected="' + ent + '" data-p3tab5="entities">BC Entities Connections <span class="badge">' + all.length + '</span></button>' : '') +
+    '</div>' + topAction + '</div>';
 
   if (!ent) {
-    setView('<div class="p3-wrap"><div class="p3-surface tabbed">' + tabs +
-      '<div role="tabpanel" aria-label="BC Fields Link">' + (typeof p3ViewFields === 'function' ? p3ViewFields() : '') + '</div></div></div>');
+    setView('<div class="reg p3-bc-reg">' + tabs +
+      (typeof p3ViewFields === 'function' ? p3ViewFields() : '') + '</div>', true);
     document.querySelectorAll('[data-p3tab5]').forEach(b => b.onclick = () => { p3s5.tab = b.dataset.p3tab5; renderEntities(); });
+    const topEx = document.getElementById('p3TopExport');
+    if (topEx && typeof p3OpenFlExport === 'function') topEx.onclick = p3OpenFlExport;
     if (typeof p3BindFields === 'function') p3BindFields();
     return;
   }
@@ -1086,27 +1118,40 @@ function renderEntities() {
   const status = p3s5.testing ? '<span class="p3-dot wait"></span>Testing connection to ' + all.length + ' BCs…'
     : '<span class="p3-dot ' + (failed.length ? 'err' : 'ok') + '"></span>Last connection test ' + p3s5.lastTest + ' · <b>' + okN + ' of ' + all.length + ' connected</b>' + (failed.length ? ' · <span class="fail">' + failed.length + ' failed (' + failed.map(e => esc(e.code)).join(', ') + ')</span>' : '') + (untested.length ? ' · ' + untested.length + ' not tested yet' : '');
 
-  setView('<div class="p3-wrap"><div class="p3-surface tabbed">' + tabs +
-    '<div class="p3-tb-row"><div class="p3-search">' + ic('search', 16) + '<input class="input" id="p3q5" type="search" placeholder="Search entity, BC company or admin…" value="' + esc(p3s5.q) + '"></div><span class="p3-spacer"></span>' +
+  setView('<div class="reg p3-bc-reg">' + tabs +
+    '<div class="reg-tools" role="toolbar" aria-label="BC connections tools">' +
+    '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
+    '<input type="text" id="p3q5" aria-label="Search entities" placeholder="Search entity, BC company or admin…" value="' + esc(p3s5.q) + '">' +
+    (p3s5.q ? '<button type="button" class="fb-clear-x" id="p3q5X" aria-label="Clear search" title="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
+    '<div class="sp"></div>' +
     '<button type="button" class="btn btn-sm" id="p3TestAll"' + (p3s5.testing ? ' disabled' : '') + '>' + ic('plug', 14) + ' ' + (p3s5.testing ? 'Testing…' : 'Test connection') + '</button>' +
-    '<button type="button" class="btn btn-sm" id="p3ExportBc">' + ic('download', 14) + ' Export</button>' +
-    '<button type="button" class="btn btn-primary btn-sm" id="p3AddEntity">' + ic('plus', 14) + ' Add entity</button></div>' +
-    '<p class="p3-status-line" role="status">' + status + '</p>' +
-    '<div class="p3-tbl-scroll"><table class="p3-tbl"><thead><tr><th>Entity</th><th>Role in ICMS</th><th>BC company</th><th>Environment</th><th>Entity Admins</th><th>Connection</th><th></th></tr></thead><tbody>' +
-    (rows.length ? rows.map(e => {
-      const more = e.admins.length - 1;
-      return '<tr><td><b>' + esc(e.code) + '</b><span class="p3-sub-line">' + esc(e.company) + '</span></td>' +
-        '<td>' + (e.kind === 'Site' ? '<span class="p3-flag owner">Site</span>' : '<span class="p3-flag">Entity</span>') + '</td>' +
-        '<td><span class="p3-mono">' + esc(e.bc) + '</span></td><td>' + esc(e.env) + '</td>' +
-        '<td>' + (e.admins.length ? '<div class="p3-flags"><span>' + esc(e.admins[0]) + '</span>' + (more > 0 ? '<button type="button" class="p3-flag p3-more-btn" data-p3admins="' + esc(e.code) + '">' + ic('users', 12) + ' +' + more + ' more</button>' : '') + '</div>' : '<span class="p3-null">No admin yet</span>') + '</td>' +
-        '<td>' + p3Pill(e.conn) + '</td>' +
-        '<td style="text-align:right">' + (e.kind === 'Entity' ? '<button type="button" class="icon-btn" title="Update" data-p3edit="' + esc(e.code) + '">' + ic('pencil', 15) + '</button>' : '') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7"><div class="empty">No entity matches.</div></td></tr>') +
-    '</tbody></table>' + p3PagerHTML('p3en', list.length, p3s5.page, p3s5.per) + '</div></div></div>');
+    '<button type="button" class="btn btn-sm" id="p3ExportBc">' + ic('download', 14) + ' Export</button></div>' +
+    '<div class="p3-bc-status-bar" role="status"><p class="p3-status-line">' + status + '</p></div>' +
+    '<div class="p3-sum-card p3-fl-card">' +
+    (() => {
+      const cg = '<colgroup><col style="width:22%"><col style="width:10%"><col style="width:16%"><col style="width:11%"><col><col style="width:15%"><col style="width:96px"></colgroup>';
+      const bodyRows = rows.length ? rows.map(e => {
+        const more = e.admins.length - 1;
+        return '<tr><td><b>' + esc(e.code) + '</b><span class="p3-sub-line">' + esc(e.company) + '</span></td>' +
+          '<td>' + (e.kind === 'Site' ? '<span class="p3-flag owner">Site</span>' : '<span class="p3-flag">Entity</span>') + '</td>' +
+          '<td><span class="p3-mono">' + esc(e.bc) + '</span></td><td>' + esc(e.env) + '</td>' +
+          '<td>' + (e.admins.length ? '<div class="p3-flags"><span>' + esc(e.admins[0]) + '</span>' + (more > 0 ? '<button type="button" class="p3-flag p3-more-btn" data-p3admins="' + esc(e.code) + '">' + ic('users', 12) + ' +' + more + ' more</button>' : '') + '</div>' : '<span class="p3-null">No admin yet</span>') + '</td>' +
+          '<td>' + p3Pill(e.conn) + '</td>' +
+          '<td style="text-align:right;white-space:nowrap">' + (e.kind === 'Entity' ? '<button type="button" class="btn btn-sm" title="Edit entity" data-p3edit="' + esc(e.code) + '">' + ic('pencil', 14) + ' Edit</button>' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="7"><div class="empty">No entity matches.</div></td></tr>';
+      return '<div class="p3-sum-head"><table class="reg-table p3-tbl">' + cg + '<thead><tr><th>Entity</th><th>Role in ICMS</th><th>BC company</th><th>Environment</th><th>Entity Admins</th><th>Connection</th><th style="text-align:right">Action</th></tr></thead></table></div>' +
+        '<div class="p3-sum-body"><table class="reg-table p3-tbl">' + cg + '<tbody>' + bodyRows + '</tbody></table></div>';
+    })() +
+    '<div class="reg-foot">' + regFootHTML({ total: list.length, page: p3s5.page, per: p3s5.per, sizes: [5, 10, 20, 50], unit: 'result', pageVar: 'p3s5.page', perVar: 'p3s5.per', render: 'renderEntities()' }) + '</div></div></div>', true);
+
+  const entBody = document.querySelector('.p3-fl-card .p3-sum-body'), entHead = document.querySelector('.p3-fl-card .p3-sum-head');
+  if (entBody && entHead) entBody.addEventListener('scroll', () => { entHead.scrollLeft = entBody.scrollLeft; });
 
   document.querySelectorAll('[data-p3tab5]').forEach(b => b.onclick = () => { p3s5.tab = b.dataset.p3tab5; renderEntities(); });
   const q5 = document.getElementById('p3q5');
   if (q5) q5.oninput = p3KeepFocus('p3q5', v => { p3s5.q = v; p3s5.page = 1; }, renderEntities);
+  const q5X = document.getElementById('p3q5X');
+  if (q5X) q5X.onclick = () => { p3s5.q = ''; p3s5.page = 1; renderEntities(); };
   document.querySelectorAll('[data-p3admins]').forEach(b => b.onclick = () => p3OpenAdmins(b.dataset.p3admins));
   document.querySelectorAll('[data-p3edit]').forEach(b => b.onclick = () => p3OpenEntityDialog(P3_ENTITIES.find(x => x.code === b.dataset.p3edit)));
   document.getElementById('p3AddEntity').onclick = () => p3OpenEntityDialog(null);
