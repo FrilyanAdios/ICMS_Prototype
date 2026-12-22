@@ -8,7 +8,7 @@ MY_ALL_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; });
 function myCloneF(f) { const o = {}; MY_ALL_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
 function myFilterCount(f) { return MY_ALL_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function myFilterOpts(cat) {
-  if (cat === 'Status') return [['draft', 'Draft', 'Not submitted yet'], ['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['created_bc', 'Created in BC', 'Created in Business Central']];
+  if (cat === 'Status') return [['draft', 'Draft', 'Not submitted yet'], ['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['created_bc', 'Create in BC', 'Created in Business Central']];
   if (cat === 'Created date') return dashDateOpts(myApplied[cat]);
   if (cat === 'Type') return SERIES.map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
   if (cat === 'Series Category') {

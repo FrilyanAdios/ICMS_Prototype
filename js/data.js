@@ -731,7 +731,7 @@ const MY_REQUESTS = [
       { type: 'Raw materials', title: 'WORKTOP, EPOXY, BLACK 4-SIDE', cat: '—', code: '10000070-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '260', 'Base unit of measure': 'PCS', 'Vendor no.': 'VE00019', 'Vendor name (Slimstock)': 'Erp Hychem', 'Lead time (weeks)': '4', 'Inventory posting group': 'Trading' } },
       { type: 'Raw materials', title: 'HEPA FILTER H14 610×610MM', cat: '—', code: '11000034-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '180', 'Base unit of measure': 'PCS', 'Vendor no.': 'VE00071', 'Vendor name (Slimstock)': 'Cleanair', 'Lead time (weeks)': '5' } }
     ],
-    activity: [{ t: 'Issued in BC', m: '27 May · Antonitte', s: '2 item records created in Business Central' }, { t: 'Item line edited', m: '26 May · Chua Wira Dirgantara', s: 'Edited “BRACKET MOUNT SS304” · 2 fields changed', changes: [{ f: 'Description 2', from: 'SS304 BRKT', to: 'SS304 BRACKET MNT' }, { f: 'Unit of measure', from: 'PCS', to: 'SET' }] }, { t: 'Email Sent', m: '27 May · System', s: 'Sent to Item Code Manager — code issued in BC' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Editor — item line ready to edit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — item code generated' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Antonitte — daily 1-series review' }, { t: 'Item code generated', m: '26 May · System', s: 'Auto-approved (1-series) — codes generated on submit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — submission received' }, { t: 'Submitted', m: '26 May · Hussein M.' }]
+    activity: [{ t: 'Create in BC', m: '27 May · Antonitte', s: '2 item records created in Business Central' }, { t: 'Item line edited', m: '26 May · Chua Wira Dirgantara', s: 'Edited “BRACKET MOUNT SS304” · 2 fields changed', changes: [{ f: 'Description 2', from: 'SS304 BRKT', to: 'SS304 BRACKET MNT' }, { f: 'Unit of measure', from: 'PCS', to: 'SET' }] }, { t: 'Email Sent', m: '27 May · System', s: 'Sent to Item Code Manager — Create in BC' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Editor — item line ready to edit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — item code generated' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Antonitte — daily 1-series review' }, { t: 'Item code generated', m: '26 May · System', s: 'Auto-approved (1-series) — codes generated on submit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — submission received' }, { t: 'Submitted', m: '26 May · Hussein M.' }]
   },
   {
     no: 'REQ-2026-038', site: 'bintan', sellable: true, due: '—', types: ['Raw materials'], items: 2, status: 'generated', submitted: '20 May 2026', requested: '20 May 2026', approved: '20 May 2026', issued: '—',
@@ -916,7 +916,7 @@ const STATUS = {
   revision: ['Revision required', 'b-rev'],
   generated: ['Item code generated', 'b-upd'],
   bc_partial: ['Issue to fix', 'b-rev'],
-  issued: ['Issued in BC', 'b-issued']
+  issued: ['Create in BC', 'b-approved']
 };
 const statusBadge = s => { const x = STATUS[s] || STATUS.pending; return '<span class="badge ' + x[1] + '">' + x[0] + '</span>'; };
 const shortStatus = s => (STATUS[s] || STATUS.pending)[0];

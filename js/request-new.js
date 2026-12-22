@@ -436,7 +436,7 @@ function lineCard(l, i, num, ro) {
     : '';
   const bcStatusBadge = showMissingInfo
     ? ((CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
-      ? '<span class="badge b-approved">' + ic('check', 12) + ' Created in BC</span>'
+      ? '<span class="badge b-approved">Create in BC</span>'
       : (bcFailRec
         ? (bcFailRec.fixed
           ? '<span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span>'

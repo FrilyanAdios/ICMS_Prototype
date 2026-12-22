@@ -22,7 +22,7 @@ function bcIntegrationPanelHTML(q,qi){
       return '<div class="bc-result success">'+
         '<span class="bc-result-icon" aria-hidden="true">'+ic('checkc',18)+'</span><div class="bc-result-main">'+
           '<div class="bc-result-head"><div><div class="bc-result-title">'+esc(title)+'</div><div class="bc-result-code">'+esc(line.code||'—')+'</div></div>'+ 
-          '<span class="bc-status success">'+ic('check',13)+' Created in BC</span></div>'+ 
+          '<span class="bc-status success">Create in BC</span></div>'+ 
           '<div class="bc-result-meta"><span><b>BC reference</b> '+esc(rec.bcReference||line.code||'—')+'</span><span><b>Created</b> '+esc(rec.completedAt||bi.lastAttempt)+'</span></div>'+ 
         '</div></div>';
     }

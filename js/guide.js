@@ -226,7 +226,7 @@ const GUIDE_STEPS = [
           '<tr><td>' + guideBadge('revision', 'Pending Approval', true) + '</td><td>Waiting for PM or final approver to approve</td></tr>' +
           '<tr><td>' + guideBadge('rejected', 'Revision Required', true) + '</td><td>The request needs to be updated/revised</td></tr>' +
           '<tr><td>' + guideBadge('issued', 'Item Code Generated', true) + '</td><td>A new Item code has been generated for each item</td></tr>' +
-          '<tr><td>' + guideBadge('approved', 'Created in BC', true) + '</td><td>BOM team has updated the item code in Business Central (BC)</td></tr>' +
+          '<tr><td>' + guideBadge('approved', 'Create in BC', true) + '</td><td>BOM team has updated the item code in Business Central (BC)</td></tr>' +
           '</tbody></table></div>' +
           guideVideo('assets/videos/guide/3-monitor-my-request-my-request-table.mp4', 'My request table')
       },
@@ -398,7 +398,7 @@ function guideMainInnerHTML(cur, st) {
   const onboardBar = !st.completed
     ? '<div class="guide-onboard-bar">' +
       '<div class="guide-onboard-txt">' + ic('info', 15) + '<span>Watch each video to the end to unlock the next step. Text notes are marked done automatically when opened.</span></div>' +
-      '<span class="badge ' + (stepDone ? 'b-approved' : 'b-issued') + '" id="guideStepCount">' + prog.done + ' / ' + prog.total + ' done</span>' +
+      '<span class="badge no-dot ' + (stepDone ? 'b-approved' : 'b-issued') + '" id="guideStepCount">' + prog.done + ' / ' + prog.total + ' done</span>' +
       '</div>'
     : '';
 
@@ -422,7 +422,7 @@ function guideMainInnerHTML(cur, st) {
   }
 
   return '<div class="guide-main-hd">' +
-    '<div><div class="guide-main-title-row"><span class="badge b-issued">Step ' + cur.n + ' of ' + GUIDE_STEPS.length + '</span><h3>' + esc(cur.title) + '</h3></div>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
+    '<div><div class="guide-main-title-row"><span class="badge b-issued no-dot">Step ' + cur.n + ' of ' + GUIDE_STEPS.length + '</span><h3>' + esc(cur.title) + '</h3></div>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
     '<button type="button" class="btn btn-sm" id="guideExpandAll" onclick="toggleGuideExpandAll()">' +
     ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span></button>' +
     '</div>' +
@@ -449,7 +449,7 @@ function renderGuide() {
     '<div class="guide-hero-txt"><h2>How ICMS works</h2><p>Follow the item code process from start to end. Pick a step to see its tasks, then open any task for the details.</p></div>' +
     '<div class="guide-hero-actions">' +
     (st.completed ? '<button type="button" class="btn btn-sm" onclick="resetGuideProgress()">' + ic('refresh', 13) + '<span>Replay guide</span></button>' : '') +
-    '<span class="badge b-issued guide-prog-pill" id="guideProgPill">Step ' + cur.n + ' of ' + GUIDE_STEPS.length + '</span>' +
+    '<span class="badge b-issued no-dot guide-prog-pill" id="guideProgPill">Step ' + cur.n + ' of ' + GUIDE_STEPS.length + '</span>' +
     '</div>' +
     '</div>' +
     '<div class="guide-proc-row">' +
@@ -548,7 +548,7 @@ function guideRefreshStepUI(st, unlockedNow) {
 
   const stepCnt = document.getElementById('guideStepCount');
   if (stepCnt) {
-    stepCnt.className = 'badge ' + (stepDone ? 'b-approved' : 'b-issued');
+    stepCnt.className = 'badge no-dot ' + (stepDone ? 'b-approved' : 'b-issued');
     stepCnt.textContent = prog.done + ' / ' + prog.total + ' done';
   }
 

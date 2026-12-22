@@ -116,7 +116,7 @@ let aDraftF = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [],
 function aCloneF(f) { const o = {}; A_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
 function aFilterCount(f) { return A_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function aFilterOpts(cat) {
-  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['issued', 'Created in BC', 'Created in Business Central']];
+  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['issued', 'Create in BC', 'Created in Business Central']];
   if (cat === 'Type') return SERIES.map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
   if (cat === 'Series Category') {
     const out = [];

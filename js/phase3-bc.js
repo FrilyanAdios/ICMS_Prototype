@@ -108,9 +108,9 @@ P3_ENTITIES.filter(e => e.conn === 'connected').forEach((e, i) => {
 
 /* ════════ HELPERS ════════ */
 const P3_FAM = {
-  ok: ['approved', 'In sync'], wait: ['issued', 'Sending'], bad: ['rejected', 'Issue to fix'],
+  ok: ['approved', 'Registered in BC'], wait: ['issued', 'Sending'], bad: ['rejected', 'Issue to fix'],
   none: ['pending', 'Not registered'], partial: ['revision', 'Fields skipped'],
-  generated: ['issued', 'Item code generated'], created: ['approved', 'Created in BC'],
+  generated: ['issued', 'Item code generated'], created: ['approved', 'Create in BC'],
   pendingSite: ['revision', 'Pending approval (site)'], pendingFinal: ['revision', 'Pending approval'],
   connected: ['approved', 'Connected'], failed: ['rejected', 'Connection failed'],
   untested: ['pending', 'Not tested'], fail: ['rejected', 'Failed'], conflict: ['rejected', 'Code conflict']
@@ -582,7 +582,7 @@ function p3OpenRequestFromItem(code) {
     }],
     comments: [],
     activity: [
-      { t: 'Created in BC', m: reqDate + ' · ' + it.req, s: 'Item code ' + it.code + ' issued in ' + it.site + ' Business Central' },
+      { t: 'Create in BC', m: reqDate + ' · ' + it.req, s: 'Item code ' + it.code + ' created in ' + it.site + ' Business Central' },
       { t: 'Code Generated', m: reqDate + ' · System', s: 'Item code ' + it.code + ' generated' }
     ]
   };
@@ -841,7 +841,7 @@ function p3RegScope() {
 function p3RegFilterOpts(cat) {
   const { mine, scope } = p3RegScope();
   if (cat === 'Status') return [
-    ['ok', 'In sync', 'All fields sent and accepted by BC'],
+    ['ok', 'Registered in BC', 'All fields sent and accepted by BC'],
     ['partial', 'Fields skipped', 'Created in BC, some fields were skipped'],
     ['fail', 'Failed', 'BC refused the item; nothing created'],
     ['conflict', 'Code conflict', 'BC uses this code for a different item'],

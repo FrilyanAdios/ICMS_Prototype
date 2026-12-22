@@ -216,12 +216,21 @@
    flex-shrink: 0
 }
 
+.badge.no-dot::before {
+   display: none
+}
+
 .b-issued {
    background: var(--issued-bg);
    color: var(--issued-fg)
 }
 
 .b-approved {
+   background: var(--approved-bg);
+   color: var(--approved-fg)
+}
+
+.b-created {
    background: var(--approved-bg);
    color: var(--approved-fg)
 }

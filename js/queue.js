@@ -33,7 +33,7 @@ Q_ALL_CATS.forEach(c => { qApplied[c] = []; qDraftF[c] = []; });
 function qCloneF(f) { const o = {}; Q_ALL_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
 function qFilterCount(f) { return Q_ALL_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function qFilterOpts(cat) {
-  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['bc_partial', 'Issue to Fix', 'Business Central refused one or more lines'], ['issued', 'Created in BC', 'Created in Business Central']];
+  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['bc_partial', 'Issue to Fix', 'Business Central refused one or more lines'], ['issued', 'Create in BC', 'Created in Business Central']];
   if (cat === 'Next step') return [['site', 'Site approval', 'Waiting for the site approver'], ['final', 'Final approval', 'Waiting for the final approver'], ['fill', 'Fill in details', 'Item lines with required fields still empty'], ['ready', 'Ready to create in BC', 'All item lines are complete'], ['fix', 'Fix BC issue', 'Correct the fields BC refused']];
   if (cat === 'Waiting') return [['over3', 'Over ' + DASH_LATE + ' days', 'In the current step for more than ' + DASH_LATE + ' days']];
   if (cat === 'Created date') return dashDateOpts(qApplied[cat]);
@@ -330,7 +330,7 @@ function issuePanelHTML(q, i) {
   const rows = a.lines.map(o => {
     const l = o.line, miss = o.missing.length, hasCat = l.cat && l.cat !== '—';
     const flag = miss
-      ? '<span class="badge b-wait">' + bcPlural(miss, 'field') + ' empty</span>'
+      ? '<span class="badge b-wait no-dot">' + bcPlural(miss, 'field') + ' empty</span>'
       : '<span class="badge b-approved">All fields filled</span>';
     return '<div class="issue-line"><div class="issue-top"><div style="min-width:0"><div class="t-desc">' + esc(l.title) + '</div>' +
       '<div class="t-sub" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:3px">' +
@@ -346,7 +346,7 @@ function issuePanelHTML(q, i) {
     rows +
     '<div style="display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">' + note +
     '<button class="btn btn-success" onclick="bcPrecheck(' + i + ')">' + ic('checkc', 16) + ' Create in BC</button></div>',
-    { sub: 'Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Issued in BC</b>; the requestor and Item Code Manager <b>' + qIcm(q) + '</b> are notified automatically.' });
+    { sub: 'Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Create in BC</b>; the requestor and Item Code Manager <b>' + qIcm(q) + '</b> are notified automatically.' });
 }
 function qIcm(q) { const s = SITES.find(x => x.id === q.site) || SITES.find(x => x.name === q.entity) || SITES[0]; return s ? s.icm : 'the site Item Code Manager'; }
 function issueInBC(i) {
@@ -359,16 +359,16 @@ function issueInBC(i) {
   const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   q.status = 'issued'; q.issued = date;
   q.activity = q.activity || [];
-  q.activity.unshift({ t: 'Issued in BC', m: date + ' · ' + ROLE_INFO[ROLE].name, s: q.lines.length + ' item records created in Business Central' },
+  q.activity.unshift({ t: 'Create in BC', m: date + ' · ' + ROLE_INFO[ROLE].name, s: q.lines.length + ' item records created in Business Central' },
     { t: 'Notifications sent', m: date + ' · System', s: 'Requestor, Editor, Approver and BC Admin / Item Code Manager notified (prototype).' });
   const own = MY_REQUESTS.find(r => r.no === q.no);
   if (own) Object.assign(own, { status: q.status, issued: date, lines: q.lines, activity: q.activity });
   Object.keys(NOTIFS).forEach(role => {
-    NOTIFS[role].unshift({ ic: 'checkc', bg: 'var(--success-bg)', fg: 'var(--success)', t: esc(q.no) + ' issued in BC', m: q.lines.length + ' item records created. This request is complete.', tt: 'Just now' });
+    NOTIFS[role].unshift({ ic: 'checkc', bg: 'var(--success-bg)', fg: 'var(--success)', t: esc(q.no) + ' — Create in BC', m: q.lines.length + ' item records created. This request is complete.', tt: 'Just now' });
     notifSeen[role] = false;
   });
   updateBell();
-  resultModal('checkc', 'var(--success-bg)', 'var(--success)', 'Code issued in BC', esc(q.no) + ' is complete. All ' + q.lines.length + ' item records have been created and related roles notified.<br><br><span style="color:var(--fg-3);font-size:var(--fs-label)">Prototype simulation — no data is sent to Business Central.</span>');
+  resultModal('checkc', 'var(--success-bg)', 'var(--success)', 'Create in BC', esc(q.no) + ' is complete. All ' + q.lines.length + ' item records have been created and related roles notified.<br><br><span style="color:var(--fg-3);font-size:var(--fs-label)">Prototype simulation — no data is sent to Business Central.</span>');
 }
 function resultModal(icon, bg, fg, title, sub) {
   openModal('<div class="modal" style="max-width:440px;text-align:center"><div class="modal-body" style="padding:32px 28px">' +
