@@ -339,10 +339,26 @@ const GUIDE_REVIEW = [
   }
 ];
 
-function guideAccHTML(item, isOpen, fnName, st) {
+function guideEnsureFirstOpen(cur, st) {
+  if (!cur || !cur.tasks || !cur.tasks.length) return;
+  if (st && !st.completed) {
+    const anyOpen = cur.tasks.some(t => guideOpen.has(t.id));
+    if (!anyOpen) {
+      const nextTodo = cur.tasks.find(t => !st.viewed.includes(t.id)) || cur.tasks[0];
+      guideOpen.add(nextTodo.id);
+      if (!guideTaskHasVideo(nextTodo) && !st.viewed.includes(nextTodo.id)) {
+        st.viewed.push(nextTodo.id);
+        guideSaveState(st);
+      }
+    }
+  }
+}
+
+function guideAccHTML(item, isOpen, fnName, st, idx) {
   let content = item.bodyHTML ? item.bodyHTML() : item.body;
   let statusBadge = '';
   const hasVid = guideTaskHasVideo(item);
+  const titleText = typeof idx === 'number' ? (idx + 1) + '. ' + item.title : item.title;
   if (fnName === 'toggleGuideTask' && st && !st.completed) {
     const isDone = st.viewed.includes(item.id);
     if (isDone) {
@@ -362,7 +378,7 @@ function guideAccHTML(item, isOpen, fnName, st) {
   return '<div class="guide-acc' + (isOpen ? ' open' : '') + '" data-gacc="' + item.id + '">' +
     '<button type="button" class="guide-acc-btn" aria-expanded="' + isOpen + '" onclick="' + fnName + '(\'' + item.id + '\')">' +
     '<span class="guide-acc-ic">' + ic(item.icon, 16) + '</span>' +
-    '<span class="guide-acc-meta"><span class="guide-acc-t">' + esc(item.title) + '</span>' +
+    '<span class="guide-acc-meta"><span class="guide-acc-t">' + esc(titleText) + '</span>' +
     (item.sub ? '<span class="guide-acc-sub">' + esc(item.sub) + '</span>' : '') +
     '</span>' +
     '<span class="guide-acc-right">' + statusBadge + '<span class="guide-acc-cnt">' + esc(item.count) + '</span><span class="guide-chev">' + ic('chev', 15) + '</span></span>' +
@@ -372,23 +388,31 @@ function guideAccHTML(item, isOpen, fnName, st) {
 }
 
 function guideMainInnerHTML(cur, st) {
+  guideEnsureFirstOpen(cur, st);
   const allOpen = cur.tasks.every(t => guideOpen.has(t.id));
   const prevStep = GUIDE_STEPS.find(s => s.n === cur.n - 1);
   const nextStep = GUIDE_STEPS.find(s => s.n === cur.n + 1);
   const prog = guideStepProgress(cur.n, st);
   const stepDone = st.completed || prog.done >= prog.total;
 
+  const onboardBar = !st.completed
+    ? '<div class="guide-onboard-bar">' +
+      '<div class="guide-onboard-txt">' + ic('info', 15) + '<span>Watch each video to the end to unlock the next step. Text notes are marked done automatically when opened.</span></div>' +
+      '<span class="badge ' + (stepDone ? 'b-approved' : 'b-issued') + '" id="guideStepCount">' + prog.done + ' / ' + prog.total + ' done</span>' +
+      '</div>'
+    : '';
+
   let rightFoot = '';
   if (nextStep) {
     const hint = !stepDone
-      ? '<span class="guide-foot-hint" id="guideFootHint">Finish watching the video &amp; tasks above to continue (' + prog.done + '/' + prog.total + ' done)</span>'
+      ? '<span class="guide-foot-hint" id="guideFootHint">' + (prog.total - prog.done) + ' task' + (prog.total - prog.done > 1 ? 's' : '') + ' remaining in this step</span>'
       : '';
     rightFoot = '<div class="guide-foot-right">' + hint +
       '<button type="button" class="btn btn-md btn-primary" id="guideNextBtn"' + (!stepDone ? ' disabled' : '') + ' onclick="guideNextStep(' + nextStep.n + ')">Next: ' + (nextStep.n === 4 ? esc(nextStep.short) : 'Step ' + nextStep.n) + ' ' + ic('cright', 14) + '</button>' +
       '</div>';
   } else if (!st.completed) {
     const hint = !stepDone
-      ? '<span class="guide-foot-hint" id="guideFootHint">Finish watching the video above to complete (' + prog.done + '/' + prog.total + ' done)</span>'
+      ? '<span class="guide-foot-hint" id="guideFootHint">Watch the video above to finish</span>'
       : '';
     rightFoot = '<div class="guide-foot-right">' + hint +
       '<button type="button" class="btn btn-md btn-primary" id="guideFinishBtn"' + (!stepDone ? ' disabled' : '') + ' onclick="completeGuide()">' + ic('check', 14) + ' Complete Guide</button>' +
@@ -398,12 +422,13 @@ function guideMainInnerHTML(cur, st) {
   }
 
   return '<div class="guide-main-hd">' +
-    '<div><h3>' + esc(cur.title) + '</h3>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
+    '<div><div class="guide-main-title-row"><span class="badge b-issued">Step ' + cur.n + ' of ' + GUIDE_STEPS.length + '</span><h3>' + esc(cur.title) + '</h3></div>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
     '<button type="button" class="btn btn-sm" id="guideExpandAll" onclick="toggleGuideExpandAll()">' +
     ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span></button>' +
     '</div>' +
+    onboardBar +
     '<div class="guide-acc-list">' +
-    cur.tasks.map(t => guideAccHTML(t, guideOpen.has(t.id), 'toggleGuideTask', st)).join('') +
+    cur.tasks.map((t, idx) => guideAccHTML(t, guideOpen.has(t.id), 'toggleGuideTask', st, idx)).join('') +
     '</div>' +
     '<div class="guide-foot">' +
     (prevStep ? '<button type="button" class="btn btn-md" onclick="setGuideStep(' + prevStep.n + ')">' + ic('cleft', 14) + ' Step ' + prevStep.n + ': ' + esc(prevStep.short) + '</button>' : '<span></span>') +
@@ -436,11 +461,12 @@ function renderGuide() {
       const locked = !st.completed && s.n > st.unlocked;
       const done = st.completed ? s.n < cur.n : (s.n < cur.n || (s.n <= st.unlocked && guideIsStepDone(s.n, st) && s.n !== cur.n));
       const numHtml = locked ? ic('lock', 13) : (done ? ic('check', 13) : esc(s.badge));
+      const tagText = s.n === cur.n ? 'Current' : (done ? 'Done' : (locked ? 'Locked' : ''));
       return '<button type="button" role="tab" data-gstep="' + s.n + '" aria-selected="' + (s.n === cur.n) + '"' +
         (locked ? ' aria-disabled="true" title="Complete Step ' + st.unlocked + ' first"' : '') +
         ' class="guide-step-btn' + (s.n === cur.n ? ' on' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" onclick="setGuideStep(' + s.n + ')">' +
         '<span class="guide-step-num">' + numHtml + '</span>' +
-        '<span class="guide-step-txt"><b>' + esc(s.short) + '</b><span>' + esc(s.sub) + '</span></span>' +
+        '<span class="guide-step-txt"><span class="guide-step-top"><b>' + esc(s.short) + '</b>' + (tagText ? '<span class="guide-step-tag">' + tagText + '</span>' : '') + '</span><span>' + esc(s.sub) + '</span></span>' +
         '</button>';
     }).join('') +
     '</div>' +
@@ -451,7 +477,7 @@ function renderGuide() {
     '</section>' +
 
     '<section class="guide-card guide-review">' +
-    '<div class="guide-review-hd">REVIEWING AND PROCESSING</div>' +
+    '<div class="guide-review-hd"><span>OPTIONAL REFERENCE · FOR REVIEWERS &amp; BC ADMINS</span><span class="guide-review-sub">Only needed if you approve requests, create items in Business Central, or archive requests. Not required to complete this guide.</span></div>' +
     '<div class="guide-acc-list">' +
     GUIDE_REVIEW.map(r => guideAccHTML(r, guideReviewOpen.has(r.id), 'toggleGuideReview', st)).join('') +
     '</div>' +
@@ -520,12 +546,21 @@ function guideRefreshStepUI(st, unlockedNow) {
     }
   });
 
+  const stepCnt = document.getElementById('guideStepCount');
+  if (stepCnt) {
+    stepCnt.className = 'badge ' + (stepDone ? 'b-approved' : 'b-issued');
+    stepCnt.textContent = prog.done + ' / ' + prog.total + ' done';
+  }
+
   const hint = document.getElementById('guideFootHint');
   if (hint) {
     if (stepDone) {
       hint.remove();
     } else {
-      hint.textContent = (cur.n === GUIDE_STEPS.length ? 'Finish watching the video above to complete (' : 'Finish watching the video & tasks above to continue (') + prog.done + '/' + prog.total + ' done)';
+      const rem = prog.total - prog.done;
+      hint.textContent = cur.n === GUIDE_STEPS.length
+        ? 'Watch the video above to finish'
+        : rem + ' task' + (rem > 1 ? 's' : '') + ' remaining in this step';
     }
   }
 
@@ -559,12 +594,47 @@ function guideRefreshStepUI(st, unlockedNow) {
     if (num && stepObj) {
       num.innerHTML = locked ? ic('lock', 13) : (done ? ic('check', 13) : esc(stepObj.badge));
     }
+    const top = b.querySelector('.guide-step-top');
+    if (top) {
+      const oldTag = top.querySelector('.guide-step-tag');
+      if (oldTag) oldTag.remove();
+      const tagText = on ? 'Current' : (done ? 'Done' : (locked ? 'Locked' : ''));
+      if (tagText) {
+        const span = document.createElement('span');
+        span.className = 'guide-step-tag';
+        span.textContent = tagText;
+        top.appendChild(span);
+      }
+    }
   });
+}
+
+function guideSyncExpandAllBtn(cur) {
+  const btn = document.getElementById('guideExpandAll');
+  if (cur && btn) {
+    const allOpen = cur.tasks.every(t => guideOpen.has(t.id));
+    btn.innerHTML = ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span>';
+  }
+}
+
+function guideExpandNextAfter(cur, finishedId) {
+  if (!cur || !cur.tasks) return;
+  const idx = cur.tasks.findIndex(t => t.id === finishedId);
+  if (idx === -1) return;
+  const next = cur.tasks[idx + 1];
+  if (next && !guideOpen.has(next.id)) {
+    guideToggleEl('[data-gacc="' + next.id + '"]', guideOpen, next.id);
+    guideSyncExpandAllBtn(cur);
+  }
 }
 
 function guideMarkViewed(ids) {
   const st = guideLoadState();
-  if (st.completed) return;
+  const cur = GUIDE_STEPS.find(s => s.n === guideStep);
+  if (st.completed) {
+    if (cur && ids.length) guideExpandNextAfter(cur, ids[ids.length - 1]);
+    return;
+  }
   let changed = false;
   ids.forEach(id => {
     if (!st.viewed.includes(id)) {
@@ -573,8 +643,34 @@ function guideMarkViewed(ids) {
     }
   });
   if (changed) {
-    guideSaveState(st);
-    guideRefreshStepUI(st);
+    if (cur) {
+      // Auto-open next task; if it's text-only (no video), mark it done and continue to next video task
+      let nextTodo = cur.tasks.find(t => !st.viewed.includes(t.id));
+      while (nextTodo) {
+        if (!guideOpen.has(nextTodo.id)) {
+          guideToggleEl('[data-gacc="' + nextTodo.id + '"]', guideOpen, nextTodo.id);
+        }
+        if (!guideTaskHasVideo(nextTodo)) {
+          st.viewed.push(nextTodo.id);
+          nextTodo = cur.tasks.find(t => !st.viewed.includes(t.id));
+        } else {
+          break;
+        }
+      }
+      guideSaveState(st);
+      guideRefreshStepUI(st);
+      if (!nextTodo) {
+        const msg = cur.n === GUIDE_STEPS.length
+          ? 'All tasks done! Click Complete Guide to finish.'
+          : 'Step ' + cur.n + ' completed! Click Next to continue.';
+        toast(msg, true);
+        const footBtn = document.getElementById('guideNextBtn') || document.getElementById('guideFinishBtn');
+        if (footBtn) setTimeout(() => guideScrollToEl(footBtn.closest('.guide-foot') || footBtn), 150);
+      }
+    } else {
+      guideSaveState(st);
+      guideRefreshStepUI(st);
+    }
   }
 }
 

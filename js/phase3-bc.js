@@ -922,7 +922,8 @@ function renderRegistrations() {
     '<button type="button" class="btn btn-md" id="p3ExportReg">' + ic('download', 14) + ' Export to Excel</button>' +
     '</div>' +
     '<div id="p3RegChips" class="fp-chips-slot">' + p3RegChipsHTML() + '</div>' +
-    '<div class="banner reg-banner">' + ic('info', 16) + '<div>Every item code registered in a Business Central other than the site it was first created in. ' +
+    dashCameHTML('registrations') +
+    '<div class="banner reg-banner"' + (dashCame('registrations') ? ' hidden' : '') + '>' + ic('info', 16) + '<div>Every item code registered in a Business Central other than the site it was first created in. ' +
     (mine && !mine.length ? 'You don\'t manage any BC yet, so there\'s nothing to show.' : mine ? 'Showing registrations from or into <b>' + mine.map(esc).join(', ') + '</b>.' : 'Showing all sites and entities.') + '</div></div>' +
     '<div class="p3-sum-card"><div class="reg-frame">' +
     '<div class="p3-sum-head"><table class="reg-table p3-sum-tbl p3-reg-tbl">' + colGroup + '<thead><tr><th class="p3-col-code">Item code</th><th>Description</th><th>From → To</th><th>Method</th><th>PIC</th><th>Status</th><th>History</th></tr></thead></table></div>' +

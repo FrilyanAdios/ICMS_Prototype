@@ -221,6 +221,38 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1;
+}
+
+.guide-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.guide-step-tag {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.guide-step-btn.on .guide-step-tag {
+  background: var(--primary);
+  color: var(--navy-text);
+}
+
+.guide-step-btn.done .guide-step-tag {
+  background: var(--approved-bg);
+  color: var(--approved-fg);
+}
+
+.guide-step-btn.locked .guide-step-tag {
+  background: var(--border-2);
+  color: var(--fg-3);
 }
 
 .guide-step-txt b {
@@ -241,12 +273,25 @@
 }
 
 .guide-main-hd {
+  position: sticky;
+  top: -28px;
+  z-index: 5;
+  background: var(--bg);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding-bottom: var(--sp-3);
+  margin: calc(var(--sp-4) * -1) calc(var(--sp-5) * -1) 0;
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
   border-bottom: 1px solid var(--border-2);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.guide-main-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
 }
 
 .guide-main-hd h3 {
@@ -269,6 +314,42 @@
   color: var(--fg-3);
   padding-bottom: var(--sp-2);
   border-bottom: 1px solid var(--border-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.guide-review-sub {
+  font-size: var(--fs-sub);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+
+.guide-onboard-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--primary-50);
+  border: 1px solid var(--primary-100);
+  border-radius: var(--radius-field);
+  color: var(--primary);
+  font-size: var(--fs-sub);
+  line-height: 1.45;
+}
+
+.guide-onboard-txt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.guide-onboard-txt svg {
+  flex-shrink: 0;
 }
 
 .guide-acc-list {
@@ -698,6 +779,9 @@
   }
 
   .guide-main-hd {
+    position: static;
+    margin: 0;
+    padding: 0 0 var(--sp-3);
     flex-direction: column;
     align-items: stretch;
   }

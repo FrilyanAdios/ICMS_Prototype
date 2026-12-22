@@ -31,7 +31,7 @@ function renderNotifPage() {
       '<div style="flex:1;min-width:0"><div class="nti">' + n.t + '</div><div class="ntm">' + n.m + '</div></div><div class="ntt">' + n.tt + '</div></div>').join('') + '</div>'
       : '<div class="empty">You\'re all caught up.</div>'), { sub: 'Updates relevant to your role' }));
 }
-function navActivate(it) { if (it.dataset.soon) toast(it.dataset.soon + ' is coming soon', 'info'); else if (it.dataset.page === 'notif') { closeMobileSidebar(); toggleNotif(); } else go(it.dataset.page); }
+function navActivate(it) { if (it.dataset.page && it.dataset.page !== 'notif') dashViewClear(); /* the menu always opens the full list */ if (it.dataset.soon) toast(it.dataset.soon + ' is coming soon', 'info'); else if (it.dataset.page === 'notif') { closeMobileSidebar(); toggleNotif(); } else go(it.dataset.page); }
 document.getElementById('nav').addEventListener('click', e => { const it = e.target.closest('.nav-item'); if (it) navActivate(it); });
 document.getElementById('nav').addEventListener('keydown', e => { const it = e.target.closest('.nav-item'); if (it && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); navActivate(it); } });
 // flush=true for register pages (SMS Service Report layout: no content padding, toolbar/table/pager fill the page)

@@ -214,7 +214,7 @@ function buildNav() {
   updateBell();
 }
 function setRole(r) { ROLE = r; try { localStorage.setItem('icms.role', r); } catch (e) { } closeNotif(); queueReset_state(); myReset_state(); archReset_state(); buildNav(); go(ROLE_INFO[r].home); }
-function queueReset_state() { queueFilter = 'all'; queueQuery = ''; queueTypeF = 'all'; queueSiteF = 'all'; queuePage = 1; if (typeof FB !== 'undefined') { FB.qStatus.length = 0; FB.qType.length = 0; FB.qSite.length = 0; } }
+function queueReset_state() { dashViewClear(true); queueFilter = 'all'; queueQuery = ''; queueTypeF = 'all'; queueSiteF = 'all'; queuePage = 1; if (typeof FB !== 'undefined') { FB.qStatus.length = 0; FB.qType.length = 0; FB.qSite.length = 0; } }
 function myReset_state() { myQuery = ''; myPage = 1; if (typeof FB !== 'undefined') { FB.myStatus.length = 0; FB.myType.length = 0; } }
 function toggleDock() { document.getElementById('roleDock').classList.toggle('open'); }
 
