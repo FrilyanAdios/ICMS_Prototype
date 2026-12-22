@@ -1076,7 +1076,7 @@ function p3OpenHistory(ix, keepOpen) {
 }
 
 /* ════════ BC CONNECTIONS ════════ */
-const p3s5 = { tab: 'entities', q: '', page: 1, per: 10, testing: false, lastTest: '04/12/26 at 10:52' };
+const p3s5 = { tab: 'fields', q: '', page: 1, per: 10, testing: false, lastTest: '04/12/26 at 10:52' };
 const P3_DIRECTORY = { 'nur.aisyah@escolifesciences.com': 'Nur Aisyah', 'somchai.prasert@escolifesciences.com': 'Somchai Prasert', 'lim.weijie@escolifesciences.com': 'Lim Wei Jie', 'nguyen.thiha@escolifesciences.com': 'Nguyen Thi Ha', 'maria.santos@escolifesciences.com': 'Maria Santos' };
 const P3_NO_REGISTER = new Set(['maria.santos@escolifesciences.com', 'nguyen.thiha@escolifesciences.com']);
 const P3_ADDED = {};

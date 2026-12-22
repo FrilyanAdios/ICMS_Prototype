@@ -25,8 +25,16 @@
   min-width: 0;
 }
 
+.guide-hero-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
 .guide-prog-pill {
   flex-shrink: 0;
+  transition: background-color .2s ease, color .2s ease;
 }
 
 .guide-hero-ic {
@@ -114,8 +122,47 @@
   box-shadow: var(--shadow-sm);
 }
 
-.guide-step-btn:active {
-  transform: translateY(0);
+.guide-step-btn:active:not(.locked) {
+  transform: scale(.985);
+}
+
+.guide-step-btn.locked {
+  background: var(--muted);
+  border-color: var(--border-2);
+  opacity: .72;
+  cursor: not-allowed;
+}
+
+.guide-step-btn.locked:hover {
+  border-color: var(--border-2);
+  background: var(--muted);
+  transform: none;
+  box-shadow: none;
+}
+
+.guide-step-btn.locked .guide-step-num {
+  background: var(--border-2);
+  color: var(--fg-4);
+}
+
+.guide-step-btn.locked .guide-step-txt b {
+  color: var(--fg-3);
+}
+
+.guide-step-btn.unlock-pop {
+  animation: guideUnlockPop .32s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes guideUnlockPop {
+  0% {
+    transform: scale(.97);
+  }
+  55% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .guide-step-btn:focus-visible {
@@ -135,13 +182,13 @@
 }
 
 .guide-panel-in {
-  animation: guideSlideIn .22s cubic-bezier(.22, 1, .36, 1);
+  animation: guideSlideIn .2s cubic-bezier(.22, 1, .36, 1);
 }
 
 @keyframes guideSlideIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -259,11 +306,15 @@
   text-align: left;
   font-family: var(--font);
   cursor: pointer;
-  transition: background-color .15s ease;
+  transition: background-color .15s ease, transform .12s ease;
 }
 
 .guide-acc-btn:hover {
   background: var(--surface-2);
+}
+
+.guide-acc-btn:active {
+  transform: scale(.995);
 }
 
 .guide-acc.open>.guide-acc-btn {
@@ -321,11 +372,15 @@
   white-space: nowrap;
 }
 
+.guide-task-badge {
+  transition: opacity .18s ease, transform .18s ease, background-color .18s ease, color .18s ease;
+}
+
 .guide-chev {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform .22s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
 }
 
 .guide-acc.open>.guide-acc-btn .guide-chev,
@@ -337,7 +392,7 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows .26s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+  transition: grid-template-rows .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
 }
 
 .guide-collapse.open {
@@ -349,7 +404,7 @@
   overflow: hidden;
   min-height: 0;
   transform: translateY(-4px);
-  transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
 }
 
 .guide-collapse.open > .guide-collapse-in {
@@ -496,6 +551,15 @@
   font-family: var(--font);
   cursor: pointer;
   text-align: left;
+  transition: background-color .15s ease, transform .12s ease;
+}
+
+.guide-sub-btn:hover {
+  background: var(--surface-2);
+}
+
+.guide-sub-btn:active {
+  transform: scale(.995);
 }
 
 .guide-sub-btn:focus-visible {
@@ -558,6 +622,21 @@
   box-shadow: var(--shadow);
 }
 
+.guide-vid-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+  transition: color .18s ease;
+}
+
+.guide-vid-note.done {
+  color: var(--approved-fg);
+  font-weight: 600;
+}
+
 .guide-foot {
   display: flex;
   align-items: center;
@@ -566,6 +645,32 @@
   margin-top: var(--sp-4);
   padding-top: var(--sp-3);
   border-top: 1px solid var(--border-2);
+  flex-wrap: wrap;
+}
+
+.guide-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-left: auto;
+}
+
+.guide-foot-hint {
+  font-size: var(--fs-help);
+  color: var(--fg-3);
+}
+
+.guide-foot .btn {
+  transition: background-color .18s ease, border-color .18s ease, opacity .18s ease, transform .12s ease;
+}
+
+.guide-foot .btn:active:not(:disabled) {
+  transform: scale(.985);
+}
+
+.guide-foot .btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 
 @media (max-width: 960px) {
@@ -627,26 +732,41 @@
     align-items: stretch;
   }
 
+  .guide-foot-right {
+    flex-direction: column;
+    align-items: stretch;
+    margin-left: 0;
+  }
+
+  .guide-foot-hint {
+    text-align: center;
+  }
+
   .guide-foot .btn {
     justify-content: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide-panel-in {
+  .guide-panel-in,
+  .guide-step-btn.unlock-pop {
     animation: none;
   }
 
   .guide-step-btn,
   .guide-step-num,
+  .guide-prog-pill,
   .guide-prog-fill,
   .guide-acc-btn,
+  .guide-sub-btn,
+  .guide-task-badge,
   .guide-chev,
   .guide-collapse,
   .guide-collapse-in,
   .guide-sub,
   .guide-tbl tbody tr,
-  .guide-vid {
+  .guide-vid,
+  .guide-foot .btn {
     transition: none;
   }
 }
