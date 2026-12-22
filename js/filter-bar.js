@@ -71,6 +71,7 @@ document.addEventListener('click', e => {
   if (typeof p3SumFilterOpen !== 'undefined' && p3SumFilterOpen) { p3SumFilterOpen = false; renderP3SumFilterPop(); }
   if (typeof p3ChkFilterOpen !== 'undefined' && p3ChkFilterOpen) { p3ChkFilterOpen = false; renderP3ChkFilterPop(); }
   if (typeof p3RegFilterOpen !== 'undefined' && p3RegFilterOpen) { p3RegFilterOpen = false; renderP3RegFilterPop(); }
+  if (typeof p3s6 !== 'undefined' && p3s6.filterOpen && !e.target.closest('#p3FlFilterBtn')) { p3s6.filterOpen = false; if (typeof p3RenderFlFilterPop === 'function') p3RenderFlFilterPop(); }
 });
 
 /* In-place updates so selecting, applying or removing a filter never re-renders the page (no flicker). */

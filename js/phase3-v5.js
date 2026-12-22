@@ -752,7 +752,7 @@ function renderSummaryCheck() {
     return '<tr class="clickable' + (r.code5 === 'onlybc' ? ' p3-onlybc' : '') + '" data-p3chkrow="' + esc(r.code) + '" onclick="if(!event.target.closest(\'button,a,input,label,select\'))p3OpenCompare(this.dataset.p3chkrow)">' +
       '<td class="mono p3-col-code">' + copyableHTML('<button type="button" class="p3-code-link" data-p3cmplink="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmplink)">' + esc(r.code) + '</button>', r.code, 'item code') + '</td>' +
       '<td class="wrap-cell">' + esc(r.d1) + '</td>' +
-      '<td>' + (r.first ? '<span class="p3-flag">' + esc(r.first) + '</span>' : '<span class="p3-null">—</span>') + '</td>' +
+      '<td>' + (r.first ? '<span class="p3-flag' + (p3IsSite(r.first) ? ' owner' : '') + '">' + esc(r.first) + '</span>' : '<span class="p3-null">—</span>') + '</td>' +
       '<td><div class="p3-stc">' + st + '</div></td>' +
       '<td style="text-align:right"><button type="button" class="btn btn-sm" data-p3cmp="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmp)" aria-label="Details of ' + esc(r.code) + '">Details' + ic('chevright', 14) + '</button></td>' +
       '</tr>';
@@ -877,10 +877,12 @@ function p3RenderCompare() {
   const cls = { empty: 'e', diff: 'd', notfound: 'n', notin: 'n', noticms: 'n', same: '' };
 
   openModal('<div class="modal p3-xl-dlg"><div class="modal-head">' +
-    (p3cmp.back ? '<button type="button" class="btn btn-sm p3-cmp-hback" id="p3CmpBack" onclick="p3cmp.back=false;p3OpenBcItem(p3cmp.code,p3cmp.bc)">' + ic('chevleft', 15) + ' Back</button>' : '') +
     mhIc('compare') +
-    '<div class="p3-icd-title"><div class="mt">Compare</div><div class="p3-icd-tags"><span class="p3-flag code">' + copyableHTML(esc(p3cmp.code), p3cmp.code, 'item code') + '</span><span class="p3-flag">ICMS ↔ ' + esc(p3cmp.bc) + ' BC</span></div></div>' +
-    '<button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+    '<div class="p3-icd-title"><div class="mt">Compare</div><div class="p3-icd-tags"><span class="p3-flag code">' + copyableHTML(esc(p3cmp.code), p3cmp.code, 'item code') + '</span><span class="p3-flag owner">ICMS ↔ ' + esc(p3cmp.bc) + ' BC</span></div></div>' +
+    '<span class="p3-cmp-hacts">' +
+    (p3cmp.back ? '<button type="button" class="btn btn-sm p3-cmp-hback" id="p3CmpBack" onclick="p3cmp.back=false;p3OpenBcItem(p3cmp.code,p3cmp.bc)">' + ic('chevleft', 15) + ' Back</button>' : '') +
+    '<button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button>' +
+    '</span></div>' +
     '<div class="modal-body p3-cmp-mb">' +
     '<div class="p3-cmp-topcard">' +
     '<div class="p3-cmp-top"><label class="p3-chk-sel"><span>Compare with</span><select class="fb-sel" id="p3CmpBc">' + bcOpts.map(c => '<option value="' + esc(c) + '"' + (c === p3cmp.bc ? ' selected' : '') + '>' + esc(c) + ' BC</option>').join('') + '</select></label>' +

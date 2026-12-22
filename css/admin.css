@@ -10,14 +10,27 @@
 .tab {
     padding: 10px var(--sp-1);
     margin-right: 18px;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
     font-size: var(--fs-body);
     font-weight: 600;
+    line-height: 1.2;
     color: var(--fg-3);
     cursor: pointer;
     position: relative
 }
 
+.tab:hover {
+    color: var(--fg)
+}
+
 .tab.active {
+    color: var(--primary)
+}
+
+.tab.active .badge {
+    background: var(--primary-50);
     color: var(--primary)
 }
 

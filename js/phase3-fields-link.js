@@ -77,8 +77,8 @@ const P3_FL_FIELDS = {
 };
 const P3_FL_STALE = { old_vendor_code: 'Old Vendor Code' };
 const p3s6 = {
-  mode: 'sites', site: 'Bintan', from: 'Bintan', to: 'Esco Malaysia',
-  series: 1, rtype: 'nonbulk', cat: 0, loading: false,
+  mode: 'entities', site: 'Bintan', from: 'Bintan', to: 'Esco Malaysia',
+  series: 1, rtype: 'nonbulk', cat: 0, q: '', filterOpen: false, filterCat: 'From (site)', draftFilter: null, loading: false,
   saved: {}, draft: {}, fresh: {}, updated: {}, banner: null, undo: null,
   lastRef: { at: '10 Dec 2026, 14:20', by: 'Chua Wira Dirgantara' }
 };
@@ -188,15 +188,22 @@ function p3FlRowHTML(f) {
     '<td>' + sendCell + '</td></tr>';
 }
 
+function p3FlMatchQ(f, dest, note) {
+  const q = (p3s6.q || '').trim().toLowerCase();
+  if (!q) return true;
+  return (f[0] + ' ' + f[1] + ' ' + (dest || []).join(' ') + ' ' + (note || '')).toLowerCase().includes(q);
+}
+
 function p3EntTableHTML() {
   const ser = p3FlSeries(), rows = p3EntRows(), rt = p3RtOf(ser, p3s6.rtype);
-  const vs = rows.map(f => [f, p3EntGet(f)]), able = vs.filter(([, v]) => !v.nc && !v.req), on = able.filter(([, v]) => v.send).length;
+  const vsAll = rows.map(f => [f, p3EntGet(f)]), vs = vsAll.filter(([f, v]) => p3FlMatchQ(f, v.dest, v.note));
+  const able = vsAll.filter(([, v]) => !v.nc && !v.req), on = able.filter(([, v]) => v.send).length;
   const scope = esc(p3s6.from) + ' → ' + esc(p3s6.to) + ' · ' + esc(p3FlCat() || ser.name);
-  return '<div class="p3-fl-scroll"><table class="p3-tbl p3-fl-tbl p3-fl-ent"><colgroup><col style="width:28%"><col style="width:19%"><col><col style="width:270px"></colgroup>' +
-    '<thead><tr><th><div class="p3-fl-thf"><span>Field</span><button type="button" class="btn btn-sm" id="p3FlRefresh">' + ic('refresh', 14) + ' Refresh</button></div><small>Last refresh: ' + esc(p3s6.lastRef.at) + ' · ' + esc(p3s6.lastRef.by) + '</small></th>' +
+  const cg = '<colgroup><col style="width:29%"><col style="width:20%"><col style="width:25%"><col style="width:26%"></colgroup>';
+  const head = '<thead><tr><th><div class="p3-fl-thf"><span>Field</span><button type="button" class="btn btn-sm" id="p3FlRefresh">' + ic('refresh', 14) + ' Refresh</button></div><small>Last refresh: ' + esc(p3s6.lastRef.at) + ' · ' + esc(p3s6.lastRef.by) + '</small></th>' +
     '<th><span class="p3-fl-th">BC destination</span><small>From ' + esc(p3s6.from) + '</small></th><th><span class="p3-fl-th">Notes</span><small>From ' + esc(p3s6.from) + ', read only</small></th>' +
-    '<th><div class="p3-fl-sendhd"><label class="p3-fl-sendh"><input type="checkbox" id="p3FlAll"' + (on === able.length && able.length ? ' checked' : '') + (able.length ? '' : ' disabled') + '>Send to BC ' + (p3FlBulk() ? '<span class="p3-flag fl-bulk">Bulk form</span>' : '') + '</label><button type="button" class="btn btn-sm" id="p3FlBulk">' + ic('grid', 14) + ' Bulk apply</button></div><small>' + scope + '</small></th></tr></thead>' +
-    '<tbody>' + vs.map(([f, v]) => {
+    '<th><div class="p3-fl-sendhd"><label class="p3-fl-sendh"><input type="checkbox" id="p3FlAll"' + (on === able.length && able.length ? ' checked' : '') + (able.length ? '' : ' disabled') + '>Send to BC ' + (p3FlBulk() ? '<span class="p3-flag fl-bulk">Bulk form</span>' : '') + '</label><button type="button" class="btn btn-sm" id="p3FlBulk">' + ic('grid', 14) + ' Bulk apply</button></div><small>' + scope + '</small></th></tr></thead>';
+  const body = vs.length ? vs.map(([f, v]) => {
       const [label, key] = f, b = v.dest[0] ? p3Bcf(v.dest[0]) : null;
       const changed = p3kES(p3s6.from, p3s6.to, p3s6.series, rt, p3s6.cat, key) in p3s6.draft || !!v.upd;
       const hint = v.stale ? 'No longer in ' + esc(p3s6.from) + ' field links. Refresh to remove it.' : v.req ? 'Always sent (BC requires it)' : v.nc ? "Can't send: not linked at " + esc(p3s6.from) : v.fresh && !v.send ? 'New: choose to send' : '';
@@ -205,38 +212,143 @@ function p3EntTableHTML() {
         '<td>' + (v.stale ? '<span class="p3-fl-ro nc">Removed at ' + esc(p3s6.from) + '</span>' : v.nc ? '<span class="p3-fl-ro nc">Not connected at ' + esc(p3s6.from) + '</span>' : '<div class="p3-fl-ro"><span>' + esc(v.dest.map(d => p3Bcf(d)[0]).join(', ')) + '</span>' + (b && b[1] && v.dest.length === 1 ? '<small>' + esc(b[1]) + '</small>' : '') + '</div>') + '</td>' +
         '<td>' + (v.stale ? '' : '<span class="p3-fl-ro' + (v.note ? '' : ' nc') + '">' + esc(v.note || '—') + '</span>') + '</td>' +
         '<td><label class="p3-fl-cb"><input type="checkbox" data-p3esend="' + esc(key) + '"' + (v.send ? ' checked' : '') + (v.req || v.nc ? ' disabled' : '') + ' aria-label="Send ' + esc(label) + ' to ' + esc(p3s6.to) + ' BC">' + (hint ? '<small>' + hint + '</small>' : '') + '</label></td></tr>';
-    }).join('') + '</tbody></table></div>';
+    }).join('') : '<tr><td colspan="4"><div class="empty">No field matches your search.</div></td></tr>';
+  return '<div class="p3-sum-head"><table class="reg-table p3-tbl p3-fl-tbl p3-fl-ent">' + cg + head + '</table></div>' +
+    '<div class="p3-sum-body"><table class="reg-table p3-tbl p3-fl-tbl p3-fl-ent">' + cg + '<tbody>' + body + '</tbody></table></div>';
+}
+
+function p3FlFilterCats(d) {
+  const src = d || p3s6;
+  const ser = P3_FL_SERIES.find(x => x.id === src.series) || P3_FL_SERIES[0];
+  const cats = src.mode === 'entities' ? ['From (site)', 'To (entity)', 'Series'] : ['Site', 'Series'];
+  if (ser.bulk) cats.push('Request type');
+  cats.push('Category');
+  return cats;
+}
+
+function p3FlFilterOpts(cat, d) {
+  const src = d || p3s6;
+  const ser = P3_FL_SERIES.find(x => x.id === src.series) || P3_FL_SERIES[0];
+  if (cat === 'Site' || cat === 'From (site)') return P3_FL_SITES.map(x => [x, x]);
+  if (cat === 'To (entity)') return P3_ENTITIES.map(e => [e.code, e.code, e.company]);
+  if (cat === 'Series') return P3_FL_SERIES.map(x => [String(x.id), x.id + ' · ' + x.name]);
+  if (cat === 'Request type') return [['nonbulk', 'Non-bulk'], ['bulk', 'Bulk']];
+  if (cat === 'Category') return ser.cats.length ? ser.cats.map((c, i) => [String(i), c]) : [['0', 'No category']];
+  return [];
+}
+
+function p3FlScopeVal(cat, d) {
+  const src = d || p3s6;
+  if (cat === 'Site') return src.site;
+  if (cat === 'From (site)') return src.from;
+  if (cat === 'To (entity)') return src.to;
+  if (cat === 'Series') return String(src.series);
+  if (cat === 'Request type') return src.rtype;
+  if (cat === 'Category') return String(src.cat);
+  return '';
+}
+
+function p3FlSetDraftOpt(cat, val) {
+  if (!p3s6.draftFilter) return;
+  if (cat === 'Site') p3s6.draftFilter.site = val;
+  else if (cat === 'From (site)') p3s6.draftFilter.from = val;
+  else if (cat === 'To (entity)') p3s6.draftFilter.to = val;
+  else if (cat === 'Series') { p3s6.draftFilter.series = +val; p3s6.draftFilter.cat = 0; p3s6.draftFilter.rtype = 'nonbulk'; }
+  else if (cat === 'Request type') p3s6.draftFilter.rtype = val;
+  else if (cat === 'Category') p3s6.draftFilter.cat = +val;
+  p3RenderFlFilterPop();
+}
+
+function p3RenderFlFilterPop() {
+  const pop = document.getElementById('p3FlFilterPop'); if (!pop) return;
+  const btn = document.getElementById('p3FlFilterBtn');
+  if (btn) { btn.classList.toggle('open', p3s6.filterOpen); btn.setAttribute('aria-expanded', p3s6.filterOpen); }
+  pop.classList.toggle('open', p3s6.filterOpen);
+  if (!p3s6.filterOpen) { pop.innerHTML = ''; return; }
+  const d = p3s6.draftFilter || { mode: p3s6.mode, site: p3s6.site, from: p3s6.from, to: p3s6.to, series: p3s6.series, rtype: p3s6.rtype, cat: p3s6.cat };
+  const cats = p3FlFilterCats(d);
+  if (!cats.includes(p3s6.filterCat)) p3s6.filterCat = cats[0];
+  const opts = p3FlFilterOpts(p3s6.filterCat, d), cur = p3FlScopeVal(p3s6.filterCat, d);
+  const rail = cats.map(c => {
+    const act = c === p3s6.filterCat;
+    return '<button type="button" class="fp-cat' + (act ? ' active' : '') + '"' + (act ? ' aria-current="true"' : '') + ' data-p3flcat="' + esc(c) + '"><span>' + esc(c) + '</span></button>';
+  }).join('');
+  const search = opts.length > 5
+    ? '<div class="fp-search"><input type="text" placeholder="Search" aria-label="Search ' + esc(p3s6.filterCat) + ' options" autocomplete="off" oninput="fpFilterOpts(this)">' + ic('search', 16) + '</div>'
+    : '';
+  const list = opts.map(([val, lbl, desc]) =>
+    '<label class="fp-opt' + (lbl.length > 42 ? ' wrap' : '') + '" data-q="' + esc((lbl + ' ' + (desc || '')).toLowerCase()) + '"><input type="radio" name="p3FlOpt"' + (val === cur ? ' checked' : '') + ' data-p3flopt="' + esc(val) + '">' +
+    '<span><span class="fp-opt-t">' + esc(lbl) + '</span>' + (desc ? '<span class="fp-opt-d">' + esc(desc) + '</span>' : '') + '</span></label>'
+  ).join('');
+  pop.innerHTML = '<div class="fp-body"><nav class="fp-rail" aria-label="Filter categories">' + rail + '</nav>' +
+    '<div class="fp-main">' + search + '<div class="fp-opts">' + list + '</div></div></div>' +
+    '<div class="fp-foot"><button type="button" class="btn btn-sm btn-primary" id="p3FlFApply">Apply</button>' +
+    '<button type="button" class="btn btn-sm btn-ghost" id="p3FlFReset">Reset</button></div>';
+  pop.querySelectorAll('[data-p3flcat]').forEach(b => b.onclick = () => { p3s6.filterCat = b.dataset.p3flcat; p3RenderFlFilterPop(); });
+  pop.querySelectorAll('[data-p3flopt]').forEach(r => r.onchange = () => p3FlSetDraftOpt(p3s6.filterCat, r.dataset.p3flopt));
+  document.getElementById('p3FlFApply').onclick = () => {
+    const next = p3s6.draftFilter; p3s6.filterOpen = false; p3s6.draftFilter = null;
+    if (!next) { p3RenderFlFilterPop(); return; }
+    const same = next.site === p3s6.site && next.from === p3s6.from && next.to === p3s6.to && next.series === p3s6.series && next.rtype === p3s6.rtype && next.cat === p3s6.cat;
+    if (same) { p3RenderFlFilterPop(); return; }
+    p3FlSwitch(() => { p3s6.site = next.site; p3s6.from = next.from; p3s6.to = next.to; p3s6.series = next.series; p3s6.rtype = next.rtype; p3s6.cat = next.cat; });
+  };
+  document.getElementById('p3FlFReset').onclick = () => {
+    p3s6.filterOpen = false; p3s6.draftFilter = null;
+    p3FlSwitch(() => { p3s6.site = 'Bintan'; p3s6.from = 'Bintan'; p3s6.to = 'Esco Malaysia'; p3s6.series = 1; p3s6.rtype = 'nonbulk'; p3s6.cat = 0; });
+  };
+}
+
+function p3FlChipsHTML() {
+  const cats = p3FlFilterCats();
+  const chips = cats.map(c => {
+    const val = p3FlScopeVal(c), opt = p3FlFilterOpts(c).find(x => x[0] === val);
+    const lbl = opt ? opt[1] : val;
+    const short = lbl.length > 34 ? lbl.slice(0, 33) + '…' : lbl;
+    return '<span class="fchip p3-fl-chip" title="' + esc(c + ': ' + lbl) + '">' +
+      '<button type="button" class="p3-fl-chip-btn" data-p3chipcat="' + esc(c) + '">' + esc(c) + ': <b>' + esc(short) + '</b></button>' +
+      '<button type="button" class="p3-fl-chip-x" data-p3chipclear="' + esc(c) + '" aria-label="Reset ' + esc(c) + '" title="Reset ' + esc(c) + '">' + ic('x', 12) + '</button>' +
+      '</span>';
+  });
+  return '<div class="reg-chips" role="group" aria-label="Active filters"><span class="lbl">Filter:</span>' + chips.join('') + '</div>';
 }
 
 function p3ViewFields() {
   const ser = p3FlSeries(), dirty = p3FlDirty(), ent = p3s6.mode === 'entities';
-  const sel = (id, label, val, opts, w, dis) => '<div class="field p3-fl-f" style="--w:' + w + '"><label for="' + id + '">' + label + '</label><select class="select" id="' + id + '"' + (dis ? ' disabled' : '') + '>' + opts.map(([v, t]) => '<option value="' + esc(String(v)) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>';
-  const sub = '<div class="p3-fl-sub"><div class="tabs p3-fl-subtabs" role="tablist" aria-label="BC type">' +
-    '<button type="button" role="tab" data-p3flmode="sites" class="tab' + (ent ? '' : ' active') + '" aria-selected="' + (!ent) + '">Sites <span class="badge">' + P3_FL_SITES.length + '</span></button>' +
-    '<button type="button" role="tab" data-p3flmode="entities" class="tab' + (ent ? ' active' : '') + '" aria-selected="' + ent + '">Entities <span class="badge">' + P3_ENTITIES.length + '</span></button></div>' +
-    '<div class="p3-fl-right">' + (dirty ? p3Pill('partial', dirty + ' unsaved change' + (dirty > 1 ? 's' : '')) : p3Pill('ok', 'Saved settings')) +
-    '<button type="button" class="btn btn-sm" id="p3FlExport">' + ic('download', 15) + ' Export</button></div></div>';
-  const rt = ser.bulk ? '<div class="field p3-fl-f"><label>Request type</label><div class="p3-fl-seg p3-fl-rt" role="radiogroup"><button type="button" role="radio" data-p3rt="nonbulk" class="' + (p3s6.rtype === 'nonbulk' ? 'on' : '') + '" aria-checked="' + (p3s6.rtype === 'nonbulk') + '">Non-bulk</button><button type="button" role="radio" data-p3rt="bulk" class="' + (p3s6.rtype === 'bulk' ? 'on' : '') + '" aria-checked="' + (p3s6.rtype === 'bulk') + '">Bulk</button></div></div>' : '';
-  const serCat = sel('p3FlSeries', 'Series', p3s6.series, P3_FL_SERIES.map(x => [x.id, x.id + ' · ' + x.name]), ent ? '200px' : '240px') + rt +
-    sel('p3FlCat', 'Category', p3s6.cat, ser.cats.length ? ser.cats.map((c, i) => [i, c]) : [[0, 'No category']], ent ? '180px' : '220px', !ser.cats.length);
-  const bar = ent
-    ? '<div class="p3-fl-bar">' + sel('p3FlFrom', 'From (site)', p3s6.from, P3_FL_SITES.map(x => [x, x]), '130px') + '<span class="p3-fl-arrow" aria-hidden="true">' + ic('aright', 18) + '</span>' +
-      sel('p3FlTo', 'To (entity)', p3s6.to, P3_ENTITIES.map(e => [e.code, e.code]), '170px') + serCat + '</div>'
-    : '<div class="p3-fl-bar">' + sel('p3FlSite', 'Site', p3s6.site, P3_FL_SITES.map(x => [x, x]), '150px') + serCat + '</div>';
-  const banner = p3s6.banner ? '<div class="banner p3-fl-banner' + (p3s6.banner.ok ? ' ok' : '') + '" role="status">' + ic(p3s6.banner.ok ? 'checkc' : 'info', 16) + '<span style="flex:1">' + p3s6.banner.html + '</span>' + (p3s6.banner.undo ? '<button type="button" class="btn btn-sm" id="p3FlUndo">Undo</button>' : '') + '<button type="button" class="icon-btn" id="p3FlBannerX" aria-label="Dismiss">' + ic('x', 14) + '</button></div>' : '';
+  const cats = p3FlFilterCats();
+  const modeSwitch = '<div class="p3-viewsw p3-sumtabs" role="tablist" aria-label="BC type">' +
+    '<button type="button" role="tab" data-p3flmode="sites" class="' + (ent ? '' : 'on') + '" aria-selected="' + (!ent) + '">Sites' + (!ent ? ' <span class="tn">' + P3_FL_SITES.length + '</span>' : '') + '</button>' +
+    '<button type="button" role="tab" data-p3flmode="entities" class="' + (ent ? 'on' : '') + '" aria-selected="' + ent + '">Entities' + (ent ? ' <span class="tn">' + P3_ENTITIES.length + '</span>' : '') + '</button></div>';
+  const tools = '<div class="reg-tools" role="toolbar" aria-label="BC field link tools">' +
+    '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
+    '<input type="text" id="p3FlQ" aria-label="Search fields" placeholder="Search field or BC destination…" value="' + esc(p3s6.q) + '">' +
+    (p3s6.q ? '<button type="button" class="fb-clear-x" id="p3FlQX" aria-label="Clear search" title="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
+    modeSwitch +
+    '<div class="sp"></div>' +
+    (dirty ? p3Pill('partial', dirty + ' unsaved change' + (dirty > 1 ? 's' : '')) : p3Pill('ok', 'Saved settings')) +
+    '<div style="position:relative">' +
+    '<button type="button" id="p3FlFilterBtn" class="btn btn-md fp-btn on" aria-haspopup="dialog" aria-expanded="' + p3s6.filterOpen + '" aria-label="Filter">' +
+    ic('filter', 15) + '<span>Filters</span><span class="fp-btn-cnt">' + cats.length + '</span></button>' +
+    '<div id="p3FlFilterPop" class="fp-pop p3-fl-pop-r" role="dialog" onclick="event.stopPropagation()" aria-label="Field link filters"></div></div>' +
+    '</div>';
+  const chips = '<div id="p3FlChips" class="fp-chips-slot">' + p3FlChipsHTML() + '</div>';
+  const banner = p3s6.banner ? '<div class="banner reg-banner p3-fl-banner' + (p3s6.banner.ok ? ' ok' : '') + '" role="status">' + ic(p3s6.banner.ok ? 'checkc' : 'info', 16) + '<span style="flex:1">' + p3s6.banner.html + '</span>' + (p3s6.banner.undo ? '<button type="button" class="btn btn-sm" id="p3FlUndo">Undo</button>' : '') + '<button type="button" class="icon-btn" id="p3FlBannerX" aria-label="Dismiss">' + ic('x', 14) + '</button></div>' : '';
   let body;
   if (p3s6.loading) body = '<div class="p3-fl-skel" aria-busy="true">Loading field links…</div>';
   else if (ent) body = p3EntTableHTML();
   else {
     const scope = esc(p3s6.site) + ' · ' + esc(p3FlCat() || ser.name);
-    body = '<div class="p3-fl-scroll"><table class="p3-tbl p3-fl-tbl"><colgroup><col style="width:31%"><col style="width:25%"><col><col style="width:200px"></colgroup>' +
-      '<thead><tr><th>Field</th><th><span class="p3-fl-th">BC destination</span><small>At ' + esc(p3s6.site) + ', every category</small></th><th>Notes</th><th><span class="p3-fl-th">Send to BC ' + (p3FlBulk() ? '<span class="p3-flag fl-bulk">Bulk form</span>' : '') + '</span><small>' + scope + '</small></th></tr></thead>' +
-      '<tbody>' + P3_FL_FIELDS[ser.id].map(x => p3FlRowHTML(x)).join('') + '</tbody></table></div>';
+    const filtered = P3_FL_FIELDS[ser.id].filter(x => { const v = p3FlGet(x[1], x); return p3FlMatchQ(x, v.dest, v.note); });
+    const cg = '<colgroup><col style="width:29%"><col style="width:24%"><col style="width:26%"><col style="width:21%"></colgroup>';
+    const head = '<thead><tr><th>Field</th><th><span class="p3-fl-th">BC destination</span><small>At ' + esc(p3s6.site) + ', every category</small></th><th>Notes</th><th><span class="p3-fl-th">Send to BC ' + (p3FlBulk() ? '<span class="p3-flag fl-bulk">Bulk form</span>' : '') + '</span><small>' + scope + '</small></th></tr></thead>';
+    body = '<div class="p3-sum-head"><table class="reg-table p3-tbl p3-fl-tbl">' + cg + head + '</table></div>' +
+      '<div class="p3-sum-body"><table class="reg-table p3-tbl p3-fl-tbl">' + cg + '<tbody>' + (filtered.length ? filtered.map(x => p3FlRowHTML(x)).join('') : '<tr><td colspan="4"><div class="empty">No field matches your search.</div></td></tr>') + '</tbody></table></div>';
   }
-  return '<section class="p3-fl-panel" aria-label="BC field links"><p class="p3-help p3-fl-intro">Map each form field to a BC field and set when it\'s sent.</p>' +
-    sub + bar + banner + body +
-    '<div class="p3-fl-foot"><span class="p3-help">' + (dirty ? dirty + ' change' + (dirty > 1 ? 's' : '') + ' not saved yet.' : 'All changes saved.') + ' They apply to the next push to BC.</span><span class="p3-spacer"></span>' +
-    '<button type="button" class="btn btn-sm" id="p3FlReset"' + (dirty ? '' : ' disabled') + '>' + ic('rotate', 15) + ' Reset</button><button type="button" class="btn btn-sm btn-primary" id="p3FlSave"' + (dirty ? '' : ' disabled') + '>Save</button></div></section>';
+  return tools + chips + banner +
+    '<p class="p3-help p3-fl-intro">Map each form field to a BC field and set when it\'s sent.</p>' +
+    '<div class="p3-sum-card p3-fl-card">' + body +
+    '<div class="reg-foot p3-fl-foot"><span class="p3-help">' + (dirty ? dirty + ' change' + (dirty > 1 ? 's' : '') + ' not saved yet.' : 'All changes saved.') + ' They apply to the next push to BC.</span><span class="p3-spacer"></span>' +
+    '<button type="button" class="btn btn-sm" id="p3FlReset"' + (dirty ? '' : ' disabled') + '>' + ic('rotate', 15) + ' Reset</button><button type="button" class="btn btn-sm btn-primary" id="p3FlSave"' + (dirty ? '' : ' disabled') + '>Save</button></div></div>';
 }
 
 function p3EntSetSend(key, on) {
@@ -479,15 +591,49 @@ function p3FlMenu(btn) {
 }
 
 function p3BindFields() {
-  const serEl = document.getElementById('p3FlSeries');
-  if (!serEl) return;
-  const flSite = document.getElementById('p3FlSite');
-  if (flSite) flSite.onchange = e => { const v = e.target.value; e.target.value = p3s6.site; p3FlSwitch(() => { p3s6.site = v; }); };
-  const flFrom = document.getElementById('p3FlFrom');
-  if (flFrom) flFrom.onchange = e => { const v = e.target.value; e.target.value = p3s6.from; p3FlSwitch(() => { p3s6.from = v; }); };
-  const flTo = document.getElementById('p3FlTo');
-  if (flTo) flTo.onchange = e => { const v = e.target.value; e.target.value = p3s6.to; p3FlSwitch(() => { p3s6.to = v; }); };
-  document.querySelectorAll('[data-p3flmode]').forEach(b => (b.onclick = () => { if (b.dataset.p3flmode !== p3s6.mode) p3FlSwitch(() => { p3s6.mode = b.dataset.p3flmode; }); }));
+  const qEl = document.getElementById('p3FlQ');
+  if (!qEl) return;
+  const flBody = document.querySelector('.p3-fl-card .p3-sum-body'), flHead = document.querySelector('.p3-fl-card .p3-sum-head');
+  if (flBody && flHead) flBody.addEventListener('scroll', () => { flHead.scrollLeft = flBody.scrollLeft; });
+  qEl.oninput = p3KeepFocus('p3FlQ', v => { p3s6.q = v; }, renderEntities);
+  const qX = document.getElementById('p3FlQX');
+  if (qX) qX.onclick = () => { p3s6.q = ''; renderEntities(); };
+  const fBtn = document.getElementById('p3FlFilterBtn');
+  if (fBtn) fBtn.onclick = e => {
+    e.stopPropagation();
+    p3s6.filterOpen = !p3s6.filterOpen;
+    if (p3s6.filterOpen) p3s6.draftFilter = { mode: p3s6.mode, site: p3s6.site, from: p3s6.from, to: p3s6.to, series: p3s6.series, rtype: p3s6.rtype, cat: p3s6.cat };
+    p3RenderFlFilterPop();
+  };
+  document.querySelectorAll('[data-p3chipcat]').forEach(c => c.onclick = e => {
+    e.stopPropagation();
+    p3s6.filterCat = c.dataset.p3chipcat;
+    p3s6.filterOpen = true;
+    p3s6.draftFilter = { mode: p3s6.mode, site: p3s6.site, from: p3s6.from, to: p3s6.to, series: p3s6.series, rtype: p3s6.rtype, cat: p3s6.cat };
+    p3RenderFlFilterPop();
+  });
+  document.querySelectorAll('[data-p3chipclear]').forEach(x => x.onclick = e => {
+    e.stopPropagation();
+    const c = x.dataset.p3chipclear;
+    const def = { site: 'Bintan', from: 'Bintan', to: 'Esco Malaysia', series: 1, rtype: 'nonbulk', cat: 0 };
+    const isDef = (c === 'Site' && p3s6.site === def.site) ||
+      (c === 'From (site)' && p3s6.from === def.from) ||
+      (c === 'To (entity)' && p3s6.to === def.to) ||
+      (c === 'Series' && p3s6.series === def.series) ||
+      (c === 'Request type' && p3s6.rtype === def.rtype) ||
+      (c === 'Category' && p3s6.cat === def.cat);
+    if (isDef) { toast(c + ' is already at default.'); return; }
+    p3FlSwitch(() => {
+      if (c === 'Site') p3s6.site = def.site;
+      else if (c === 'From (site)') p3s6.from = def.from;
+      else if (c === 'To (entity)') p3s6.to = def.to;
+      else if (c === 'Series') { p3s6.series = def.series; p3s6.cat = def.cat; p3s6.rtype = def.rtype; }
+      else if (c === 'Request type') p3s6.rtype = def.rtype;
+      else if (c === 'Category') p3s6.cat = def.cat;
+    });
+  });
+  if (p3s6.filterOpen) p3RenderFlFilterPop();
+  document.querySelectorAll('[data-p3flmode]').forEach(b => (b.onclick = () => { if (b.dataset.p3flmode !== p3s6.mode) p3FlSwitch(() => { p3s6.mode = b.dataset.p3flmode; p3s6.filterOpen = false; }); }));
   const flRef = document.getElementById('p3FlRefresh');
   if (flRef) flRef.onclick = p3OpenRefresh;
   const flBulk = document.getElementById('p3FlBulk');
@@ -503,12 +649,6 @@ function p3BindFields() {
     flAll.indeterminate = on > 0 && on < able.length;
     flAll.onchange = e => { p3EntRows().forEach(f => { const v = p3EntGet(f); if (!v.nc && !v.req) p3EntSetSend(f[1], e.target.checked); }); renderEntities(); const a = document.getElementById('p3FlAll'); if (a) a.focus(); };
   }
-  serEl.onchange = e => { const v = +e.target.value; e.target.value = p3s6.series; p3FlSwitch(() => { p3s6.series = v; p3s6.cat = 0; p3s6.rtype = 'nonbulk'; }); };
-  const catEl = document.getElementById('p3FlCat');
-  if (catEl) catEl.onchange = e => { const v = +e.target.value; e.target.value = p3s6.cat; p3FlSwitch(() => { p3s6.cat = v; }); };
-  document.querySelectorAll('[data-p3rt]').forEach(b => (b.onclick = () => { if (b.dataset.p3rt !== p3s6.rtype) p3FlSwitch(() => { p3s6.rtype = b.dataset.p3rt; }); }));
-  const flEx = document.getElementById('p3FlExport');
-  if (flEx) flEx.onclick = p3OpenFlExport;
   const flRs = document.getElementById('p3FlReset');
   if (flRs) flRs.onclick = () => { p3s6.draft = {}; p3s6.fresh = {}; p3s6.updated = {}; p3s6.banner = null; renderEntities(); toast('Changes reset to the saved settings.'); };
   const flSv = document.getElementById('p3FlSave');

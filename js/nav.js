@@ -141,35 +141,35 @@ const ROLE_INFO = {
 try { const savedRole = localStorage.getItem('icms.role'); if (savedRole && ROLE_INFO[savedRole]) ROLE = savedRole; } catch (e) { }
 const NAVS = {
   requestor: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' }
   ],
   approver: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }
   ],
   admin: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 3 }, { p: 'archive', i: 'archive', t: 'Archive' },
     { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' }
   ],
   entity: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
-    { g: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' }
   ],
   // s:1 = page not built yet → rendered as a "Soon" item (SMS pattern), never routed
   superadmin: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 4 }, { p: 'archive', i: 'archive', t: 'Archive' },
@@ -178,8 +178,8 @@ const NAVS = {
     { g: 'Account' }, { p: 'signout', i: 'logout', t: 'Sign out', s: 1 }
   ],
   editor: [
-    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' },
-    { g: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 2 }
@@ -205,6 +205,7 @@ function buildNav() {
   const tbRegIco = document.getElementById('tbRegIco'); if (tbRegIco) tbRegIco.innerHTML = ic('database', 15);
   const tbRep = document.getElementById('tbReportIco'); if (tbRep) tbRep.innerHTML = ic('alert', 14);
   const tbSug = document.getElementById('tbSuggestIco'); if (tbSug) tbSug.innerHTML = ic('bulb', 14);
+  const tbBell = document.getElementById('tbBellIco'); if (tbBell) tbBell.innerHTML = ic('bell', 18);
   const nbMenu = document.getElementById('nbMenuBtn'); if (nbMenu) nbMenu.innerHTML = ic('menu', 20);
   applySidebarCollapsed(sidebarCollapsed);
   document.getElementById('rdEye').innerHTML = ic('eye', 15);
