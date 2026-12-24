@@ -26,13 +26,17 @@ function queueAction(q, i) {
 function roNote(msg) { return '<div class="banner" style="margin:0">' + ic('info', 16) + '<div>' + msg + '</div></div>'; }
 let queueFilter = 'all', queueQuery = '', queueTypeF = 'all', queueSiteF = 'all', queuePage = 1, queuePer = 10;
 let qFilterOpen = false, qFilterCat = 'Status', qFilterQ = '';
-const Q_FILTER_CATS = ['Status', 'Type', 'Series Category', 'Bulk Request', 'Sellable', 'Site', 'Requestor'];
-let qApplied = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [], Sellable: [], Site: [], Requestor: [] };
-let qDraftF = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [], Sellable: [], Site: [], Requestor: [] };
-function qCloneF(f) { const o = {}; Q_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
-function qFilterCount(f) { return Q_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
+const Q_FILTER_CATS = ['Status', 'Next step', 'Waiting', 'Type', 'Series Category', 'Bulk Request', 'Sellable', 'Site', 'Requestor'];
+const Q_ALL_CATS = Q_FILTER_CATS.concat('Created date'); // set by the dashboard's date filter: shown as a chip, not in the popover
+let qApplied = {}, qDraftF = {}, qSort = ''; // qSort: '' | 'oldest' | 'newest'
+Q_ALL_CATS.forEach(c => { qApplied[c] = []; qDraftF[c] = []; });
+function qCloneF(f) { const o = {}; Q_ALL_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
+function qFilterCount(f) { return Q_ALL_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function qFilterOpts(cat) {
-  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['issued', 'Created in BC', 'Created in Business Central']];
+  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['bc_partial', 'Issue to Fix', 'Business Central refused one or more lines'], ['issued', 'Create in BC', 'Created in Business Central']];
+  if (cat === 'Next step') return [['site', 'Site approval', 'Waiting for the site approver'], ['final', 'Final approval', 'Waiting for the final approver'], ['fill', 'Fill in details', 'Item lines with required fields still empty'], ['ready', 'Ready to create in BC', 'All item lines are complete'], ['fix', 'Fix BC issue', 'Correct the fields BC refused']];
+  if (cat === 'Waiting') return [['over3', 'Over ' + DASH_LATE + ' days', 'In the current step for more than ' + DASH_LATE + ' days']];
+  if (cat === 'Created date') return dashDateOpts(qApplied[cat]);
   if (cat === 'Type') return SERIES.map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
   if (cat === 'Series Category') {
     const out = [];
@@ -58,30 +62,44 @@ function toggleQFilterVal(cat, val) {
   fpSyncCounts('qFilterPop', Q_FILTER_CATS, qDraftF);
 }
 function applyQFilter() { qApplied = qCloneF(qDraftF); qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }
-function resetQFilter() { Q_FILTER_CATS.forEach(c => { qDraftF[c] = []; qApplied[c] = []; }); qFilterQ = ''; qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }
+function resetQFilter() { Q_ALL_CATS.forEach(c => { qDraftF[c] = []; qApplied[c] = []; }); qSort = ''; qFilterQ = ''; qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }
 function renderQFilterPop() {
   const pop = document.getElementById('qFilterPop'); if (!pop) return;
   const btn = document.getElementById('qFilterBtn'); if (btn) { btn.classList.toggle('open', qFilterOpen); btn.setAttribute('aria-expanded', qFilterOpen); }
   pop.classList.toggle('open', qFilterOpen);
   if (!qFilterOpen) { pop.innerHTML = ''; return; }
-  pop.innerHTML = fpPopHTML({ cats: Q_FILTER_CATS, cat: qFilterCat, draft: qDraftF, opts: qFilterOpts,
-    fn: { cat: 'setQFilterCat', toggle: 'toggleQFilterVal', apply: 'applyQFilter', reset: 'resetQFilter' } });
+  pop.innerHTML = fpPopHTML({
+    cats: Q_FILTER_CATS, cat: qFilterCat, draft: qDraftF, opts: qFilterOpts,
+    fn: { cat: 'setQFilterCat', toggle: 'toggleQFilterVal', apply: 'applyQFilter', reset: 'resetQFilter' }
+  });
 }
 function removeQApplied(cat, val) { qApplied[cat] = (qApplied[cat] || []).filter(v => v !== val); qDraftF[cat] = qApplied[cat].slice(); queuePage = 1; refreshQFilterUI(); }
 function refreshQFilterUI() {
   fpRefresh({ btnId: 'qFilterBtn', count: qFilterCount(qApplied), chipsId: 'qChips', chipsHTML: qChipsHTML() });
+  dashCameSync();
   renderQueueTable();
 }
-function qChipsHTML() { return fpChipsHTML({ cats: Q_FILTER_CATS, applied: qApplied, opts: qFilterOpts, remove: 'removeQApplied', clear: 'resetQFilter' }); }
+function qChipsHTML() { return fpChipsHTML({ cats: Q_ALL_CATS, applied: qApplied, opts: qFilterOpts, remove: 'removeQApplied', clear: 'resetQFilter' }); }
 const QUEUE_PAGE_SIZES = [10, 20, 50];
-function queueReset() { queueQuery = ''; Q_FILTER_CATS.forEach(c => { qApplied[c] = []; qDraftF[c] = []; }); qFilterOpen = false; queuePage = 1; renderPending(); }
+function queueReset() { queueQuery = ''; qSort = ''; Q_ALL_CATS.forEach(c => { qApplied[c] = []; qDraftF[c] = []; }); qFilterOpen = false; queuePage = 1; renderPending(); }
+/* The next thing that has to happen to a request (same rules as the dashboard) */
+function qNextStep(r) {
+  if (r.stage === 'approve' || r.status === 'pending' || r.status === 'pendingfinal') return dashIsFinal(r) ? 'final' : 'site';
+  if (r.status === 'bc_partial') return 'fix';
+  if (r.status === 'generated') { const a = bcAudit(r); return a.incomplete.length || !a.total ? 'fill' : 'ready'; }
+  return '';
+}
 function queueFiltered() {
   const q = queueQuery.trim().toLowerCase();
-  const stMatch = (r) => { if (!qApplied.Status.length) return true; return qApplied.Status.some(v => v === 'pending' ? r.stage === 'approve' : (v === 'revision' ? r.status === 'revision' : (v === 'generated' ? ['generated', 'bc_partial'].includes(r.status) : (v === 'issued' ? r.status === 'issued' : false)))); };
-  return QUEUE.map((qq, i) => ({ q: qq, i })).filter(({ q: r }) => {
-    if (r.archived) return false;                                  // archived requests live on the Archive page
-    if (ROLE === 'editor' && r.status !== 'generated') return false;
+  const stMatch = (r) => { if (!qApplied.Status.length) return true; return qApplied.Status.some(v => v === 'pending' ? (r.stage === 'approve' || r.status === 'pending' || r.status === 'pendingfinal') : r.status === v); };
+  const wantDone = qApplied.Status.includes('issued'), picked = qApplied.Status.length || qApplied['Next step'].length, today = dashToday();
+  const rows = QUEUE.map((qq, i) => ({ q: qq, i })).filter(({ q: r }) => {
+    if ((r.archived || r.history) && !(wantDone && r.status === 'issued')) return false; // finished work shows only with the "Created in BC" filter
+    if (ROLE === 'editor' && r.status !== 'generated' && !picked) return false;          // Editor's default list; other statuses are view only
     if (!stMatch(r)) return false;
+    if (qApplied['Next step'].length && !qApplied['Next step'].includes(qNextStep(r))) return false;
+    if (qApplied.Waiting.length && (r.status === 'issued' || (today - dashSinceOf(r, today)) / DASH_DAY <= DASH_LATE)) return false;
+    if (qApplied['Created date'].length && !dashInDates(r, qApplied['Created date'])) return false;
     if (qApplied.Type.length && !(r.types || []).some(t => qApplied.Type.includes(t))) return false;
     if (qApplied['Series Category'].length && !(r.lines || []).some(l => qApplied['Series Category'].includes(l.seriesCat))) return false;
     if (qApplied['Bulk Request'].length && !qApplied['Bulk Request'].includes(r.bulk ? 'yes' : 'no')) return false;
@@ -91,6 +109,8 @@ function queueFiltered() {
     if (q) { const hay = [r.no, r.requestor, r.entity, r.requested, r.due, (r.types || []).map(typeShort).join(' '), shortStatus(r.status)].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
     return true;
   });
+  if (qSort) { rows.forEach(o => { o.k = qSort === 'newest' ? -(dashIssuedOf(o.q) || 0) : dashSinceOf(o.q, today); }); rows.sort((a, b) => a.k - b.k || dashParse(a.q.requested) - dashParse(b.q.requested)); }
+  return rows;
 }
 /* ── Bulk archive: select requests in the queue, then confirm ── */
 let qSelMode = false;
@@ -111,7 +131,7 @@ function qSelBarHTML() {
 function qSetSelMode(on) {
   qSelMode = on; qSel.clear();
   const b = document.getElementById('qArchBtn'); if (b) b.hidden = on;
-  const bn = document.getElementById('qBanner'); if (bn) bn.hidden = on;
+  const bn = document.getElementById('qBanner'); if (bn) bn.hidden = on || dashCame('pending');
   if (typeof qFilterOpen !== 'undefined' && qFilterOpen) { qFilterOpen = false; renderQFilterPop(); }
   const f = document.getElementById('qFloatMenu'); if (f) f.remove();
   renderQueueTable();
@@ -143,7 +163,8 @@ function renderPending() {
     '</div>' +
     '<div id="qChips" class="fp-chips-slot">' + qChipsHTML() + '</div>' +
     '<div id="qSelBar" class="fp-chips-slot">' + qSelBarHTML() + '</div>' +
-    '<div id="qBanner" class="banner reg-banner"' + (qSelMode ? ' hidden' : '') + '>' + ic('info', 16) + '<div>' + QBANNER[ROLE] + '</div></div>' +
+    dashCameHTML('pending') +
+    '<div id="qBanner" class="banner reg-banner"' + (qSelMode || dashCame('pending') ? ' hidden' : '') + '>' + ic('info', 16) + '<div>' + QBANNER[ROLE] + '</div></div>' +
     '<div class="reg-frame" id="queueWrap"></div>' +
     '<div class="reg-foot" id="queueFoot"></div>' +
     '</div>', true);
@@ -193,25 +214,37 @@ function renderQueueTable() {
   wrap.onscroll = () => { const f = document.getElementById('qFloatMenu'); if (f) f.remove(); qOpenMenu = null; };
   const dotsSvg = ic('dots', 16);
   /* Archive selection mode: checkbox column replaces the row menu; clicking a row toggles it instead of opening it. */
-  if (qSelMode) { const vis = new Set(all.map(o => o.i)); [...qSel].forEach(i => { if (!vis.has(i)) qSel.delete(i); }); }
+  if (qSelMode) { const vis = new Set(all.map(o => o.i));[...qSel].forEach(i => { if (!vis.has(i)) qSel.delete(i); }); }
   const pageIdx = items.map(o => o.i), pageSel = pageIdx.filter(i => qSel.has(i)).length;
   const ckHead = qSelMode ? '<th class="ck"><input type="checkbox" id="qSelAll" aria-label="Select all requests on this page"' + (pageIdx.length && pageSel === pageIdx.length ? ' checked' : '') + ' onchange="qToggleSelAll(this.checked)"></th>' : '';
   const ckCol = qSelMode ? '<col style="width:44px">' : '';
-  wrap.innerHTML = '<table class="reg-table' + (qSelMode ? ' selecting' : '') + '" style="width:100%;table-layout:fixed"><colgroup>' + ckCol + '<col style="width:12%"><col style="width:15%"><col style="width:11%"><col style="width:11%"><col style="width:16%"><col style="width:10%"><col style="width:18%"><col style="width:7%"></colgroup><thead><tr>' + ckHead + '<th>Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th><th style="text-align:right">' + (qSelMode ? '' : 'Action') + '</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="reg-table q-table' + (qSelMode ? ' selecting' : '') + '"><colgroup>' + ckCol + '<col style="width:13%"><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:18%"><col style="width:11%"><col style="width:18%"></colgroup><thead><tr>' + ckHead + '<th class="q-col-no">Request no.</th><th>Requestor</th><th>Requested date</th><th>Due date</th><th>ESCO entity</th><th>Type</th><th>Status</th></tr></thead><tbody>' +
     (items.length ? items.map(({ q, i }) => {
       const on = qSel.has(i);
       const act = qSelMode ? 'qToggleSel(' + i + ')' : 'review(' + i + ')';
       return '<tr class="clickable' + (on ? ' sel' : '') + '" tabindex="0" onclick="' + act + '" onkeydown="if(event.key===\'Enter\'||(event.key===\' \'&&' + qSelMode + ')){event.preventDefault();' + act + '}"' + (qSelMode ? ' aria-selected="' + on + '"' : ' title="Open ' + esc(q.no) + '"') + '>' +
-      (qSelMode ? '<td class="ck"><input type="checkbox" aria-label="Select ' + esc(q.no) + '"' + (on ? ' checked' : '') + ' onclick="event.stopPropagation()" onchange="qToggleSel(' + i + ')"></td>' : '') +
-      '<td class="mono">' + q.no + '</td><td>' + esc(q.requestor) + '</td><td>' + (q.requested || '—') + '</td><td>' + q.due + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td>' +
-      '<td style="text-align:right">' + (qSelMode ? '' : '<button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(q.no) + '" onclick="toggleQMenu(' + i + ',event)">' + dotsSvg + '</button>') + '</td></tr>';
+        (qSelMode ? '<td class="ck" data-label="Select"><input type="checkbox" aria-label="Select ' + esc(q.no) + '"' + (on ? ' checked' : '') + ' onclick="event.stopPropagation()" onchange="qToggleSel(' + i + ')"></td>' : '') +
+        '<td class="mono q-col-no" data-label="Request no.">' + copyableHTML(esc(q.no), q.no, 'request no.') + '</td><td data-label="Requestor">' + esc(q.requestor) + '</td><td data-label="Requested date">' + (q.requested || '—') + '</td><td data-label="Due date">' + q.due + '</td><td data-label="ESCO entity">' + esc(q.entity) + '</td><td data-label="Type">' + typeCell(q) + '</td><td data-label="Status">' + statusBadge(q.status) + '</td></tr>';
     }).join('')
-      : '<tr><td colspan="' + (qSelMode ? 9 : 8) + '"><div class="empty">No requests match your filters.' + ((queueQuery || qFilterCount(qApplied)) ? ' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>' : '') + '</div></td></tr>') +
+      : '<tr><td colspan="' + (qSelMode ? 8 : 7) + '"><div class="empty">No requests match your filters.' + ((queueQuery || qFilterCount(qApplied)) ? ' <button type="button" class="fb-reset" style="height:auto" onclick="queueReset()">Reset filters</button>' : '') + '</div></td></tr>') +
     '</tbody></table>';
   const sa = document.getElementById('qSelAll'); if (sa) sa.indeterminate = pageSel > 0 && pageSel < pageIdx.length;
   const sb = document.getElementById('qSelBar'); if (sb) sb.innerHTML = qSelBarHTML();
+  syncQueueBadge();
   const foot = document.getElementById('queueFoot'); if (!foot) return;
-  foot.innerHTML = regFootHTML({ total, page: queuePage, per: queuePer, sizes: QUEUE_PAGE_SIZES, unit: 'request', pageVar: 'queuePage', perVar: 'queuePer', render: 'renderQueueTable()' });
+  // rows the unfiltered default list would show (same exclusions as queueFiltered) minus what is visible now
+  const base = QUEUE.filter(r => !(r.archived || r.history) && !(ROLE === 'editor' && r.status !== 'generated')).length;
+  const hidden = (queueQuery || qFilterCount(qApplied)) ? Math.max(0, base - total) : 0;
+  foot.innerHTML = regFootHTML({ total, page: queuePage, per: queuePer, sizes: QUEUE_PAGE_SIZES, unit: 'request', pageVar: 'queuePage', perVar: 'queuePer', render: 'renderQueueTable()', hidden, clear: 'queueReset()' });
+}
+/* Sidebar badge = requests that need THIS role's action (same rule as queueAction), computed from data — never a fixed number */
+function queueWaitingCount() { return QUEUE.reduce((n, q, i) => n + (!q.archived && !q.history && queueAction(q, i) ? 1 : 0), 0); }
+function syncQueueBadge() {
+  const item = document.querySelector('.nav-item[data-page="pending"]'); if (!item) return;
+  const n = queueWaitingCount(); let b = item.querySelector('.nav-badge');
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; item.appendChild(b); }
+  b.textContent = n; b.setAttribute('aria-label', n + ' waiting for your action');
 }
 /* Comments editor helpers (Request Queue detail) */
 function qCommentSync() { const t = document.getElementById('newComment'), b = document.getElementById('qAddCommentBtn'); if (t && b) b.disabled = !t.value.trim(); }
@@ -228,9 +261,9 @@ function qFmt(kind) {
   t.focus(); t.selectionStart = s; t.selectionEnd = s + rep.length; qCommentSync();
 }
 let CUR_REVIEW_I = null;
-function review(i) {
+function review(i, backTo) {
   CUR_REVIEW_I = i;
-  try { sessionStorage.setItem('icms.subview', JSON.stringify({ fn: 'review', i })); } catch (e) { }
+  try { sessionStorage.setItem('icms.subview', JSON.stringify({ fn: 'review', i, backTo: backTo || null })); } catch (e) { }
   const q = QUEUE[i]; CUR_REQ = q; detailTab = (q.types || [])[0];
   const canAct = ROLE === 'approver' || ROLE === 'admin' || ROLE === 'superadmin';
   const cur = q.hierarchy.find(s => s.state === 'cur');
@@ -292,7 +325,7 @@ function review(i) {
     '</div>' +
     '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="qAddCommentBtn" class="btn btn-primary" disabled onclick="sendComment()">Add Comment</button></div>' +
     '</div></section>';
-  detailTopbar(q, 'pending');
+  detailTopbar(q, backTo || 'pending');
   const hasUnifiedBC = (q.status === 'generated' || q.status === 'issued' || q.status === 'bc_partial') && canBC;
   const topSection = '<div style="margin-bottom:18px">' + itemDetailCard({ withBC: hasUnifiedBC, qi: i }) + '</div>' +
     (!hasUnifiedBC && codePanel ? '<div style="margin-bottom:18px">' + codePanel + '</div>' : '');
@@ -310,7 +343,7 @@ function issuePanelHTML(q, i) {
   const rows = a.lines.map(o => {
     const l = o.line, miss = o.missing.length, hasCat = l.cat && l.cat !== '—';
     const flag = miss
-      ? '<span class="badge b-wait">' + bcPlural(miss, 'field') + ' empty</span>'
+      ? '<span class="badge b-wait no-dot">' + bcPlural(miss, 'field') + ' empty</span>'
       : '<span class="badge b-approved">All fields filled</span>';
     return '<div class="issue-line"><div class="issue-top"><div style="min-width:0"><div class="t-desc">' + esc(l.title) + '</div>' +
       '<div class="t-sub" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:3px">' +
@@ -326,7 +359,7 @@ function issuePanelHTML(q, i) {
     rows +
     '<div style="display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap">' + note +
     '<button class="btn btn-success" onclick="bcPrecheck(' + i + ')">' + ic('checkc', 16) + ' Create in BC</button></div>',
-    { sub: 'Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Issued in BC</b>; the requestor and Item Code Manager <b>' + qIcm(q) + '</b> are notified automatically.' });
+    { sub: 'Item codes are <b>auto-generated</b>. Review the pre-flight check, then push. Status becomes <b>Create in BC</b>; the requestor and Item Code Manager <b>' + qIcm(q) + '</b> are notified automatically.' });
 }
 function qIcm(q) { const s = SITES.find(x => x.id === q.site) || SITES.find(x => x.name === q.entity) || SITES[0]; return s ? s.icm : 'the site Item Code Manager'; }
 function issueInBC(i) {
@@ -339,16 +372,16 @@ function issueInBC(i) {
   const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   q.status = 'issued'; q.issued = date;
   q.activity = q.activity || [];
-  q.activity.unshift({ t: 'Issued in BC', m: date + ' · ' + ROLE_INFO[ROLE].name, s: q.lines.length + ' item records created in Business Central' },
+  q.activity.unshift({ t: 'Create in BC', m: date + ' · ' + ROLE_INFO[ROLE].name, s: q.lines.length + ' item records created in Business Central' },
     { t: 'Notifications sent', m: date + ' · System', s: 'Requestor, Editor, Approver and BC Admin / Item Code Manager notified (prototype).' });
   const own = MY_REQUESTS.find(r => r.no === q.no);
   if (own) Object.assign(own, { status: q.status, issued: date, lines: q.lines, activity: q.activity });
   Object.keys(NOTIFS).forEach(role => {
-    NOTIFS[role].unshift({ ic: 'checkc', bg: 'var(--success-bg)', fg: 'var(--success)', t: esc(q.no) + ' issued in BC', m: q.lines.length + ' item records created. This request is complete.', tt: 'Just now' });
+    NOTIFS[role].unshift({ ic: 'checkc', bg: 'var(--success-bg)', fg: 'var(--success)', t: esc(q.no) + ' — Create in BC', m: q.lines.length + ' item records created. This request is complete.', tt: 'Just now' });
     notifSeen[role] = false;
   });
   updateBell();
-  resultModal('checkc', 'var(--success-bg)', 'var(--success)', 'Code issued in BC', esc(q.no) + ' is complete. All ' + q.lines.length + ' item records have been created and related roles notified.<br><br><span style="color:var(--fg-3);font-size:var(--fs-label)">Prototype simulation — no data is sent to Business Central.</span>');
+  resultModal('checkc', 'var(--success-bg)', 'var(--success)', 'Create in BC', esc(q.no) + ' is complete. All ' + q.lines.length + ' item records have been created and related roles notified.<br><br><span style="color:var(--fg-3);font-size:var(--fs-label)">Prototype simulation — no data is sent to Business Central.</span>');
 }
 function resultModal(icon, bg, fg, title, sub) {
   openModal('<div class="modal" style="max-width:440px;text-align:center"><div class="modal-body" style="padding:32px 28px">' +

@@ -108,7 +108,7 @@ function bcRowHTML(o,open){
     '<button type="button" class="bc-bar" aria-expanded="'+(open?'true':'false')+'" aria-controls="'+pid+'" onclick="bcToggle(this)">'+
       '<span class="bc-dot miss" aria-hidden="true">'+ic('alert',14)+'</span>'+
       '<span class="bc-txt">'+name+sub+'</span>'+
-      '<span class="badge b-wait">'+bcPlural(miss,'field')+' to complete</span>'+ 
+      '<span class="badge b-wait no-dot">'+bcPlural(miss,'field')+' to complete</span>'+ 
       '<span class="bc-disclosure"><span class="bc-disclosure-text">'+(open?'Hide fields':'Show fields')+'</span><span class="bc-chev" aria-hidden="true">'+ic('chev',16)+'</span></span></button>'+ 
     '<div class="bc-panel" id="'+pid+'" role="region" aria-label="Empty fields for '+esc(l.code||'this item line')+'">'+ 
       '<div class="bc-panel-h">Complete these required fields</div><div class="bc-field-grid">'+detail+'</div>'+ 

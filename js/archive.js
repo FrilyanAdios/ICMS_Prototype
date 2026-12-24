@@ -116,7 +116,7 @@ let aDraftF = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [],
 function aCloneF(f) { const o = {}; A_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
 function aFilterCount(f) { return A_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function aFilterOpts(cat) {
-  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['issued', 'Created in BC', 'Created in Business Central']];
+  if (cat === 'Status') return [['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['issued', 'Create in BC', 'Created in Business Central']];
   if (cat === 'Type') return SERIES.map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
   if (cat === 'Series Category') {
     const out = [];
@@ -207,7 +207,7 @@ function renderArchiveTable() {
   const wrap = document.getElementById('archWrap'); if (!wrap) return;
   wrap.innerHTML = '<table class="reg-table"><thead><tr><th>Request no.</th><th>Requestor</th><th>ESCO entity</th><th>Type</th><th>Status</th><th>Archived on</th><th>Archived by</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>' +
     (items.length ? items.map(({ q, i }) => '<tr class="clickable" tabindex="0" onclick="viewArchived(' + i + ')" onkeydown="if(event.key===\'Enter\')viewArchived(' + i + ')" title="Open ' + esc(q.no) + '">' +
-      '<td class="mono">' + q.no + '</td><td>' + esc(q.requestor) + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td><td>' + esc(q.archivedAt || '—') + '</td><td>' + esc(q.archivedBy || '—') + '</td>' +
+      '<td class="mono">' + copyableHTML(esc(q.no), q.no, 'request no.') + '</td><td>' + esc(q.requestor) + '</td><td>' + esc(q.entity) + '</td><td>' + typeCell(q) + '</td><td>' + statusBadge(q.status) + '</td><td>' + esc(q.archivedAt || '—') + '</td><td>' + esc(q.archivedBy || '—') + '</td>' +
       '<td class="reg-go"><span class="reg-acts">' +
       ic('cright', 16) +
       '</span></td></tr>').join('')

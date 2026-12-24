@@ -1,121 +1,184 @@
 {
   "version": 1,
   "meta": {
-    "lastScanned": "2026-12-05T03:28:58.682Z",
-    "fileCount": 37,
+    "lastScanned": "2026-12-18T02:34:30.520Z",
+    "fileCount": 48,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "68320c1bcaa5303fd50ba46395c98f9e5bb8528a9f582deae7f215cc4616a829",
-    "storeUpdatedAt": "2026-12-05T03:28:58.686Z",
-    "rootHash": "68e831ae819dcacb"
+    "renderedHash": "184f37daa959b34c8d39ea69fae4cdc4b2742ffcf4f4284cc4ac5c87d1cd3181",
+    "storeUpdatedAt": "2026-12-18T02:34:30.521Z",
+    "rootHash": "66ede36f21d0d3c0"
   },
   "files": {
     "AGENTS.md": {
       "description": "Agent instructions — NPD-ICMS",
-      "tokens": 455,
-      "hash": "78f743564d526730",
-      "size": 1838,
-      "mtimeMs": 1796111063669.2544,
-      "updatedAt": "2026-12-05T03:28:57.875Z",
+      "tokens": 446,
+      "hash": "e36505ba6dc2a63d",
+      "size": 1801,
+      "mtimeMs": 1796805178449.3743,
+      "updatedAt": "2026-12-18T02:34:30.311Z",
       "source": "scan"
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 161,
-      "hash": "9ea5a2ea0e2f4005",
-      "size": 643,
-      "mtimeMs": 1796441336981.49,
-      "updatedAt": "2026-12-05T03:28:57.878Z",
+      "tokens": 159,
+      "hash": "0891089fbb429242",
+      "size": 636,
+      "mtimeMs": 1796805178449.5327,
+      "updatedAt": "2026-12-18T02:34:30.311Z",
       "source": "scan"
     },
     "css/admin.css": {
-      "description": "Styles: 98 rules",
-      "tokens": 4592,
-      "hash": "67b833ace197a265",
-      "size": 16072,
-      "mtimeMs": 1796268094811.0093,
-      "updatedAt": "2026-12-05T03:28:57.895Z",
+      "description": "Styles: 105 rules",
+      "tokens": 4343,
+      "hash": "cc6b078ec66843a0",
+      "size": 15198,
+      "mtimeMs": 1796805178451.609,
+      "updatedAt": "2026-12-18T02:34:30.312Z",
+      "source": "scan"
+    },
+    "css/bc-code-panel.css": {
+      "description": "Styles: 78 rules, 1 media queries",
+      "tokens": 2414,
+      "hash": "c38e6198c3a78a7a",
+      "size": 8449,
+      "mtimeMs": 1796952870527.754,
+      "updatedAt": "2026-12-18T02:34:30.312Z",
       "source": "scan"
     },
     "css/bc-integration.css": {
       "description": "Styles: 75 rules, 1 media queries",
-      "tokens": 2707,
-      "hash": "65353f0ae068262e",
-      "size": 9473,
-      "mtimeMs": 1796198090679.731,
-      "updatedAt": "2026-12-05T03:28:57.902Z",
+      "tokens": 2558,
+      "hash": "f87bd3b3d0cb70d3",
+      "size": 8953,
+      "mtimeMs": 1796805178452.0532,
+      "updatedAt": "2026-12-18T02:34:30.313Z",
       "source": "scan"
     },
     "css/bc-modal.css": {
       "description": "Styles: 55 rules, 2 media queries",
-      "tokens": 1829,
-      "hash": "cf19102420c7c2bb",
-      "size": 6400,
-      "mtimeMs": 1796198091019.2712,
-      "updatedAt": "2026-12-05T03:28:57.908Z",
+      "tokens": 1808,
+      "hash": "b6669819e2a75c23",
+      "size": 6327,
+      "mtimeMs": 1796805178452.267,
+      "updatedAt": "2026-12-18T02:34:30.314Z",
       "source": "scan"
     },
     "css/components.css": {
-      "description": "Styles: 99 rules",
-      "tokens": 7943,
-      "hash": "393ba40277d6cb3d",
-      "size": 27804,
-      "mtimeMs": 1796357859437.537,
-      "updatedAt": "2026-12-05T03:28:57.915Z",
+      "description": "Styles: 104 rules",
+      "tokens": 7799,
+      "hash": "2e695de467583230",
+      "size": 27298,
+      "mtimeMs": 1796955572103.6934,
+      "updatedAt": "2026-12-18T02:34:30.314Z",
       "source": "scan"
     },
     "css/layout.css": {
-      "description": "Styles: 70 rules, 2 media queries",
-      "tokens": 4424,
-      "hash": "d4fd10a2d546b559",
-      "size": 15482,
-      "mtimeMs": 1796219116299.044,
-      "updatedAt": "2026-12-05T03:28:57.921Z",
+      "description": "Styles: 74 rules, 2 media queries",
+      "tokens": 4300,
+      "hash": "b7b3398985e939a7",
+      "size": 15052,
+      "mtimeMs": 1796948518921.0847,
+      "updatedAt": "2026-12-18T02:34:30.314Z",
       "source": "scan"
     },
     "css/modal.css": {
-      "description": "Styles: 81 rules, 3 media queries, 1 animations",
-      "tokens": 3094,
-      "hash": "ff42c0d5d7099ee8",
-      "size": 10828,
-      "mtimeMs": 1796288554009.1455,
-      "updatedAt": "2026-12-05T03:28:57.927Z",
+      "description": "Styles: 115 rules, 1 animations",
+      "tokens": 4597,
+      "hash": "1595f9be9512ec16",
+      "size": 16088,
+      "mtimeMs": 1797483102267.5364,
+      "updatedAt": "2026-12-18T02:34:30.315Z",
       "source": "scan"
     },
     "css/pages.css": {
-      "description": "Styles: 91 rules",
-      "tokens": 6567,
-      "hash": "9994d1b9001b8f67",
-      "size": 22988,
-      "mtimeMs": 1796357864277.2478,
-      "updatedAt": "2026-12-05T03:28:57.933Z",
+      "description": "Styles: 95 rules, 1 media queries",
+      "tokens": 10969,
+      "hash": "ddcd13b882cac085",
+      "size": 38406,
+      "mtimeMs": 1797492713312.061,
+      "updatedAt": "2026-12-18T02:34:30.315Z",
+      "source": "scan"
+    },
+    "css/phase3-bc.css": {
+      "description": "Styles: 102 rules, 20 vars",
+      "tokens": 29036,
+      "hash": "dfb5f67cc3d1f52b",
+      "size": 101687,
+      "mtimeMs": 1797493578076.8428,
+      "updatedAt": "2026-12-18T02:34:30.317Z",
       "source": "scan"
     },
     "css/tokens.css": {
       "description": "Styles: 1 rules, 137 vars, 1 media queries",
-      "tokens": 1429,
-      "hash": "7967ebcf8c6a8324",
-      "size": 5008,
-      "mtimeMs": 1796112023310.495,
-      "updatedAt": "2026-12-05T03:28:57.943Z",
+      "tokens": 1561,
+      "hash": "cc22a9ff02b35c9d",
+      "size": 5470,
+      "mtimeMs": 1796952878305.267,
+      "updatedAt": "2026-12-18T02:34:30.317Z",
+      "source": "scan"
+    },
+    "docs/icms-phase3-v4.html": {
+      "description": "ICMS Phase 3 Multi-Entity BC v4",
+      "tokens": 68091,
+      "hash": "58f1398ff496d475",
+      "size": 255547,
+      "mtimeMs": 1797483102271.893,
+      "updatedAt": "2026-12-18T02:34:30.318Z",
+      "source": "scan"
+    },
+    "docs/icms-phase3-v5.html": {
+      "description": "ICMS Phase 3 Multi-Entity BC v5",
+      "tokens": 88511,
+      "hash": "de5999c7a6572d9e",
+      "size": 332232,
+      "mtimeMs": 1797483102274.4216,
+      "updatedAt": "2026-12-18T02:34:30.320Z",
+      "source": "scan"
+    },
+    "docs/phase3-multi-entity-bc-workflows-v3.md": {
+      "description": "ICMS Phase 3: Multi-entity BC registration workflows (v3)",
+      "tokens": 8504,
+      "hash": "f0f479e4348efe84",
+      "size": 34219,
+      "mtimeMs": 1797483102278.3203,
+      "updatedAt": "2026-12-18T02:34:30.321Z",
+      "source": "scan"
+    },
+    "docs/phase3-multi-entity-bc-workflows-v4.md": {
+      "description": "ICMS Phase 3: Multi-entity BC registration workflows (v4)",
+      "tokens": 11881,
+      "hash": "126cfca6aeb610c7",
+      "size": 47834,
+      "mtimeMs": 1797483102278.8362,
+      "updatedAt": "2026-12-18T02:34:30.321Z",
+      "source": "scan"
+    },
+    "docs/phase3-multi-entity-bc-workflows-v5.md": {
+      "description": "ICMS Phase 3: Multi-entity BC registration workflows (v5)",
+      "tokens": 20371,
+      "hash": "9c9762cd6bee0945",
+      "size": 82150,
+      "mtimeMs": 1797483102279.7236,
+      "updatedAt": "2026-12-18T02:34:30.322Z",
       "source": "scan"
     },
     "GEMINI.md": {
       "description": "Project instructions (Gemini CLI / Antigravity)",
       "tokens": 91,
-      "hash": "a452c672a0eb85bf",
-      "size": 364,
-      "mtimeMs": 1796441337466.9392,
-      "updatedAt": "2026-12-05T03:28:57.950Z",
+      "hash": "f2164a502bf38312",
+      "size": 362,
+      "mtimeMs": 1796805178449.7812,
+      "updatedAt": "2026-12-18T02:34:30.323Z",
       "source": "scan"
     },
     "js/approval.js": {
       "description": "reqEditorName: editorStepHTML, hierRows, hierCard + 11 more",
-      "tokens": 2877,
-      "hash": "e2fe83a87d56d360",
-      "size": 10098,
-      "mtimeMs": 1796200945006.591,
-      "updatedAt": "2026-12-05T03:28:57.969Z",
+      "tokens": 3112,
+      "hash": "4d2579f16f899897",
+      "size": 10918,
+      "mtimeMs": 1796953921848.262,
+      "updatedAt": "2026-12-18T02:34:30.324Z",
       "source": "scan",
       "symbols": [
         {
@@ -123,117 +186,117 @@
           "kind": "fn",
           "startLine": 4,
           "endLine": 4,
-          "tokens": 126
+          "tokens": 125
         },
         {
           "name": "editorStepHTML",
           "kind": "fn",
           "startLine": 5,
           "endLine": 12,
-          "tokens": 218
+          "tokens": 216
         },
         {
           "name": "hierRows",
           "kind": "fn",
           "startLine": 13,
-          "endLine": 27,
-          "tokens": 316
+          "endLine": 28,
+          "tokens": 441
         },
         {
           "name": "hierCard",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 47,
-          "tokens": 405
+          "startLine": 29,
+          "endLine": 54,
+          "tokens": 548
         },
         {
           "name": "approveCurrent",
           "kind": "fn",
-          "startLine": 48,
-          "endLine": 48,
-          "tokens": 46
+          "startLine": 55,
+          "endLine": 55,
+          "tokens": 45
         },
         {
           "name": "returnCurrent",
           "kind": "fn",
-          "startLine": 49,
-          "endLine": 49,
+          "startLine": 56,
+          "endLine": 56,
           "tokens": 14
         },
         {
           "name": "toggleHMenu",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 50,
+          "startLine": 57,
+          "endLine": 57,
           "tokens": 53
         },
         {
           "name": "closeHMenus",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 51,
+          "startLine": 58,
+          "endLine": 58,
           "tokens": 31
         },
         {
           "name": "commentModal",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 58,
-          "tokens": 256
+          "startLine": 59,
+          "endLine": 65,
+          "tokens": 262
         },
         {
           "name": "stepApprove",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 59,
+          "startLine": 66,
+          "endLine": 66,
           "tokens": 162
         },
         {
           "name": "stepReturn",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 60,
-          "tokens": 99
+          "startLine": 67,
+          "endLine": 67,
+          "tokens": 98
         },
         {
           "name": "stepRevert",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 75,
-          "tokens": 454
+          "startLine": 69,
+          "endLine": 82,
+          "tokens": 427
         },
         {
           "name": "updateRevertInfo",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 88,
-          "tokens": 355
+          "startLine": 83,
+          "endLine": 95,
+          "tokens": 351
         },
         {
           "name": "confirmRevert",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 96,
-          "tokens": 160
+          "startLine": 96,
+          "endLine": 103,
+          "tokens": 158
         },
         {
           "name": "forceApproveAll",
           "kind": "fn",
-          "startLine": 97,
-          "endLine": 97,
-          "tokens": 119
+          "startLine": 104,
+          "endLine": 104,
+          "tokens": 118
         }
       ],
       "symbolSource": "ts",
       "skeleton": "function reqEditorName(r){ const site=siteById(r.site)||SITES.find(s=>s.name===r.entity); if(!site) return null; const sellable=!!r.sellable; const type=(r.types||[]).find(g=>groupEditor(g))||(r.types||[])[0]; const sr=type?seriesByGroup(type):null; const f=sr?flowFor(sr.id,site.id):null; const nm=f?(sellable?f.editorSellable:f.editorNonSellable):(sellable?site.editorSellable:site.editorNonSellable); return {name:nm,sellable,site}; }\nfunction editorStepHTML(r){\nfunction hierRows(r,opts){\nfunction hierCard(r,opts){\nfunction approveCurrent(qi){ const q=QUEUE[qi]; let idx=q.hierarchy.findIndex(s=>s.state==='cur'); if(idx<0) idx=q.hierarchy.length-1; stepApprove(qi,idx); }\nfunction returnCurrent(qi){ stepReturn(qi,0); }\nfunction toggleHMenu(id,e){ if(e) e.stopPropagation(); const m=document.getElementById(id); const open=m.classList.contains('open'); closeHMenus(); if(!open) m.classList.add('open'); }\nfunction closeHMenus(){ document.querySelectorAll('.hmenu.open').forEach(m=>m.classList.remove('open')); }\nfunction commentModal(title,sub,btn,onConfirm){"
     },
     "js/archive.js": {
-      "description": "ARCHIVE_ROLES: canArchive, archToday, archWho + 13 more",
-      "tokens": 3037,
-      "hash": "835e47f1f864ead6",
-      "size": 10706,
-      "mtimeMs": 1796200945538.4036,
-      "updatedAt": "2026-12-05T03:28:57.985Z",
+      "description": "ARCHIVE_ROLES: canArchive, archToday, archWho + 25 more",
+      "tokens": 4950,
+      "hash": "07413fe68aa30cd4",
+      "size": 17407,
+      "mtimeMs": 1797483102280.5918,
+      "updatedAt": "2026-12-18T02:34:30.324Z",
       "source": "scan",
       "symbols": [
         {
@@ -241,124 +304,375 @@
           "kind": "fn",
           "startLine": 7,
           "endLine": 7,
-          "tokens": 19
+          "tokens": 37
         },
         {
           "name": "archToday",
           "kind": "fn",
           "startLine": 10,
           "endLine": 10,
-          "tokens": 38
+          "tokens": 41
         },
         {
           "name": "archWho",
           "kind": "fn",
           "startLine": 11,
           "endLine": 11,
-          "tokens": 19
+          "tokens": 20
         },
         {
           "name": "activeQueue",
           "kind": "fn",
           "startLine": 16,
           "endLine": 16,
-          "tokens": 18
+          "tokens": 19
         },
         {
           "name": "archivedRows",
           "kind": "fn",
           "startLine": 17,
           "endLine": 17,
-          "tokens": 25
+          "tokens": 27
         },
         {
           "name": "archiveBtn",
           "kind": "fn",
           "startLine": 20,
           "endLine": 23,
-          "tokens": 60
+          "tokens": 64
         },
         {
           "name": "archiveRequest",
           "kind": "fn",
           "startLine": 24,
           "endLine": 45,
-          "tokens": 558
+          "tokens": 544
+        },
+        {
+          "name": "archiveOne",
+          "kind": "fn",
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 100
+        },
+        {
+          "name": "archiveManyConfirm",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 71,
+          "tokens": 518
+        },
+        {
+          "name": "doArchiveMany",
+          "kind": "fn",
+          "startLine": 72,
+          "endLine": 77,
+          "tokens": 90
         },
         {
           "name": "doArchive",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 55,
-          "tokens": 166
+          "startLine": 78,
+          "endLine": 86,
+          "tokens": 99
         },
         {
           "name": "restoreRequest",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 68,
-          "tokens": 282
+          "startLine": 89,
+          "endLine": 99,
+          "tokens": 288
         },
         {
           "name": "doRestore",
           "kind": "fn",
-          "startLine": 69,
-          "endLine": 76,
-          "tokens": 120
+          "startLine": 100,
+          "endLine": 107,
+          "tokens": 126
+        },
+        {
+          "name": "aCloneF",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 116,
+          "tokens": 30
+        },
+        {
+          "name": "aFilterCount",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 117,
+          "tokens": 29
+        },
+        {
+          "name": "aFilterOpts",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 131,
+          "tokens": 300
+        },
+        {
+          "name": "toggleAFilter",
+          "kind": "fn",
+          "startLine": 132,
+          "endLine": 136,
+          "tokens": 42
+        },
+        {
+          "name": "setAFilterCat",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 137,
+          "tokens": 23
+        },
+        {
+          "name": "toggleAFilterVal",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 143,
+          "tokens": 67
+        },
+        {
+          "name": "applyAFilter",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 144,
+          "tokens": 38
+        },
+        {
+          "name": "resetAFilter",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 145,
+          "tokens": 53
+        },
+        {
+          "name": "renderAFilterPop",
+          "kind": "fn",
+          "startLine": 146,
+          "endLine": 153,
+          "tokens": 163
+        },
+        {
+          "name": "removeAApplied",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 154,
+          "tokens": 49
+        },
+        {
+          "name": "refreshAFilterUI",
+          "kind": "fn",
+          "startLine": 155,
+          "endLine": 158,
+          "tokens": 48
+        },
+        {
+          "name": "aChipsHTML",
+          "kind": "fn",
+          "startLine": 159,
+          "endLine": 159,
+          "tokens": 45
         },
         {
           "name": "archReset",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 81,
-          "tokens": 30
+          "startLine": 160,
+          "endLine": 160,
+          "tokens": 46
         },
         {
           "name": "archReset_state",
           "kind": "fn",
-          "startLine": 82,
-          "endLine": 82,
-          "tokens": 35
+          "startLine": 161,
+          "endLine": 161,
+          "tokens": 43
         },
         {
           "name": "archFiltered",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 91,
-          "tokens": 145
+          "startLine": 162,
+          "endLine": 176,
+          "tokens": 386
         },
         {
           "name": "renderArchive",
           "kind": "fn",
-          "startLine": 92,
-          "endLine": 114,
-          "tokens": 476
+          "startLine": 177,
+          "endLine": 200,
+          "tokens": 481
         },
         {
           "name": "renderArchiveTable",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 133,
-          "tokens": 552
-        },
-        {
-          "name": "viewArchived",
-          "kind": "fn",
-          "startLine": 134,
-          "endLine": 149,
-          "tokens": 278
+          "startLine": 201,
+          "endLine": 218,
+          "tokens": 551
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function canArchive(){ return ARCHIVE_ROLES.indexOf(ROLE)>=0; }\nfunction archToday(){ const d=new Date(); return ('0'+d.getDate()).slice(-2)+' '+ARCH_MONTHS[d.getMonth()]+' '+d.getFullYear(); }\nfunction archWho(){ return (ROLE_INFO[ROLE]||{}).name||'Admin'; }\nfunction activeQueue(){ return QUEUE.filter(q=>!q.archived); }\nfunction archivedRows(){ return QUEUE.map((q,i)=>({q,i})).filter(o=>o.q.archived); }\nfunction archiveBtn(q,i){\nfunction archiveRequest(i,e){\nfunction doArchive(i){\nfunction restoreRequest(i,e){\nfunction doRestore(i){\nfunction archReset(){ archQuery=''; FB.aType.length=0; FB.aSite.length=0; archPage=1; renderArchive(); }\nfunction archReset_state(){ archQuery=''; archPage=1; if(typeof FB!=='undefined'){FB.aType.length=0;FB.aSite.length=0;} }\nfunction archFiltered(){\nfunction renderArchive(){\nfunction renderArchiveTable(){\nfunction viewArchived(i){"
+      "skeleton": "function canArchive() { return typeof hasPerm === 'function' ? hasPerm('archiveRequests') : ARCHIVE_ROLES.indexOf(ROLE) >= 0; }\nfunction archToday() { const d = new Date(); return ('0' + d.getDate()).slice(-2) + ' ' + ARCH_MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }\nfunction archWho() { return (ROLE_INFO[ROLE] || {}).name || 'Admin'; }\nfunction activeQueue() { return QUEUE.filter(q => !q.archived); }\nfunction archivedRows() { return QUEUE.map((q, i) => ({ q, i })).filter(o => o.q.archived); }\nfunction archiveBtn(q, i) {\nfunction archiveRequest(i, e) {\nfunction archiveOne(i) {\nfunction archiveManyConfirm(idx) {\nfunction doArchiveMany(idx) {\nfunction doArchive(i) {\nfunction restoreRequest(i, e) {\nfunction doRestore(i) {\nfunction aCloneF(f) { const o = {}; A_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }\nfunction aFilterCount(f) { return A_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }\nfunction aFilterOpts(cat) {\nfunction toggleAFilter() {\nfunction setAFilterCat(c) { aFilterCat = c; aFilterQ = ''; renderAFilterPop(); }\nfunction toggleAFilterVal(cat, val) {\nfunction applyAFilter() { aApplied = aCloneF(aDraftF); aFilterOpen = false; archPage = 1; renderAFilterPop(); refreshAFilterUI(); }"
+    },
+    "js/bc-code-panel.js": {
+      "description": "BCP_TAB: bcpState, bcpName, bcpSeries + 3 more",
+      "tokens": 11735,
+      "hash": "c61d5eb31498e5f0",
+      "size": 41149,
+      "mtimeMs": 1797483102281.3394,
+      "updatedAt": "2026-12-18T02:34:30.325Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "bcpState",
+          "kind": "fn",
+          "startLine": 6,
+          "endLine": 12,
+          "tokens": 80
+        },
+        {
+          "name": "bcpName",
+          "kind": "fn",
+          "startLine": 13,
+          "endLine": 16,
+          "tokens": 39
+        },
+        {
+          "name": "bcpSeries",
+          "kind": "fn",
+          "startLine": 17,
+          "endLine": 17,
+          "tokens": 29
+        },
+        {
+          "name": "bcpCreateRows",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 44,
+          "tokens": 709
+        },
+        {
+          "name": "bcpSyncRows",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 53,
+          "tokens": 216
+        },
+        {
+          "name": "bcpLogTable",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 136,
+          "tokens": 2481
+        },
+        {
+          "name": "bcpValidValuesFor",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 144,
+          "tokens": 238
+        },
+        {
+          "name": "bcpToggleValid",
+          "kind": "fn",
+          "startLine": 145,
+          "endLine": 150,
+          "tokens": 92
+        },
+        {
+          "name": "bcpFilterValid",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 162,
+          "tokens": 121
+        },
+        {
+          "name": "bcpPartialRows",
+          "kind": "fn",
+          "startLine": 163,
+          "endLine": 219,
+          "tokens": 1739
+        },
+        {
+          "name": "bcCodeInnerHTML",
+          "kind": "fn",
+          "startLine": 220,
+          "endLine": 250,
+          "tokens": 1116
+        },
+        {
+          "name": "bcpToggleWarnMore",
+          "kind": "fn",
+          "startLine": 251,
+          "endLine": 258,
+          "tokens": 126
+        },
+        {
+          "name": "bcpSummaryHTML",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 268,
+          "tokens": 186
+        },
+        {
+          "name": "bcpLineIssueBoxHTML",
+          "kind": "fn",
+          "startLine": 269,
+          "endLine": 328,
+          "tokens": 1946
+        },
+        {
+          "name": "bcpUnifiedHeaderHTML",
+          "kind": "fn",
+          "startLine": 329,
+          "endLine": 365,
+          "tokens": 853
+        },
+        {
+          "name": "bcpUnifiedFooterHTML",
+          "kind": "fn",
+          "startLine": 366,
+          "endLine": 393,
+          "tokens": 532
+        },
+        {
+          "name": "bcCodePanelHTML",
+          "kind": "fn",
+          "startLine": 394,
+          "endLine": 421,
+          "tokens": 940
+        },
+        {
+          "name": "bcpTab",
+          "kind": "fn",
+          "startLine": 422,
+          "endLine": 426,
+          "tokens": 55
+        },
+        {
+          "name": "bcpToggle",
+          "kind": "fn",
+          "startLine": 427,
+          "endLine": 430,
+          "tokens": 49
+        },
+        {
+          "name": "bcpFilterLog",
+          "kind": "fn",
+          "startLine": 431,
+          "endLine": 434,
+          "tokens": 61
+        }
+      ],
+      "symbolSource": "ts",
+      "skeleton": "function bcpState(q) {\nfunction bcpName(l) {\nfunction bcpSeries(l) { return '<span class=\"b-type b-rm\">' + esc(typeShort(l.type)) + '</span>'; }\nfunction bcpCreateRows(q, st) {\nfunction bcpSyncRows(q) {\nfunction bcpLogTable(q, st) {\nfunction bcpValidValuesFor(field) {\nfunction bcpToggleValid(uid, btn) {\nfunction bcpFilterValid(uid, q) {\nfunction bcpPartialRows(q) {\nfunction bcCodeInnerHTML(q, qi, tab) {\nfunction bcpToggleWarnMore(btn) {\nfunction bcpSummaryHTML(tone, icon, title, sub, chip, stats) {\nfunction bcpLineIssueBoxHTML(l, rec) {\nfunction bcpUnifiedHeaderHTML(q, qi) {\nfunction bcpUnifiedFooterHTML(q, qi) {\nfunction bcCodePanelHTML(q, qi) {\nfunction bcpTab(qi, tab) {\nfunction bcpToggle(btn) {\nfunction bcpFilterLog(v) {"
     },
     "js/bc-integration.js": {
       "description": "bcIntegrationPanelHTML: bcRetryConfirm, bcRetryFailed",
-      "tokens": 2176,
-      "hash": "d0101640b8f5ec0a",
-      "size": 7626,
-      "mtimeMs": 1796111063733.2993,
-      "updatedAt": "2026-12-05T03:28:58.002Z",
+      "tokens": 2160,
+      "hash": "c73ef4cca6f88310",
+      "size": 7570,
+      "mtimeMs": 1796952917412.5625,
+      "updatedAt": "2026-12-18T02:34:30.326Z",
       "source": "scan",
       "symbols": [
         {
@@ -366,21 +680,21 @@
           "kind": "fn",
           "startLine": 2,
           "endLine": 57,
-          "tokens": 1425
+          "tokens": 1409
         },
         {
           "name": "bcRetryConfirm",
           "kind": "fn",
           "startLine": 59,
           "endLine": 70,
-          "tokens": 415
+          "tokens": 419
         },
         {
           "name": "bcRetryFailed",
           "kind": "fn",
           "startLine": 72,
           "endLine": 83,
-          "tokens": 305
+          "tokens": 302
         }
       ],
       "symbolSource": "ts",
@@ -388,11 +702,11 @@
     },
     "js/bc-precheck.js": {
       "description": "bcRequiredFields: bcFieldValue, bcAudit, bcPlural + 4 more",
-      "tokens": 2371,
-      "hash": "c0c41dfb26795214",
-      "size": 8680,
-      "mtimeMs": 1796178756476.489,
-      "updatedAt": "2026-12-05T03:28:58.015Z",
+      "tokens": 2364,
+      "hash": "834e6ed1dfa27020",
+      "size": 8655,
+      "mtimeMs": 1796952917414.069,
+      "updatedAt": "2026-12-18T02:34:30.326Z",
       "source": "scan",
       "symbols": [
         {
@@ -400,56 +714,56 @@
           "kind": "fn",
           "startLine": 8,
           "endLine": 16,
-          "tokens": 114
+          "tokens": 111
         },
         {
           "name": "bcFieldValue",
           "kind": "fn",
           "startLine": 22,
-          "endLine": 32,
-          "tokens": 142
+          "endLine": 34,
+          "tokens": 163
         },
         {
           "name": "bcAudit",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 41,
-          "tokens": 117
+          "startLine": 35,
+          "endLine": 43,
+          "tokens": 115
         },
         {
           "name": "bcPlural",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 42,
-          "tokens": 17
+          "startLine": 44,
+          "endLine": 44,
+          "tokens": 16
         },
         {
           "name": "bcPrecheck",
           "kind": "fn",
-          "startLine": 45,
-          "endLine": 85,
-          "tokens": 1016
+          "startLine": 47,
+          "endLine": 87,
+          "tokens": 1010
         },
         {
           "name": "bcRowHTML",
           "kind": "fn",
-          "startLine": 86,
-          "endLine": 114,
-          "tokens": 621
+          "startLine": 88,
+          "endLine": 116,
+          "tokens": 613
         },
         {
           "name": "bcToggle",
           "kind": "fn",
-          "startLine": 115,
-          "endLine": 121,
-          "tokens": 84
+          "startLine": 117,
+          "endLine": 123,
+          "tokens": 82
         },
         {
           "name": "bcProceed",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 129,
-          "tokens": 51
+          "startLine": 126,
+          "endLine": 131,
+          "tokens": 50
         }
       ],
       "symbolSource": "ts",
@@ -457,11 +771,11 @@
     },
     "js/categories.js": {
       "description": "renderCategories: catsView, openCatForm, catPreview, saveCat, deleteCat",
-      "tokens": 2363,
-      "hash": "377886acbbbccacc",
-      "size": 8334,
-      "mtimeMs": 1796200946018.4204,
-      "updatedAt": "2026-12-05T03:28:58.030Z",
+      "tokens": 2450,
+      "hash": "c6cdc23a6830a4f7",
+      "size": 8637,
+      "mtimeMs": 1797483102282.0383,
+      "updatedAt": "2026-12-18T02:34:30.330Z",
       "source": "scan",
       "symbols": [
         {
@@ -469,61 +783,61 @@
           "kind": "fn",
           "startLine": 4,
           "endLine": 8,
-          "tokens": 110
+          "tokens": 121
         },
         {
           "name": "catsView",
           "kind": "fn",
           "startLine": 9,
-          "endLine": 44,
-          "tokens": 1060
+          "endLine": 46,
+          "tokens": 1085
         },
         {
           "name": "escoOpts",
           "kind": "fn",
-          "startLine": 46,
-          "endLine": 46,
-          "tokens": 30
+          "startLine": 48,
+          "endLine": 48,
+          "tokens": 36
         },
         {
           "name": "openCatForm",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 58,
-          "tokens": 692
+          "startLine": 49,
+          "endLine": 60,
+          "tokens": 716
         },
         {
           "name": "catPreview",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 59,
-          "tokens": 66
+          "startLine": 61,
+          "endLine": 61,
+          "tokens": 68
         },
         {
           "name": "saveCat",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 70,
-          "tokens": 251
+          "startLine": 62,
+          "endLine": 72,
+          "tokens": 264
         },
         {
           "name": "deleteCat",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 74,
-          "tokens": 75
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 78
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function renderCategories(){\nfunction catsView(){\nconst escoOpts=sel=>ESCO_ENTITIES.map(e=>'<option '+(sel===e?'selected':'')+'>'+e+'</option>').join('');\nfunction openCatForm(idx){\nfunction catPreview(){ document.getElementById('cf_pvc').textContent=(document.getElementById('cf_code').value||'Code').toUpperCase(); document.getElementById('cf_pvd').textContent=document.getElementById('cf_desc').value||'—'; }\nfunction saveCat(idx){\nfunction deleteCat(idx){"
+      "skeleton": "function renderCategories(){\nfunction catsView() {\nconst escoOpts = sel => ESCO_ENTITIES.map(e => '<option ' + (sel === e ? 'selected' : '') + '>' + e + '</option>').join('');\nfunction openCatForm(idx) {\nfunction catPreview() { document.getElementById('cf_pvc').textContent = (document.getElementById('cf_code').value || 'Code').toUpperCase(); document.getElementById('cf_pvd').textContent = document.getElementById('cf_desc').value || '—'; }\nfunction saveCat(idx) {\nfunction deleteCat(idx) {"
     },
     "js/dashboard.js": {
       "description": "dataset: dashScope, dashRangeLabel, renderDashboard + 11 more",
-      "tokens": 3227,
-      "hash": "9ef54a97cd3157f6",
-      "size": 11345,
-      "mtimeMs": 1796200946433.145,
-      "updatedAt": "2026-12-05T03:28:58.042Z",
+      "tokens": 3215,
+      "hash": "d08842b1fcc8c64c",
+      "size": 11303,
+      "mtimeMs": 1796884068338.1575,
+      "updatedAt": "2026-12-18T02:34:30.330Z",
       "source": "scan",
       "symbols": [
         {
@@ -531,7 +845,7 @@
           "kind": "fn",
           "startLine": 15,
           "endLine": 26,
-          "tokens": 210
+          "tokens": 206
         },
         {
           "name": "dashScope",
@@ -551,97 +865,97 @@
           "name": "renderDashboard",
           "kind": "fn",
           "startLine": 32,
-          "endLine": 57,
-          "tokens": 564
+          "endLine": 58,
+          "tokens": 591
         },
         {
           "name": "renderDashKpis",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 67,
-          "tokens": 155
+          "startLine": 60,
+          "endLine": 68,
+          "tokens": 152
         },
         {
           "name": "renderDashViz",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 93,
-          "tokens": 523
+          "startLine": 71,
+          "endLine": 94,
+          "tokens": 516
         },
         {
           "name": "entitySegments",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 103,
-          "tokens": 126
+          "startLine": 99,
+          "endLine": 104,
+          "tokens": 125
         },
         {
           "name": "entityDonut",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 124,
-          "tokens": 446
+          "startLine": 105,
+          "endLine": 125,
+          "tokens": 440
         },
         {
           "name": "niceMax",
           "kind": "fn",
-          "startLine": 126,
-          "endLine": 126,
-          "tokens": 57
+          "startLine": 127,
+          "endLine": 127,
+          "tokens": 56
         },
         {
           "name": "pct",
           "kind": "fn",
-          "startLine": 127,
-          "endLine": 127,
-          "tokens": 16
+          "startLine": 128,
+          "endLine": 128,
+          "tokens": 15
         },
         {
           "name": "bindVizTips",
           "kind": "fn",
-          "startLine": 130,
-          "endLine": 140,
-          "tokens": 249
+          "startLine": 131,
+          "endLine": 141,
+          "tokens": 246
         },
         {
           "name": "buildRoutes",
           "kind": "fn",
-          "startLine": 142,
-          "endLine": 147,
-          "tokens": 57
+          "startLine": 143,
+          "endLine": 148,
+          "tokens": 55
         },
         {
           "name": "renderRoute",
           "kind": "fn",
-          "startLine": 149,
-          "endLine": 159,
-          "tokens": 250
+          "startLine": 150,
+          "endLine": 160,
+          "tokens": 247
         },
         {
           "name": "routeNav",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 160,
-          "tokens": 16
+          "startLine": 161,
+          "endLine": 161,
+          "tokens": 15
         },
         {
           "name": "stat",
           "kind": "fn",
-          "startLine": 161,
-          "endLine": 163,
-          "tokens": 62
+          "startLine": 162,
+          "endLine": 164,
+          "tokens": 61
         }
       ],
       "symbolSource": "ts",
       "skeleton": "const DASH_REQS=(function(){\nfunction dashScope(days){ return days?DASH_REQS.filter(r=>r.age<days):DASH_REQS; }\nfunction dashRangeLabel(days){ return (DASH_RANGES.find(r=>r.d===days)||DASH_RANGES[3]).t; }\nfunction renderDashboard(){\nfunction renderDashKpis(){\nfunction renderDashViz(){\nfunction entitySegments(rs){\nfunction entityDonut(rs,total,scope){\nfunction niceMax(v){ const raw=Math.max(1,v)/4, m=Math.pow(10,Math.floor(Math.log10(raw))); const step=[1,2,5,10].map(x=>x*m).find(x=>x>=raw&&Number.isInteger(x))||Math.ceil(raw); return step*4; }\nfunction pct(v,t){ return Math.round(v/t*100)+'%'; }\nfunction bindVizTips(){\nfunction buildRoutes(){\nfunction renderRoute(){\nfunction routeNav(d){ routePage+=d; renderRoute(); }\nfunction stat(label,num,foot,accent){"
     },
     "js/data.js": {
-      "description": "ME: flatFields, seriesCatsFor, seriesCatKind, reqTypeOptions",
-      "tokens": 11278,
-      "hash": "5ef399faa2836f37",
-      "size": 39846,
-      "mtimeMs": 1796357868982.328,
-      "updatedAt": "2026-12-05T03:28:58.054Z",
+      "description": "ME: flatFields",
+      "tokens": 30284,
+      "hash": "a575369799e198ed",
+      "size": 106371,
+      "mtimeMs": 1797483102283.269,
+      "updatedAt": "2026-12-18T02:34:30.332Z",
       "source": "scan",
       "symbols": [
         {
@@ -654,112 +968,112 @@
         {
           "name": "seriesCatsFor",
           "kind": "fn",
-          "startLine": 203,
-          "endLine": 203,
-          "tokens": 17
+          "startLine": 686,
+          "endLine": 692,
+          "tokens": 80
         },
         {
           "name": "seriesCatKind",
           "kind": "fn",
-          "startLine": 204,
-          "endLine": 204,
+          "startLine": 693,
+          "endLine": 693,
           "tokens": 36
         },
         {
           "name": "reqTypeOptions",
           "kind": "fn",
-          "startLine": 205,
-          "endLine": 205,
+          "startLine": 694,
+          "endLine": 694,
           "tokens": 48
         },
         {
           "name": "typeLabel",
           "kind": "fn",
-          "startLine": 206,
-          "endLine": 206,
+          "startLine": 695,
+          "endLine": 695,
           "tokens": 16
         },
         {
           "name": "typeShort",
           "kind": "fn",
-          "startLine": 207,
-          "endLine": 207,
+          "startLine": 696,
+          "endLine": 696,
           "tokens": 16
         },
         {
           "name": "typeKind",
           "kind": "fn",
-          "startLine": 208,
-          "endLine": 208,
-          "tokens": 16
+          "startLine": 697,
+          "endLine": 697,
+          "tokens": 43
         },
         {
           "name": "groupHasCats",
           "kind": "fn",
-          "startLine": 209,
-          "endLine": 209,
+          "startLine": 698,
+          "endLine": 698,
           "tokens": 24
         },
         {
           "name": "typeCatObjs",
           "kind": "fn",
-          "startLine": 210,
-          "endLine": 210,
-          "tokens": 46
+          "startLine": 699,
+          "endLine": 703,
+          "tokens": 78
         },
         {
           "name": "catLabel",
           "kind": "fn",
-          "startLine": 211,
-          "endLine": 211,
+          "startLine": 704,
+          "endLine": 704,
           "tokens": 50
         },
         {
           "name": "typeSeriesText",
           "kind": "fn",
-          "startLine": 212,
-          "endLine": 212,
-          "tokens": 30
+          "startLine": 705,
+          "endLine": 705,
+          "tokens": 29
         },
         {
           "name": "reqEntities",
           "kind": "fn",
-          "startLine": 213,
-          "endLine": 213,
+          "startLine": 706,
+          "endLine": 706,
           "tokens": 62
         },
         {
           "name": "groupEditor",
           "kind": "fn",
-          "startLine": 219,
-          "endLine": 219,
-          "tokens": 30
+          "startLine": 712,
+          "endLine": 712,
+          "tokens": 29
         },
         {
           "name": "statusBadge",
           "kind": "fn",
-          "startLine": 426,
-          "endLine": 426,
+          "startLine": 919,
+          "endLine": 919,
           "tokens": 38
         },
         {
           "name": "shortStatus",
           "kind": "fn",
-          "startLine": 427,
-          "endLine": 427,
+          "startLine": 920,
+          "endLine": 920,
           "tokens": 17
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function flatFields(kind) { return FORM_FIELDS[kind].reduce((a, s) => a.concat(s.fields.filter(f => !f.sub)), []).map(f => { const o = { label: f.k, req: !!f.req }; if (f.t === 'cat') { o.type = 'category'; } else if (f.t === 'sel') { o.type = 'select'; o.options = (f.opts || []).slice(); } else if (f.t === 'area') { o.type = 'text'; } else { o.type = f.t; } return o; }); }\nfunction seriesCatsFor(g) { return SERIES_CATS[g] || []; }\nfunction seriesCatKind(g, catId) { const c = seriesCatsFor(g).find(x => x.id === catId); return c ? c.kind : typeKind(g); }\nfunction reqTypeOptions() { const seen = [], out = []; SERIES.forEach(s => { if (!seen.includes(s.group)) { seen.push(s.group); out.push(s.group); } }); return out; }\nfunction typeLabel(g) { return GROUP_LABEL[g] || g; }\nfunction typeShort(g) { return GROUP_SHORT[g] || g; }\nfunction typeKind(g) { return GROUP_KIND[g] || 'rm'; }\nfunction groupHasCats(g) { return SERIES.some(s => s.group === g && s.itemCats); }\nfunction typeCatObjs(g) { const sids = SERIES.filter(s => s.group === g && s.itemCats).map(s => s.id); return CATEGORIES.filter(c => sids.includes(c.series)); }\nfunction catLabel(code) { if (!code || code === '—') return '—'; const c = CATEGORIES.find(x => x.code === code); return c ? (c.code + ' - ' + (c.name || c.desc)) : code; }"
+      "skeleton": "function flatFields(kind) { return FORM_FIELDS[kind].reduce((a, s) => a.concat(s.fields.filter(f => !f.sub)), []).map(f => { const o = { label: f.k, req: !!f.req }; if (f.t === 'cat') { o.type = 'category'; } else if (f.t === 'sel') { o.type = 'select'; o.options = (f.opts || []).slice(); } else if (f.t === 'area') { o.type = 'text'; } else { o.type = f.t; } return o; }); }\nfunction seriesCatsFor(g) {\nfunction seriesCatKind(g, catId) { const c = seriesCatsFor(g).find(x => x.id === catId); return c ? c.kind : typeKind(g); }\nfunction reqTypeOptions() { const seen = [], out = []; SERIES.forEach(s => { if (!seen.includes(s.group)) { seen.push(s.group); out.push(s.group); } }); return out; }\nfunction typeLabel(g) { return GROUP_LABEL[g] || g; }\nfunction typeShort(g) { return GROUP_SHORT[g] || g; }\nfunction typeKind(g) { if (GROUP_KIND[g]) return GROUP_KIND[g]; const s = SERIES.find(x => x.group === g); return (s && s.itemCats) ? 'fg' : 'rm'; }\nfunction groupHasCats(g) { return SERIES.some(s => s.group === g && s.itemCats); }\nfunction typeCatObjs(g) {\nfunction catLabel(code) { if (!code || code === '—') return '—'; const c = CATEGORIES.find(x => x.code === code); return c ? (c.code + ' - ' + (c.name || c.desc)) : code; }\nfunction typeSeriesText(g) { return SERIES.filter(s => s.group === g).map(s => s.name).join(' & '); }"
     },
     "js/email.js": {
       "description": "EMAIL_VARS: fillVars, renderEmail, openEmailForm, saveEmail",
-      "tokens": 1848,
-      "hash": "a6c72e460a3a45fb",
-      "size": 6519,
-      "mtimeMs": 1796200948759.771,
-      "updatedAt": "2026-12-05T03:28:58.067Z",
+      "tokens": 1815,
+      "hash": "2c9919dbf7647134",
+      "size": 6404,
+      "mtimeMs": 1796953921849.2737,
+      "updatedAt": "2026-12-18T02:34:30.332Z",
       "source": "scan",
       "symbols": [
         {
@@ -774,32 +1088,32 @@
           "kind": "fn",
           "startLine": 27,
           "endLine": 38,
-          "tokens": 334
+          "tokens": 330
         },
         {
           "name": "openEmailForm",
           "kind": "fn",
           "startLine": 39,
           "endLine": 50,
-          "tokens": 524
+          "tokens": 505
         },
         {
           "name": "saveEmail",
           "kind": "fn",
           "startLine": 51,
           "endLine": 59,
-          "tokens": 168
+          "tokens": 165
         }
       ],
       "symbolSource": "ts"
     },
     "js/filter-bar.js": {
-      "description": "typeChips: bulkPill, typeCell, FB_RENDER + 6 more",
-      "tokens": 969,
-      "hash": "74998df78f7060b4",
-      "size": 3394,
-      "mtimeMs": 1796199526449.1638,
-      "updatedAt": "2026-12-05T03:28:58.081Z",
+      "description": "typeChips: bulkPill, typeCell, FB_RENDER + 14 more",
+      "tokens": 2716,
+      "hash": "25d0d1c985e1359e",
+      "size": 9518,
+      "mtimeMs": 1797492713313.7878,
+      "updatedAt": "2026-12-18T02:34:30.332Z",
       "source": "scan",
       "symbols": [
         {
@@ -807,7 +1121,7 @@
           "kind": "fn",
           "startLine": 2,
           "endLine": 2,
-          "tokens": 50
+          "tokens": 49
         },
         {
           "name": "bulkPill",
@@ -821,7 +1135,7 @@
           "kind": "fn",
           "startLine": 4,
           "endLine": 4,
-          "tokens": 64
+          "tokens": 63
         },
         {
           "name": "FB_RENDER",
@@ -835,7 +1149,7 @@
           "kind": "fn",
           "startLine": 9,
           "endLine": 9,
-          "tokens": 36
+          "tokens": 35
         },
         {
           "name": "fbToggle",
@@ -870,263 +1184,461 @@
           "kind": "fn",
           "startLine": 14,
           "endLine": 19,
-          "tokens": 259
+          "tokens": 257
+        },
+        {
+          "name": "fpBtnHTML",
+          "kind": "fn",
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 108
+        },
+        {
+          "name": "fpPopHTML",
+          "kind": "fn",
+          "startLine": 29,
+          "endLine": 46,
+          "tokens": 475
+        },
+        {
+          "name": "fpFilterOpts",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 54,
+          "tokens": 144
+        },
+        {
+          "name": "fpChipsHTML",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 64,
+          "tokens": 209
+        },
+        {
+          "name": "fpSetCount",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 81,
+          "tokens": 72
+        },
+        {
+          "name": "fpSyncCounts",
+          "kind": "fn",
+          "startLine": 82,
+          "endLine": 85,
+          "tokens": 63
+        },
+        {
+          "name": "fpRefresh",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 90,
+          "tokens": 70
+        },
+        {
+          "name": "fpClampPop",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 101,
+          "tokens": 119
         }
       ],
-      "symbolSource": "ts"
+      "symbolSource": "ts",
+      "skeleton": "function typeChips(types) { return (types || []).map(g => '<span class=\"b-type ' + (typeKind(g) === 'rm' ? 'b-rm' : 'b-fg') + '\">' + typeShort(g) + '</span>').join(' '); }\nfunction bulkPill(q) { if (!q || !q.bulk) return ''; const n = q.lines ? q.lines.length : 0; return '<span class=\"b-bulk\" title=\"Bulk request — reserved code range\">Bulk' + (n ? ' · ' + n : '') + '</span>'; }\nfunction typeCell(q) { return '<div style=\"display:flex;flex-direction:column;gap:4px;align-items:flex-start\"><div style=\"display:flex;flex-wrap:wrap;gap:4px\">' + typeChips(q.types) + '</div>' + bulkPill(q) + '</div>'; }\nfunction FB_RENDER(key) { const p = key.charAt(0); if (p === 'm') renderMyTable(); else if (p === 'a') renderArchiveTable(); else renderQueueTable(); }\nfunction fbLabel(key) { const a = FB[key]; return FB_PREFIX[key] + (a.length ? ': ' + a.length + ' selected' : ': All'); }\nfunction fbToggle(key, val) { const a = FB[key], i = a.indexOf(val); if (i >= 0) a.splice(i, 1); else a.push(val); FB_RENDER(key); const b = document.getElementById('fbbtn_' + key); if (b) { b.classList.toggle('on', a.length > 0); const l = b.querySelector('.fb-lbl'); if (l) l.textContent = fbLabel(key); } }"
     },
     "js/icons.js": {
-      "description": "P: ic, infoTip, gripIcon",
-      "tokens": 2532,
-      "hash": "68d0bf838d654bd2",
-      "size": 8894,
-      "mtimeMs": 1796357872462.4973,
-      "updatedAt": "2026-12-05T03:28:58.094Z",
+      "description": "P: ic, infoTip",
+      "tokens": 3614,
+      "hash": "71667f25334aa26a",
+      "size": 12678,
+      "mtimeMs": 1797483102284.5786,
+      "updatedAt": "2026-12-18T02:34:30.332Z",
       "source": "scan",
       "symbols": [
         {
           "name": "ic",
           "kind": "fn",
-          "startLine": 62,
-          "endLine": 62,
+          "startLine": 91,
+          "endLine": 91,
           "tokens": 70
         },
         {
           "name": "infoTip",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 63,
+          "startLine": 92,
+          "endLine": 92,
           "tokens": 61
+        },
+        {
+          "name": "mhIc",
+          "kind": "fn",
+          "startLine": 94,
+          "endLine": 94,
+          "tokens": 38
         },
         {
           "name": "gripIcon",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 64,
-          "tokens": 39
+          "startLine": 95,
+          "endLine": 95,
+          "tokens": 38
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function ic(n, s) { s = s || 16; return '<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"' + s + '\" height=\"' + s + '\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">' + (P[n] || '') + '</svg>'; }\nfunction infoTip(text, pos) { return '<span class=\"itip' + (pos ? ' ' + pos : '') + '\" tabindex=\"0\" role=\"button\" aria-label=\"More info\">' + ic('info', 14) + '<span class=\"itip-bub\">' + text + '</span></span>'; }\nfunction gripIcon() { return '<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\">' + P.grip + '</svg>'; }"
+      "skeleton": "function ic(n, s) { s = s || 16; return '<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"' + s + '\" height=\"' + s + '\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">' + (P[n] || '') + '</svg>'; }\nfunction infoTip(text, pos) { return '<span class=\"itip' + (pos ? ' ' + pos : '') + '\" tabindex=\"0\" role=\"button\" aria-label=\"More info\">' + ic('info', 14) + '<span class=\"itip-bub\">' + text + '</span></span>'; }\nfunction mhIc(n, tone) { return '<span class=\"mh-ic' + (tone ? ' ' + tone : '') + '\" aria-hidden=\"true\">' + ic(n, 18) + '</span>'; }\nfunction gripIcon() { return '<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\">' + P.grip + '</svg>'; }"
     },
     "js/item-detail.js": {
-      "description": "fieldHTML: secCardHTML, lineFieldHTML, closeSideRef + 10 more",
-      "tokens": 3620,
-      "hash": "b75bfa653e87c879",
-      "size": 12700,
-      "mtimeMs": 1796288280895.0964,
-      "updatedAt": "2026-12-05T03:28:58.108Z",
+      "description": "seriesForType: hasHtmlContent, seriesFieldMatch, fieldHTML + 12 more",
+      "tokens": 6799,
+      "hash": "c3d8753b3d4f701b",
+      "size": 23831,
+      "mtimeMs": 1797483102285.0942,
+      "updatedAt": "2026-12-18T02:34:30.333Z",
       "source": "scan",
       "symbols": [
         {
-          "name": "fieldHTML",
+          "name": "seriesForType",
           "kind": "fn",
           "startLine": 2,
-          "endLine": 16,
-          "tokens": 523
+          "endLine": 4,
+          "tokens": 47
+        },
+        {
+          "name": "hasHtmlContent",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 7,
+          "tokens": 35
+        },
+        {
+          "name": "seriesFieldMatch",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 13,
+          "tokens": 80
+        },
+        {
+          "name": "fieldHTML",
+          "kind": "fn",
+          "startLine": 14,
+          "endLine": 39,
+          "tokens": 782
         },
         {
           "name": "secCardHTML",
           "kind": "fn",
-          "startLine": 17,
-          "endLine": 22,
-          "tokens": 114
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 112
+        },
+        {
+          "name": "customSeriesSections",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 66,
+          "tokens": 239
         },
         {
           "name": "lineFieldHTML",
           "kind": "fn",
-          "startLine": 24,
-          "endLine": 42,
-          "tokens": 224
+          "startLine": 67,
+          "endLine": 88,
+          "tokens": 277
         },
         {
           "name": "closeSideRef",
           "kind": "fn",
-          "startLine": 44,
-          "endLine": 53,
-          "tokens": 120
+          "startLine": 90,
+          "endLine": 99,
+          "tokens": 117
+        },
+        {
+          "name": "bindRefScrollAutoHide",
+          "kind": "fn",
+          "startLine": 101,
+          "endLine": 140,
+          "tokens": 455
+        },
+        {
+          "name": "filterRefTableRows",
+          "kind": "fn",
+          "startLine": 141,
+          "endLine": 153,
+          "tokens": 144
+        },
+        {
+          "name": "bcHierTableHTML",
+          "kind": "fn",
+          "startLine": 154,
+          "endLine": 170,
+          "tokens": 316
+        },
+        {
+          "name": "openBcHierarchyRef",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 173,
+          "tokens": 38
         },
         {
           "name": "toggleRefExpand",
           "kind": "fn",
-          "startLine": 54,
-          "endLine": 62,
-          "tokens": 118
+          "startLine": 174,
+          "endLine": 186,
+          "tokens": 150
+        },
+        {
+          "name": "toggleRefFormPane",
+          "kind": "fn",
+          "startLine": 187,
+          "endLine": 192,
+          "tokens": 54
+        },
+        {
+          "name": "syncRefFormToggleBtn",
+          "kind": "fn",
+          "startLine": 193,
+          "endLine": 202,
+          "tokens": 139
         },
         {
           "name": "openSideRef",
           "kind": "fn",
-          "startLine": 63,
-          "endLine": 90,
-          "tokens": 466
+          "startLine": 203,
+          "endLine": 243,
+          "tokens": 681
         },
         {
           "name": "openLeadTimeRef",
           "kind": "fn",
-          "startLine": 91,
-          "endLine": 98,
-          "tokens": 186
+          "startLine": 244,
+          "endLine": 262,
+          "tokens": 282
         },
         {
           "name": "versionFieldHTML",
           "kind": "fn",
-          "startLine": 99,
-          "endLine": 104,
-          "tokens": 101
+          "startLine": 263,
+          "endLine": 268,
+          "tokens": 99
+        },
+        {
+          "name": "openFieldCustomRef",
+          "kind": "fn",
+          "startLine": 269,
+          "endLine": 275,
+          "tokens": 160
+        },
+        {
+          "name": "openProductFamilyRef",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 300,
+          "tokens": 531
         },
         {
           "name": "openSeriesRef",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 111,
-          "tokens": 181
+          "startLine": 301,
+          "endLine": 308,
+          "tokens": 123
         },
         {
           "name": "bindFormPaneScroll",
           "kind": "fn",
-          "startLine": 113,
-          "endLine": 122,
-          "tokens": 110
+          "startLine": 310,
+          "endLine": 319,
+          "tokens": 107
         },
         {
           "name": "onSeriesCatChange",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 137,
-          "tokens": 163
+          "startLine": 321,
+          "endLine": 334,
+          "tokens": 159
         },
         {
           "name": "openLineForm",
           "kind": "fn",
-          "startLine": 138,
-          "endLine": 163,
-          "tokens": 696
+          "startLine": 335,
+          "endLine": 368,
+          "tokens": 784
+        },
+        {
+          "name": "syncLineSubmitBtn",
+          "kind": "fn",
+          "startLine": 369,
+          "endLine": 386,
+          "tokens": 255
         },
         {
           "name": "setSel",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 164,
+          "startLine": 387,
+          "endLine": 387,
           "tokens": 51
         },
         {
           "name": "saveLine",
           "kind": "fn",
-          "startLine": 165,
-          "endLine": 192,
-          "tokens": 538
+          "startLine": 388,
+          "endLine": 415,
+          "tokens": 530
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function fieldHTML(f, v, cats) {\nfunction secCardHTML(title, bodyHTML, desc, actions) {\nfunction lineFieldHTML(typeId, v, kindOverride, firstActs) {\nfunction closeSideRef() {\nfunction toggleRefExpand() {\nfunction openSideRef(key, title, bodyHTML) {\nfunction openLeadTimeRef() {\nfunction versionFieldHTML() {\nfunction openSeriesRef(typeId) {\nfunction bindFormPaneScroll() {\nfunction onSeriesCatChange(typeId, catVal) {\nfunction openLineForm(typeId, idx) {\nfunction setSel(id, val) { const el = document.getElementById(id); if (el && el.tagName === 'SELECT') { el.value = val; if (typeof syncSelect === 'function') syncSelect(el); } }\nfunction saveLine(typeId, idx) {"
+      "skeleton": "function seriesForType(typeId) {\nfunction hasHtmlContent(html) {\nfunction seriesFieldMatch(ser, f) {\nfunction fieldHTML(f, v, cats, typeId) {\nfunction secCardHTML(title, bodyHTML, desc, actions) {\nfunction customSeriesSections(ser) {\nfunction lineFieldHTML(typeId, v, kindOverride, firstActs) {\nfunction closeSideRef() {\nfunction bindRefScrollAutoHide(root) {\nfunction filterRefTableRows(inp, boxId, countId) {\nfunction bcHierTableHTML() {\nfunction openBcHierarchyRef() {\nfunction toggleRefExpand() {\nfunction toggleRefFormPane() {\nfunction syncRefFormToggleBtn(modal) {\nfunction openSideRef(key, title, bodyHTML, opts) {\nfunction openLeadTimeRef() {\nfunction versionFieldHTML() {\nfunction openFieldCustomRef(typeId, fieldLabel) {\nfunction openProductFamilyRef(typeId) {\nfunction openSeriesRef(typeId) {\nfunction bindFormPaneScroll() {\nfunction onSeriesCatChange(typeId, catVal) {\nfunction openLineForm(typeId, idx) {\nfunction syncLineSubmitBtn(typeId) {\nfunction setSel(id, val) { const el = document.getElementById(id); if (el && el.tagName === 'SELECT') { el.value = val; if (typeof syncSelect === 'function') syncSelect(el); } }\nfunction saveLine(typeId, idx) {"
     },
     "js/main.js": {
       "description": "Declares savedPage",
-      "tokens": 91,
-      "hash": "907223611c985653",
-      "size": 348,
-      "mtimeMs": 1796181636026.6492,
-      "updatedAt": "2026-12-05T03:28:58.116Z",
+      "tokens": 206,
+      "hash": "81fd2da15c80424d",
+      "size": 753,
+      "mtimeMs": 1796805178456.8584,
+      "updatedAt": "2026-12-18T02:34:30.333Z",
       "source": "scan"
     },
     "js/modal.js": {
       "description": "openModal: closeModal, openModal2, closeModal2",
-      "tokens": 325,
-      "hash": "ffbb90298d3a246c",
-      "size": 1168,
-      "mtimeMs": 1796196287605.002,
-      "updatedAt": "2026-12-05T03:28:58.126Z",
+      "tokens": 391,
+      "hash": "f15e919e02fb3e60",
+      "size": 1398,
+      "mtimeMs": 1797483102285.4648,
+      "updatedAt": "2026-12-18T02:34:30.337Z",
       "source": "scan"
     },
     "js/nav.js": {
-      "description": "ROLE_INFO: buildNav, setRole, queueReset_state + 7 more",
-      "tokens": 1908,
-      "hash": "cdb05f05ceb4576b",
-      "size": 6745,
-      "mtimeMs": 1796200957283.4783,
-      "updatedAt": "2026-12-05T03:28:58.141Z",
+      "description": "PERMS_CATALOG: isPermLocked, roleDefaultPerm, currentRoleUser + 8 more",
+      "tokens": 4003,
+      "hash": "3fcbd1e25f71a755",
+      "size": 14114,
+      "mtimeMs": 1797483102286.0193,
+      "updatedAt": "2026-12-18T02:34:30.338Z",
       "source": "scan",
       "symbols": [
         {
+          "name": "isPermLocked",
+          "kind": "fn",
+          "startLine": 99,
+          "endLine": 101,
+          "tokens": 27
+        },
+        {
+          "name": "roleDefaultPerm",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 40
+        },
+        {
+          "name": "currentRoleUser",
+          "kind": "fn",
+          "startLine": 106,
+          "endLine": 110,
+          "tokens": 60
+        },
+        {
+          "name": "hasPerm",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 118,
+          "tokens": 77
+        },
+        {
+          "name": "canAccessPage",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 129,
+          "tokens": 205
+        },
+        {
+          "name": "visibleNavItems",
+          "kind": "fn",
+          "startLine": 189,
+          "endLine": 193,
+          "tokens": 65
+        },
+        {
           "name": "buildNav",
           "kind": "fn",
-          "startLine": 43,
-          "endLine": 68,
-          "tokens": 549
+          "startLine": 194,
+          "endLine": 214,
+          "tokens": 482
         },
         {
           "name": "setRole",
           "kind": "fn",
-          "startLine": 69,
-          "endLine": 69,
-          "tokens": 55
+          "startLine": 215,
+          "endLine": 215,
+          "tokens": 57
         },
         {
           "name": "queueReset_state",
           "kind": "fn",
-          "startLine": 70,
-          "endLine": 70,
-          "tokens": 58
+          "startLine": 216,
+          "endLine": 216,
+          "tokens": 64
         },
         {
           "name": "myReset_state",
           "kind": "fn",
-          "startLine": 71,
-          "endLine": 71,
-          "tokens": 35
+          "startLine": 217,
+          "endLine": 217,
+          "tokens": 39
         },
         {
           "name": "toggleDock",
           "kind": "fn",
-          "startLine": 72,
-          "endLine": 72,
+          "startLine": 218,
+          "endLine": 218,
           "tokens": 25
         },
         {
           "name": "applySidebarCollapsed",
           "kind": "fn",
-          "startLine": 77,
-          "endLine": 84,
-          "tokens": 101
+          "startLine": 223,
+          "endLine": 230,
+          "tokens": 106
         },
         {
           "name": "toggleSidebarCollapse",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 88,
-          "tokens": 50
+          "startLine": 231,
+          "endLine": 234,
+          "tokens": 52
         },
         {
           "name": "toggleMobileSidebar",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 94,
-          "tokens": 103
+          "startLine": 235,
+          "endLine": 240,
+          "tokens": 104
         },
         {
           "name": "closeMobileSidebar",
           "kind": "fn",
-          "startLine": 95,
-          "endLine": 95,
+          "startLine": 241,
+          "endLine": 241,
           "tokens": 23
         },
         {
           "name": "toggleMobileSearch",
           "kind": "fn",
-          "startLine": 96,
-          "endLine": 100,
-          "tokens": 79
+          "startLine": 242,
+          "endLine": 246,
+          "tokens": 81
         }
       ],
-      "symbolSource": "ts"
+      "symbolSource": "ts",
+      "skeleton": "function isPermLocked(role, key) {\nfunction roleDefaultPerm(role, key) {\nfunction currentRoleUser() {\nfunction hasPerm(key) {\nfunction canAccessPage(page) {\nfunction visibleNavItems(role) {\nfunction buildNav() {\nfunction setRole(r) { ROLE = r; try { localStorage.setItem('icms.role', r); } catch (e) { } closeNotif(); queueReset_state(); myReset_state(); archReset_state(); buildNav(); go(ROLE_INFO[r].home); }\nfunction queueReset_state() { queueFilter = 'all'; queueQuery = ''; queueTypeF = 'all'; queueSiteF = 'all'; queuePage = 1; if (typeof FB !== 'undefined') { FB.qStatus.length = 0; FB.qType.length = 0; FB.qSite.length = 0; } }\nfunction myReset_state() { myQuery = ''; myPage = 1; if (typeof FB !== 'undefined') { FB.myStatus.length = 0; FB.myType.length = 0; } }\nfunction toggleDock() { document.getElementById('roleDock').classList.toggle('open'); }\nfunction applySidebarCollapsed(v) {\nfunction toggleSidebarCollapse() {\nfunction toggleMobileSidebar() {\nfunction closeMobileSidebar() { if (mobileSidebarOpen) toggleMobileSidebar(); }\nfunction toggleMobileSearch() {"
     },
     "js/notifications.js": {
       "description": "NOTIFS: updateBell, toggleNotif, closeNotif, renderNotif",
-      "tokens": 1173,
-      "hash": "8e6a175eff2f02ec",
-      "size": 4159,
-      "mtimeMs": 1796112075434.5437,
-      "updatedAt": "2026-12-05T03:28:58.155Z",
+      "tokens": 1161,
+      "hash": "d0456f51768733fe",
+      "size": 4119,
+      "mtimeMs": 1796805178457.3865,
+      "updatedAt": "2026-12-18T02:34:30.338Z",
       "source": "scan",
       "symbols": [
         {
@@ -1134,7 +1646,7 @@
           "kind": "fn",
           "startLine": 31,
           "endLine": 31,
-          "tokens": 46
+          "tokens": 45
         },
         {
           "name": "toggleNotif",
@@ -1148,155 +1660,1007 @@
           "kind": "fn",
           "startLine": 33,
           "endLine": 33,
-          "tokens": 31
+          "tokens": 30
         },
         {
           "name": "renderNotif",
           "kind": "fn",
           "startLine": 34,
           "endLine": 39,
-          "tokens": 186
+          "tokens": 185
         }
       ],
       "symbolSource": "ts"
     },
+    "js/phase3-bc.js": {
+      "description": "P3_SITES: p3Pill, p3EntityOf, p3SiteCompany + 11 more",
+      "tokens": 27524,
+      "hash": "1f5e28677e1ccea7",
+      "size": 96599,
+      "mtimeMs": 1797492527686.0693,
+      "updatedAt": "2026-12-18T02:34:30.339Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "P3_ENTITIES",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 109
+        },
+        {
+          "name": "p3Pill",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 121,
+          "tokens": 50
+        },
+        {
+          "name": "p3EntityOf",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 127,
+          "tokens": 86
+        },
+        {
+          "name": "p3SiteCompany",
+          "kind": "fn",
+          "startLine": 128,
+          "endLine": 128,
+          "tokens": 26
+        },
+        {
+          "name": "p3Norm",
+          "kind": "fn",
+          "startLine": 129,
+          "endLine": 129,
+          "tokens": 26
+        },
+        {
+          "name": "p3BcLookup",
+          "kind": "fn",
+          "startLine": 130,
+          "endLine": 130,
+          "tokens": 44
+        },
+        {
+          "name": "p3SkippedFields",
+          "kind": "fn",
+          "startLine": 131,
+          "endLine": 136,
+          "tokens": 103
+        },
+        {
+          "name": "p3Stamp",
+          "kind": "fn",
+          "startLine": 137,
+          "endLine": 137,
+          "tokens": 25
+        },
+        {
+          "name": "p3MyBCs",
+          "kind": "fn",
+          "startLine": 138,
+          "endLine": 143,
+          "tokens": 59
+        },
+        {
+          "name": "p3OwnReg",
+          "kind": "fn",
+          "startLine": 144,
+          "endLine": 147,
+          "tokens": 30
+        },
+        {
+          "name": "p3RegsFor",
+          "kind": "fn",
+          "startLine": 148,
+          "endLine": 148,
+          "tokens": 21
+        },
+        {
+          "name": "p3HeldIn",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 149,
+          "tokens": 34
+        },
+        {
+          "name": "p3PagerHTML",
+          "kind": "fn",
+          "startLine": 152,
+          "endLine": 161,
+          "tokens": 268
+        },
+        {
+          "name": "p3BindPager",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 170,
+          "tokens": 156
+        },
+        {
+          "name": "p3KeepFocus",
+          "kind": "fn",
+          "startLine": 171,
+          "endLine": 179,
+          "tokens": 78
+        },
+        {
+          "name": "p3SumSetSelMode",
+          "kind": "fn",
+          "startLine": 198,
+          "endLine": 203,
+          "tokens": 60
+        },
+        {
+          "name": "p3SumStartSelect",
+          "kind": "fn",
+          "startLine": 204,
+          "endLine": 207,
+          "tokens": 38
+        },
+        {
+          "name": "p3SumCancelSelect",
+          "kind": "fn",
+          "startLine": 208,
+          "endLine": 208,
+          "tokens": 16
+        },
+        {
+          "name": "p3SumSelBarHTML",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 220,
+          "tokens": 244
+        },
+        {
+          "name": "p3SumSyncSelUI",
+          "kind": "fn",
+          "startLine": 221,
+          "endLine": 251,
+          "tokens": 390
+        },
+        {
+          "name": "p3SumCloneF",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 258,
+          "tokens": 31
+        },
+        {
+          "name": "p3SumFilterCount",
+          "kind": "fn",
+          "startLine": 259,
+          "endLine": 259,
+          "tokens": 30
+        },
+        {
+          "name": "p3SumGroupOf",
+          "kind": "fn",
+          "startLine": 260,
+          "endLine": 260,
+          "tokens": 33
+        },
+        {
+          "name": "p3SumSellableOf",
+          "kind": "fn",
+          "startLine": 261,
+          "endLine": 261,
+          "tokens": 37
+        },
+        {
+          "name": "p3SumFilterOpts",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 279,
+          "tokens": 253
+        },
+        {
+          "name": "toggleP3SumFilter",
+          "kind": "fn",
+          "startLine": 280,
+          "endLine": 284,
+          "tokens": 46
+        },
+        {
+          "name": "setP3SumFilterCat",
+          "kind": "fn",
+          "startLine": 285,
+          "endLine": 285,
+          "tokens": 22
+        },
+        {
+          "name": "toggleP3SumFilterVal",
+          "kind": "fn",
+          "startLine": 286,
+          "endLine": 291,
+          "tokens": 72
+        },
+        {
+          "name": "applyP3SumFilter",
+          "kind": "fn",
+          "startLine": 292,
+          "endLine": 292,
+          "tokens": 37
+        },
+        {
+          "name": "resetP3SumFilter",
+          "kind": "fn",
+          "startLine": 293,
+          "endLine": 293,
+          "tokens": 47
+        }
+      ],
+      "symbolSource": "ts",
+      "skeleton": "let P3_ENTITIES = P3_ENT_LIST.map(([code, company, country, cc, admins]) => ({\nfunction p3Pill(k, text) {\nfunction p3EntityOf(code) {\nfunction p3SiteCompany(c) { return (P3_SITES.find(s => s.code === c) || {}).company || c; }\nfunction p3Norm(s) { return String(s || '').trim().replace(/\\s+/g, ' ').toLowerCase(); }\nfunction p3BcLookup(it, ent) { const d = (P3_BC_EXISTING[it.code] || {})[ent]; return d == null ? null : { desc: d, same: p3Norm(d) === p3Norm(it.d1) }; }\nfunction p3SkippedFields(it, ent) {\nfunction p3Stamp() { return '10 Dec 2026, ' + new Date().toTimeString().slice(0, 5); }\nfunction p3MyBCs() {\nfunction p3OwnReg(r) {\nfunction p3RegsFor(code) { return P3_REGS.filter(r => r.code === code); }\nfunction p3HeldIn(code) { return p3RegsFor(code).filter(r => r.st === 'ok' || r.st === 'partial' || r.st === 'wait'); }\nfunction p3PagerHTML(id, total, pg, per) {\nfunction p3BindPager(id, st, total, rerender) {\nfunction p3KeepFocus(id, fn, rerender) {\nfunction p3SumSetSelMode(on) {\nfunction p3SumStartSelect() {\nfunction p3SumCancelSelect() { p3SumSetSelMode(false); }\nfunction p3SumSelBarHTML(mine) {\nfunction p3SumSyncSelUI(mine) {\nfunction p3SumCloneF(f) { const o = {}; P3_SUM_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }\nfunction p3SumFilterCount(f) { return P3_SUM_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }"
+    },
+    "js/phase3-fields-link.js": {
+      "description": "P3_FL_SITES: p3FlDef, p3FlGet, p3FlSet + 5 more",
+      "tokens": 13618,
+      "hash": "9c24b73d726f1b42",
+      "size": 47699,
+      "mtimeMs": 1797483102287.0403,
+      "updatedAt": "2026-12-18T02:34:30.340Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "p3Bcf",
+          "kind": "fn",
+          "startLine": 18,
+          "endLine": 18,
+          "tokens": 19
+        },
+        {
+          "name": "p3FlSeries",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 86,
+          "tokens": 20
+        },
+        {
+          "name": "p3FlCat",
+          "kind": "fn",
+          "startLine": 87,
+          "endLine": 87,
+          "tokens": 17
+        },
+        {
+          "name": "p3FlBulk",
+          "kind": "fn",
+          "startLine": 88,
+          "endLine": 88,
+          "tokens": 19
+        },
+        {
+          "name": "p3kDest",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 89,
+          "tokens": 20
+        },
+        {
+          "name": "p3kNote",
+          "kind": "fn",
+          "startLine": 90,
+          "endLine": 90,
+          "tokens": 20
+        },
+        {
+          "name": "p3kSend",
+          "kind": "fn",
+          "startLine": 91,
+          "endLine": 91,
+          "tokens": 37
+        },
+        {
+          "name": "p3FlDef",
+          "kind": "fn",
+          "startLine": 93,
+          "endLine": 101,
+          "tokens": 88
+        },
+        {
+          "name": "p3FlGet",
+          "kind": "fn",
+          "startLine": 102,
+          "endLine": 110,
+          "tokens": 114
+        },
+        {
+          "name": "p3FlDirty",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 111,
+          "tokens": 16
+        },
+        {
+          "name": "p3FlSet",
+          "kind": "fn",
+          "startLine": 112,
+          "endLine": 116,
+          "tokens": 48
+        },
+        {
+          "name": "p3RtOf",
+          "kind": "fn",
+          "startLine": 118,
+          "endLine": 118,
+          "tokens": 15
+        },
+        {
+          "name": "p3kES",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 119,
+          "tokens": 36
+        },
+        {
+          "name": "p3kSnap",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 120,
+          "tokens": 19
+        },
+        {
+          "name": "p3FlVal",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 121,
+          "tokens": 28
+        },
+        {
+          "name": "p3SiteDestOf",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 122,
+          "tokens": 31
+        },
+        {
+          "name": "p3SiteSendOf",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 123,
+          "tokens": 50
+        },
+        {
+          "name": "p3SiteNoteOf",
+          "kind": "fn",
+          "startLine": 124,
+          "endLine": 124,
+          "tokens": 31
+        },
+        {
+          "name": "p3SiteNow",
+          "kind": "fn",
+          "startLine": 126,
+          "endLine": 134,
+          "tokens": 75
+        },
+        {
+          "name": "p3SnapDefault",
+          "kind": "fn",
+          "startLine": 135,
+          "endLine": 148,
+          "tokens": 168
+        },
+        {
+          "name": "p3SnapOf",
+          "kind": "fn",
+          "startLine": 149,
+          "endLine": 149,
+          "tokens": 28
+        },
+        {
+          "name": "p3EntRows",
+          "kind": "fn",
+          "startLine": 150,
+          "endLine": 156,
+          "tokens": 106
+        },
+        {
+          "name": "p3EntGet",
+          "kind": "fn",
+          "startLine": 157,
+          "endLine": 170,
+          "tokens": 251
+        },
+        {
+          "name": "p3FlRowHTML",
+          "kind": "fn",
+          "startLine": 172,
+          "endLine": 189,
+          "tokens": 659
+        },
+        {
+          "name": "p3EntTableHTML",
+          "kind": "fn",
+          "startLine": 191,
+          "endLine": 209,
+          "tokens": 920
+        },
+        {
+          "name": "p3ViewFields",
+          "kind": "fn",
+          "startLine": 211,
+          "endLine": 240,
+          "tokens": 1290
+        },
+        {
+          "name": "p3EntSetSend",
+          "kind": "fn",
+          "startLine": 242,
+          "endLine": 252,
+          "tokens": 145
+        },
+        {
+          "name": "p3FlSaveNow",
+          "kind": "fn",
+          "startLine": 254,
+          "endLine": 259,
+          "tokens": 66
+        },
+        {
+          "name": "p3FlSwitch",
+          "kind": "fn",
+          "startLine": 261,
+          "endLine": 274,
+          "tokens": 367
+        },
+        {
+          "name": "p3RefreshDiff",
+          "kind": "fn",
+          "startLine": 276,
+          "endLine": 292,
+          "tokens": 252
+        }
+      ],
+      "symbolSource": "ts",
+      "skeleton": "const p3Bcf = cap => P3_BCF.find(b => b[0] === cap) || [cap, ''];\nconst p3FlSeries = () => P3_FL_SERIES.find(x => x.id === p3s6.series);\nconst p3FlCat = () => (p3FlSeries().cats[p3s6.cat] || '');\nconst p3FlBulk = () => p3FlSeries().bulk && p3s6.rtype === 'bulk';\nconst p3kDest = k => 'd|' + p3s6.site + '|' + p3s6.series + '|' + k;\nconst p3kNote = k => 'n|' + p3s6.site + '|' + p3s6.series + '|' + k;\nconst p3kSend = k => 's|' + p3s6.site + '|' + p3s6.series + '|' + (p3FlBulk() ? 'bulk' : 'nonbulk') + '|' + p3s6.cat + '|' + k;\nfunction p3FlDef(f) {\nfunction p3FlGet(key, f) {\nconst p3FlDirty = () => Object.keys(p3s6.draft).length;\nfunction p3FlSet(k, v, def) {\nconst p3RtOf = (ser, rt) => (ser.bulk ? rt : '-');\nconst p3kES = (from, to, series, rt, cat, key) => 'es|' + from + '|' + to + '|' + series + '|' + rt + '|' + cat + '|' + key;\nconst p3kSnap = (from, series) => 'snap|' + from + '|' + series;\nconst p3FlVal = (k, d) => (k in p3s6.draft ? p3s6.draft[k] : k in p3s6.saved ? p3s6.saved[k] : d);\nconst p3SiteDestOf = (site, series, f) => p3FlVal('d|' + site + '|' + series + '|' + f[1], p3FlDef(f).dest);\nconst p3SiteSendOf = (site, series, rt, cat, f) => p3FlVal('s|' + site + '|' + series + '|' + (rt === 'bulk' ? 'bulk' : 'nonbulk') + '|' + cat + '|' + f[1], p3FlDef(f).send);\nconst p3SiteNoteOf = (site, series, f) => p3FlVal('n|' + site + '|' + series + '|' + f[1], p3FlDef(f).note);"
+    },
+    "js/phase3-v5.js": {
+      "description": "p3v5: p3BcTotal, p3BcItems, p3SumTabsHTML + 9 more",
+      "tokens": 18931,
+      "hash": "63d9aa86ff3963bb",
+      "size": 66474,
+      "mtimeMs": 1797493578075.622,
+      "updatedAt": "2026-12-18T02:34:30.342Z",
+      "source": "scan",
+      "symbols": [
+        {
+          "name": "p3V5Now",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 7,
+          "tokens": 23
+        },
+        {
+          "name": "p3AllBCs",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 8,
+          "tokens": 25
+        },
+        {
+          "name": "p3IsSite",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 9,
+          "tokens": 16
+        },
+        {
+          "name": "p3BcCompany",
+          "kind": "fn",
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 52
+        },
+        {
+          "name": "p3BcEnv",
+          "kind": "fn",
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 58
+        },
+        {
+          "name": "p3ShowSet",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 22,
+          "tokens": 17
+        },
+        {
+          "name": "p3BcTotal",
+          "kind": "fn",
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 71
+        },
+        {
+          "name": "p3BcItems",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 51,
+          "tokens": 132
+        },
+        {
+          "name": "p3ChkTot",
+          "kind": "fn",
+          "startLine": 59,
+          "endLine": 59,
+          "tokens": 27
+        },
+        {
+          "name": "p3ChkIssues",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 60,
+          "tokens": 27
+        },
+        {
+          "name": "p3SumTabsHTML",
+          "kind": "fn",
+          "startLine": 63,
+          "endLine": 73,
+          "tokens": 242
+        },
+        {
+          "name": "p3ReduceMotion",
+          "kind": "fn",
+          "startLine": 77,
+          "endLine": 77,
+          "tokens": 32
+        },
+        {
+          "name": "p3BindSumTabs",
+          "kind": "fn",
+          "startLine": 79,
+          "endLine": 117,
+          "tokens": 508
+        },
+        {
+          "name": "p3SyncRegisterCTA",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 123,
+          "tokens": 52
+        },
+        {
+          "name": "p3SyncChkExportCTA",
+          "kind": "fn",
+          "startLine": 125,
+          "endLine": 132,
+          "tokens": 117
+        },
+        {
+          "name": "p3v5RouteSummary",
+          "kind": "fn",
+          "startLine": 134,
+          "endLine": 139,
+          "tokens": 72
+        },
+        {
+          "name": "p3ShowPresets",
+          "kind": "fn",
+          "startLine": 142,
+          "endLine": 150,
+          "tokens": 93
+        },
+        {
+          "name": "p3SameSet",
+          "kind": "fn",
+          "startLine": 151,
+          "endLine": 151,
+          "tokens": 25
+        },
+        {
+          "name": "p3ShowBcsHTML",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 190,
+          "tokens": 960
+        },
+        {
+          "name": "p3V5NoteHTML",
+          "kind": "fn",
+          "startLine": 192,
+          "endLine": 198,
+          "tokens": 104
+        },
+        {
+          "name": "p3RefreshShowBcs",
+          "kind": "fn",
+          "startLine": 200,
+          "endLine": 207,
+          "tokens": 79
+        },
+        {
+          "name": "p3BindShowBcs",
+          "kind": "fn",
+          "startLine": 209,
+          "endLine": 241,
+          "tokens": 510
+        },
+        {
+          "name": "renderSummaryBC",
+          "kind": "fn",
+          "startLine": 244,
+          "endLine": 311,
+          "tokens": 1518
+        },
+        {
+          "name": "p3OpenInBC",
+          "kind": "fn",
+          "startLine": 313,
+          "endLine": 324,
+          "tokens": 333
+        },
+        {
+          "name": "p3CardFor",
+          "kind": "fn",
+          "startLine": 360,
+          "endLine": 374,
+          "tokens": 244
+        },
+        {
+          "name": "p3OpenBcItem",
+          "kind": "fn",
+          "startLine": 376,
+          "endLine": 381,
+          "tokens": 78
+        },
+        {
+          "name": "p3RenderBcItem",
+          "kind": "fn",
+          "startLine": 383,
+          "endLine": 497,
+          "tokens": 3065
+        },
+        {
+          "name": "p3Pill5",
+          "kind": "fn",
+          "startLine": 510,
+          "endLine": 513,
+          "tokens": 71
+        },
+        {
+          "name": "p3ChkRowSt",
+          "kind": "fn",
+          "startLine": 548,
+          "endLine": 548,
+          "tokens": 30
+        },
+        {
+          "name": "p3ChkData",
+          "kind": "fn",
+          "startLine": 554,
+          "endLine": 575,
+          "tokens": 360
+        }
+      ],
+      "symbolSource": "ts",
+      "skeleton": "const p3V5Now = () => '14 Dec 2026, ' + new Date().toTimeString().slice(0, 5);\nconst p3AllBCs = () => [...P3_SITES.map(s => s.code), ...P3_ENTITIES.map(e => e.code)];\nconst p3IsSite = c => P3_SITES.some(s => s.code === c);\nconst p3BcCompany = c => {\nconst p3BcEnv = c => {\nconst p3ShowSet = () => p3v5.show || new Set(p3AllBCs());\nfunction p3BcTotal(sel) {\nfunction p3BcItems() {\nconst p3ChkTot = bc => P3_CHK_TOT[bc] || { same: 600, empty: 8, diff: 2, miss: 0, onlybc: 5 };\nconst p3ChkIssues = bc => p3ChkData(bc).filter(r => !p3ChkRowSt(r).includes('same')).length;\nfunction p3SumTabsHTML(active) {\nconst p3ReduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;\nfunction p3BindSumTabs() {\nfunction p3SyncRegisterCTA(show) {\nfunction p3SyncChkExportCTA(show) {\nfunction p3v5RouteSummary() {\nfunction p3ShowPresets() {\nconst p3SameSet = (sel, arr) => sel.size === arr.length && arr.every(c => sel.has(c));\nfunction p3ShowBcsHTML() {\nfunction p3V5NoteHTML(icon, title, text, right) {\nfunction p3RefreshShowBcs() {\nfunction p3BindShowBcs() {\nfunction renderSummaryBC() {\nfunction p3OpenInBC(code) {\nfunction p3CardFor(r, bc) {\nfunction p3OpenBcItem(code, bc) {\nfunction p3RenderBcItem() {\nconst p3Pill5 = (k, extra) => {\nconst p3ChkRowSt = r => r.code5 ? [r.code5] : Object.keys(r.iss).length ? Object.keys(r.iss) : ['same'];\nfunction p3ChkData(bc) {"
+    },
     "js/queue.js": {
-      "description": "QBANNER: queueAction, roNote, queueReset + 7 more",
-      "tokens": 3962,
-      "hash": "4aebc3e9d2cc44c7",
-      "size": 13937,
-      "mtimeMs": 1796200958901.3127,
-      "updatedAt": "2026-12-05T03:28:58.167Z",
+      "description": "QBANNER: queueAction, roNote, qCloneF + 23 more",
+      "tokens": 8333,
+      "hash": "1169463fe4dbd864",
+      "size": 29249,
+      "mtimeMs": 1797483102288.3325,
+      "updatedAt": "2026-12-18T02:34:30.346Z",
       "source": "scan",
       "symbols": [
         {
           "name": "queueAction",
           "kind": "fn",
           "startLine": 10,
-          "endLine": 24,
-          "tokens": 247
+          "endLine": 25,
+          "tokens": 276
         },
         {
           "name": "roNote",
           "kind": "fn",
-          "startLine": 25,
-          "endLine": 25,
-          "tokens": 60
+          "startLine": 26,
+          "endLine": 26,
+          "tokens": 35
+        },
+        {
+          "name": "qCloneF",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 32,
+          "tokens": 30
+        },
+        {
+          "name": "qFilterCount",
+          "kind": "fn",
+          "startLine": 33,
+          "endLine": 33,
+          "tokens": 29
+        },
+        {
+          "name": "qFilterOpts",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 47,
+          "tokens": 299
+        },
+        {
+          "name": "toggleQFilter",
+          "kind": "fn",
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 42
+        },
+        {
+          "name": "setQFilterCat",
+          "kind": "fn",
+          "startLine": 53,
+          "endLine": 53,
+          "tokens": 23
+        },
+        {
+          "name": "toggleQFilterVal",
+          "kind": "fn",
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 67
+        },
+        {
+          "name": "applyQFilter",
+          "kind": "fn",
+          "startLine": 60,
+          "endLine": 60,
+          "tokens": 38
+        },
+        {
+          "name": "resetQFilter",
+          "kind": "fn",
+          "startLine": 61,
+          "endLine": 61,
+          "tokens": 54
+        },
+        {
+          "name": "renderQFilterPop",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 69,
+          "tokens": 163
+        },
+        {
+          "name": "removeQApplied",
+          "kind": "fn",
+          "startLine": 70,
+          "endLine": 70,
+          "tokens": 50
+        },
+        {
+          "name": "refreshQFilterUI",
+          "kind": "fn",
+          "startLine": 71,
+          "endLine": 74,
+          "tokens": 48
+        },
+        {
+          "name": "qChipsHTML",
+          "kind": "fn",
+          "startLine": 75,
+          "endLine": 75,
+          "tokens": 45
         },
         {
           "name": "queueReset",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 28,
-          "tokens": 37
+          "startLine": 77,
+          "endLine": 77,
+          "tokens": 47
         },
         {
           "name": "queueFiltered",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 41,
-          "tokens": 271
+          "startLine": 78,
+          "endLine": 94,
+          "tokens": 439
+        },
+        {
+          "name": "qSelBarHTML",
+          "kind": "fn",
+          "startLine": 98,
+          "endLine": 110,
+          "tokens": 284
+        },
+        {
+          "name": "qSetSelMode",
+          "kind": "fn",
+          "startLine": 111,
+          "endLine": 118,
+          "tokens": 114
+        },
+        {
+          "name": "qStartSelect",
+          "kind": "fn",
+          "startLine": 119,
+          "endLine": 119,
+          "tokens": 14
+        },
+        {
+          "name": "qCancelSelect",
+          "kind": "fn",
+          "startLine": 120,
+          "endLine": 120,
+          "tokens": 14
+        },
+        {
+          "name": "qClearSel",
+          "kind": "fn",
+          "startLine": 121,
+          "endLine": 121,
+          "tokens": 17
+        },
+        {
+          "name": "qToggleSel",
+          "kind": "fn",
+          "startLine": 122,
+          "endLine": 122,
+          "tokens": 28
+        },
+        {
+          "name": "qToggleSelAll",
+          "kind": "fn",
+          "startLine": 123,
+          "endLine": 127,
+          "tokens": 61
         },
         {
           "name": "renderPending",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 63,
-          "tokens": 427
+          "startLine": 129,
+          "endLine": 152,
+          "tokens": 489
+        },
+        {
+          "name": "qPrimaryLabel",
+          "kind": "fn",
+          "startLine": 153,
+          "endLine": 160,
+          "tokens": 120
+        },
+        {
+          "name": "toggleQMenu",
+          "kind": "fn",
+          "startLine": 162,
+          "endLine": 180,
+          "tokens": 471
         },
         {
           "name": "renderQueueTable",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 78,
-          "tokens": 497
+          "startLine": 186,
+          "endLine": 214,
+          "tokens": 1073
+        },
+        {
+          "name": "qCommentSync",
+          "kind": "fn",
+          "startLine": 216,
+          "endLine": 216,
+          "tokens": 48
+        },
+        {
+          "name": "qFmt",
+          "kind": "fn",
+          "startLine": 217,
+          "endLine": 228,
+          "tokens": 216
         },
         {
           "name": "review",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 127,
-          "tokens": 921
-        },
-        {
-          "name": "issuePanelHTML",
-          "kind": "fn",
-          "startLine": 129,
-          "endLine": 151,
-          "tokens": 531
-        },
-        {
-          "name": "qIcm",
-          "kind": "fn",
-          "startLine": 152,
-          "endLine": 152,
-          "tokens": 42
-        },
-        {
-          "name": "issueInBC",
-          "kind": "fn",
-          "startLine": 153,
-          "endLine": 172,
-          "tokens": 429
-        },
-        {
-          "name": "resultModal",
-          "kind": "fn",
-          "startLine": 173,
-          "endLine": 179,
-          "tokens": 177
+          "startLine": 230,
+          "endLine": 305,
+          "tokens": 1846
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function queueAction(q,i){\nfunction roNote(msg){ return '<div class=\"card card-pad\" style=\"display:flex;gap:10px;align-items:flex-start\">'+ic('info',16)+'<div style=\"font-size:var(--fs-body);color:var(--fg-2)\">'+msg+'</div></div>'; }\nfunction queueReset(){ queueQuery=''; FB.qStatus.length=0; FB.qType.length=0; FB.qSite.length=0; queuePage=1; renderPending(); }\nfunction queueFiltered(){\nfunction renderPending(){\nfunction renderQueueTable(){\nfunction review(i){\nfunction issuePanelHTML(q,i){\nfunction qIcm(q){ const s=SITES.find(x=>x.id===q.site)||SITES.find(x=>x.name===q.entity)||SITES[0]; return s?s.icm:'the site Item Code Manager'; }\nfunction issueInBC(i){\nfunction resultModal(icon,bg,fg,title,sub){"
+      "skeleton": "function queueAction(q, i) {\nfunction roNote(msg) { return '<div class=\"banner\" style=\"margin:0\">' + ic('info', 16) + '<div>' + msg + '</div></div>'; }\nfunction qCloneF(f) { const o = {}; Q_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }\nfunction qFilterCount(f) { return Q_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }\nfunction qFilterOpts(cat) {\nfunction toggleQFilter() {\nfunction setQFilterCat(c) { qFilterCat = c; qFilterQ = ''; renderQFilterPop(); }\nfunction toggleQFilterVal(cat, val) {\nfunction applyQFilter() { qApplied = qCloneF(qDraftF); qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }\nfunction resetQFilter() { Q_FILTER_CATS.forEach(c => { qDraftF[c] = []; qApplied[c] = []; }); qFilterQ = ''; qFilterOpen = false; queuePage = 1; renderQFilterPop(); refreshQFilterUI(); }\nfunction renderQFilterPop() {\nfunction removeQApplied(cat, val) { qApplied[cat] = (qApplied[cat] || []).filter(v => v !== val); qDraftF[cat] = qApplied[cat].slice(); queuePage = 1; refreshQFilterUI(); }\nfunction refreshQFilterUI() {\nfunction qChipsHTML() { return fpChipsHTML({ cats: Q_FILTER_CATS, applied: qApplied, opts: qFilterOpts, remove: 'removeQApplied', clear: 'resetQFilter' }); }"
     },
     "js/request-detail.js": {
-      "description": "detailHeaderHTML: itemDetailCard, renderItemDetail, setDetailTab",
-      "tokens": 588,
-      "hash": "e7243c538da6a2fe",
-      "size": 2071,
-      "mtimeMs": 1796358174671.401,
-      "updatedAt": "2026-12-05T03:28:58.176Z",
+      "description": "detailBadgesHTML: detailTopbar, mountDetailJump, detailJumpTo + 7 more",
+      "tokens": 3072,
+      "hash": "3bec35ad0b0c1ea5",
+      "size": 10782,
+      "mtimeMs": 1797483102288.9626,
+      "updatedAt": "2026-12-18T02:34:30.346Z",
       "source": "scan",
       "symbols": [
         {
+          "name": "detailBadgesHTML",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 134
+        },
+        {
+          "name": "detailTopbar",
+          "kind": "fn",
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 160
+        },
+        {
+          "name": "mountDetailJump",
+          "kind": "fn",
+          "startLine": 19,
+          "endLine": 46,
+          "tokens": 548
+        },
+        {
+          "name": "detailJumpTo",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 56,
+          "tokens": 140
+        },
+        {
           "name": "detailHeaderHTML",
           "kind": "fn",
-          "startLine": 4,
-          "endLine": 19,
-          "tokens": 235
+          "startLine": 57,
+          "endLine": 73,
+          "tokens": 224
         },
         {
           "name": "itemDetailCard",
           "kind": "fn",
-          "startLine": 20,
-          "endLine": 20,
-          "tokens": 29
+          "startLine": 74,
+          "endLine": 95,
+          "tokens": 500
+        },
+        {
+          "name": "setItemViewTab",
+          "kind": "fn",
+          "startLine": 96,
+          "endLine": 101,
+          "tokens": 67
+        },
+        {
+          "name": "openAssignCoEditors",
+          "kind": "fn",
+          "startLine": 110,
+          "endLine": 115,
+          "tokens": 79
+        },
+        {
+          "name": "renderCoEditorModal",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 135,
+          "tokens": 508
         },
         {
           "name": "renderItemDetail",
           "kind": "fn",
-          "startLine": 21,
-          "endLine": 32,
-          "tokens": 249
+          "startLine": 136,
+          "endLine": 154,
+          "tokens": 457
         },
         {
           "name": "setDetailTab",
           "kind": "fn",
-          "startLine": 33,
-          "endLine": 33,
-          "tokens": 19
+          "startLine": 155,
+          "endLine": 155,
+          "tokens": 18
         }
       ],
-      "symbolSource": "ts"
+      "symbolSource": "ts",
+      "skeleton": "function detailBadgesHTML(r) {\nfunction detailTopbar(r, backPage) {\nfunction mountDetailJump() {\nfunction detailJumpTo(id) {\nfunction detailHeaderHTML(r) {\nfunction itemDetailCard(opts) {\nfunction setItemViewTab(tab) {\nfunction openAssignCoEditors() {\nfunction renderCoEditorModal() {\nfunction renderItemDetail() {\nfunction setDetailTab(t) { detailTab = t; renderItemDetail(); }"
     },
     "js/request-new.js": {
       "description": "SITES: siteById, flowFor, seriesByGroup + 32 more",
-      "tokens": 11638,
-      "hash": "5aa1a4934145bf11",
-      "size": 40913,
-      "mtimeMs": 1796367443673.2822,
-      "updatedAt": "2026-12-05T03:28:58.190Z",
+      "tokens": 16208,
+      "hash": "5ce690dea486a468",
+      "size": 56910,
+      "mtimeMs": 1797483102289.7437,
+      "updatedAt": "2026-12-18T02:34:30.347Z",
       "source": "scan",
       "symbols": [
         {
@@ -1311,7 +2675,7 @@
           "kind": "fn",
           "startLine": 11,
           "endLine": 18,
-          "tokens": 165
+          "tokens": 163
         },
         {
           "name": "seriesByGroup",
@@ -1346,7 +2710,7 @@
           "kind": "fn",
           "startLine": 23,
           "endLine": 31,
-          "tokens": 174
+          "tokens": 171
         },
         {
           "name": "notifiedFor",
@@ -1360,299 +2724,404 @@
           "kind": "fn",
           "startLine": 33,
           "endLine": 33,
-          "tokens": 59
+          "tokens": 58
         },
         {
           "name": "seedFlow",
           "kind": "fn",
           "startLine": 34,
           "endLine": 48,
-          "tokens": 270
+          "tokens": 266
         },
         {
           "name": "renderNew",
           "kind": "fn",
           "startLine": 49,
           "endLine": 52,
-          "tokens": 56
+          "tokens": 55
         },
         {
           "name": "loadRequestToNew",
           "kind": "fn",
           "startLine": 53,
-          "endLine": 75,
-          "tokens": 238
+          "endLine": 76,
+          "tokens": 260
         },
         {
           "name": "duplicateRequestToNew",
           "kind": "fn",
-          "startLine": 76,
-          "endLine": 79,
-          "tokens": 38
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 37
         },
         {
           "name": "editDraftInNew",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 82,
-          "tokens": 18
+          "startLine": 81,
+          "endLine": 83,
+          "tokens": 17
         },
         {
           "name": "setBulk",
           "kind": "fn",
-          "startLine": 83,
-          "endLine": 83,
+          "startLine": 84,
+          "endLine": 84,
           "tokens": 42
         },
         {
           "name": "defaultApprover",
           "kind": "fn",
-          "startLine": 84,
-          "endLine": 84,
+          "startLine": 85,
+          "endLine": 85,
           "tokens": 49
         },
         {
           "name": "defaultEditorPIC",
           "kind": "fn",
-          "startLine": 85,
-          "endLine": 85,
+          "startLine": 86,
+          "endLine": 86,
           "tokens": 52
         },
         {
           "name": "setApprover",
-          "kind": "fn",
-          "startLine": 86,
-          "endLine": 86,
-          "tokens": 17
-        },
-        {
-          "name": "setBulkPIC",
           "kind": "fn",
           "startLine": 87,
           "endLine": 87,
           "tokens": 16
         },
         {
-          "name": "setShot",
+          "name": "setBulkPIC",
           "kind": "fn",
           "startLine": 88,
           "endLine": 88,
+          "tokens": 16
+        },
+        {
+          "name": "setShot",
+          "kind": "fn",
+          "startLine": 89,
+          "endLine": 89,
           "tokens": 15
         },
         {
           "name": "clearShot",
           "kind": "fn",
-          "startLine": 89,
-          "endLine": 89,
+          "startLine": 90,
+          "endLine": 90,
           "tokens": 16
         },
         {
           "name": "setType",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 97,
-          "tokens": 81
+          "startLine": 91,
+          "endLine": 98,
+          "tokens": 78
         },
         {
           "name": "setSite",
           "kind": "fn",
-          "startLine": 98,
-          "endLine": 103,
-          "tokens": 62
+          "startLine": 99,
+          "endLine": 104,
+          "tokens": 60
         },
         {
           "name": "setSellable",
           "kind": "fn",
-          "startLine": 104,
-          "endLine": 104,
-          "tokens": 17
+          "startLine": 105,
+          "endLine": 105,
+          "tokens": 16
         },
         {
           "name": "setTab",
           "kind": "fn",
-          "startLine": 105,
-          "endLine": 105,
+          "startLine": 106,
+          "endLine": 106,
           "tokens": 17
         },
         {
           "name": "editorFor",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 106,
+          "startLine": 107,
+          "endLine": 107,
           "tokens": 60
         },
         {
           "name": "flowNodes",
           "kind": "fn",
-          "startLine": 107,
-          "endLine": 152,
-          "tokens": 767
+          "startLine": 108,
+          "endLine": 153,
+          "tokens": 754
         },
         {
           "name": "flowSteps",
           "kind": "fn",
-          "startLine": 153,
-          "endLine": 153,
+          "startLine": 154,
+          "endLine": 154,
           "tokens": 24
         },
         {
           "name": "flowChainInner",
           "kind": "fn",
-          "startLine": 154,
-          "endLine": 163,
-          "tokens": 179
+          "startLine": 155,
+          "endLine": 164,
+          "tokens": 176
         },
         {
           "name": "flowChainBlock",
           "kind": "fn",
-          "startLine": 164,
-          "endLine": 164,
-          "tokens": 64
+          "startLine": 165,
+          "endLine": 165,
+          "tokens": 63
         }
       ],
       "symbolSource": "ts",
       "skeleton": "function siteById(id) { return SITES.find(s => s.id === id); }\nfunction flowFor(seriesId, siteId) {\nfunction seriesByGroup(g) { return SERIES.find(s => s.group === g); }\nfunction flowForGroup(group, siteId) { const s = seriesByGroup(group); return s ? flowFor(s.id, siteId) : null; }\nfunction bulkAvailable(group, siteId) { const f = flowForGroup(group, siteId); return !!(f && f.bulkOn); }\nfunction editorOnFor(group, siteId) { const s = seriesByGroup(group); return !!(s && s.editor); }\nfunction requestSteps(group, siteId, isBulk, approver) {\nfunction notifiedFor(group, siteId) { const f = flowForGroup(group, siteId); if (!f) return ''; return f.adminApproval || f.siteApproval || ''; }\nfunction bellLine(name, ctx) { if (!name) return ''; return '<div class=\"notify-line\">' + ic('bell', 13) + ' <span><b>' + esc(name) + '</b> will be notified' + (ctx ? ' ' + ctx : '') + '</span></div>'; }\nfunction seedFlow() {\nfunction renderNew() {\nfunction loadRequestToNew(r, isDraft) {\nfunction duplicateRequestToNew(r) {\nfunction editDraftInNew(r) {\nfunction setBulk(b) { reqBulk = b; reqLines = []; activeTab = reqTypes[0] || null; reqShot = false; reqBulkPIC = defaultEditorPIC(); paintNew(); }\nfunction defaultApprover() { if (!reqTypes[0] || !reqSite) return ''; const f = flowForGroup(reqTypes[0], reqSite); return (f && f.siteApproval) ? f.siteApproval : ''; }"
     },
     "js/requests-my.js": {
-      "description": "MY_PAGE_SIZES: myReset, mySiteName, myTypeCell + 9 more",
-      "tokens": 2616,
-      "hash": "dd611dfbe153ccea",
-      "size": 9170,
-      "mtimeMs": 1796441231845.2124,
-      "updatedAt": "2026-12-05T03:28:58.193Z",
+      "description": "MY_FILTER_CATS: myCloneF, myFilterCount, myFilterOpts + 20 more",
+      "tokens": 5346,
+      "hash": "172e5d18774cad94",
+      "size": 18724,
+      "mtimeMs": 1797483102290.1912,
+      "updatedAt": "2026-12-18T02:34:30.347Z",
       "source": "scan",
       "symbols": [
         {
+          "name": "myCloneF",
+          "kind": "fn",
+          "startLine": 7,
+          "endLine": 7,
+          "tokens": 31
+        },
+        {
+          "name": "myFilterCount",
+          "kind": "fn",
+          "startLine": 8,
+          "endLine": 8,
+          "tokens": 30
+        },
+        {
+          "name": "myFilterOpts",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 21,
+          "tokens": 279
+        },
+        {
+          "name": "toggleMyFilter",
+          "kind": "fn",
+          "startLine": 22,
+          "endLine": 26,
+          "tokens": 45
+        },
+        {
+          "name": "setMyFilterCat",
+          "kind": "fn",
+          "startLine": 27,
+          "endLine": 27,
+          "tokens": 24
+        },
+        {
+          "name": "toggleMyFilterVal",
+          "kind": "fn",
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 68
+        },
+        {
+          "name": "applyMyFilter",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 34,
+          "tokens": 39
+        },
+        {
+          "name": "resetMyFilter",
+          "kind": "fn",
+          "startLine": 35,
+          "endLine": 35,
+          "tokens": 55
+        },
+        {
+          "name": "renderMyFilterPop",
+          "kind": "fn",
+          "startLine": 36,
+          "endLine": 43,
+          "tokens": 168
+        },
+        {
+          "name": "removeMyApplied",
+          "kind": "fn",
+          "startLine": 44,
+          "endLine": 44,
+          "tokens": 50
+        },
+        {
+          "name": "refreshMyFilterUI",
+          "kind": "fn",
+          "startLine": 45,
+          "endLine": 48,
+          "tokens": 49
+        },
+        {
+          "name": "myChipsHTML",
+          "kind": "fn",
+          "startLine": 49,
+          "endLine": 49,
+          "tokens": 47
+        },
+        {
           "name": "myReset",
           "kind": "fn",
-          "startLine": 4,
-          "endLine": 4,
-          "tokens": 31
+          "startLine": 51,
+          "endLine": 51,
+          "tokens": 44
         },
         {
           "name": "mySiteName",
           "kind": "fn",
-          "startLine": 5,
-          "endLine": 5,
+          "startLine": 52,
+          "endLine": 52,
           "tokens": 33
         },
         {
           "name": "myTypeCell",
           "kind": "fn",
-          "startLine": 6,
-          "endLine": 14,
-          "tokens": 168
+          "startLine": 53,
+          "endLine": 61,
+          "tokens": 166
         },
         {
           "name": "duplicateMy",
           "kind": "fn",
-          "startLine": 15,
-          "endLine": 15,
-          "tokens": 39
+          "startLine": 62,
+          "endLine": 67,
+          "tokens": 254
         },
         {
           "name": "deleteMy",
           "kind": "fn",
-          "startLine": 16,
-          "endLine": 21,
-          "tokens": 46
+          "startLine": 68,
+          "endLine": 73,
+          "tokens": 214
+        },
+        {
+          "name": "confirmDeleteMy",
+          "kind": "fn",
+          "startLine": 74,
+          "endLine": 80,
+          "tokens": 51
         },
         {
           "name": "renderMy",
           "kind": "fn",
-          "startLine": 22,
-          "endLine": 41,
-          "tokens": 380
+          "startLine": 81,
+          "endLine": 101,
+          "tokens": 362
         },
         {
           "name": "myFiltered",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 50,
-          "tokens": 160
+          "startLine": 102,
+          "endLine": 114,
+          "tokens": 291
+        },
+        {
+          "name": "closeMyMenu",
+          "kind": "fn",
+          "startLine": 116,
+          "endLine": 116,
+          "tokens": 28
+        },
+        {
+          "name": "toggleMyMenu",
+          "kind": "fn",
+          "startLine": 117,
+          "endLine": 134,
+          "tokens": 335
         },
         {
           "name": "renderMyTable",
           "kind": "fn",
-          "startLine": 51,
-          "endLine": 72,
-          "tokens": 740
+          "startLine": 136,
+          "endLine": 155,
+          "tokens": 647
         },
         {
           "name": "myExport",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 79,
-          "tokens": 184
+          "startLine": 157,
+          "endLine": 162,
+          "tokens": 183
         },
         {
           "name": "editDraftMy",
           "kind": "fn",
-          "startLine": 80,
-          "endLine": 80,
-          "tokens": 39
+          "startLine": 163,
+          "endLine": 163,
+          "tokens": 70
         },
         {
           "name": "viewMy",
           "kind": "fn",
-          "startLine": 81,
-          "endLine": 105,
-          "tokens": 639
+          "startLine": 164,
+          "endLine": 206,
+          "tokens": 1302
         },
         {
           "name": "sendComment",
           "kind": "fn",
-          "startLine": 106,
-          "endLine": 111,
-          "tokens": 72
+          "startLine": 207,
+          "endLine": 220,
+          "tokens": 259
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function myReset() { myQuery = ''; FB.myStatus.length = 0; FB.myType.length = 0; myPage = 1; renderMy(); }\nfunction mySiteName(r) { const st = r.site ? siteById(r.site) : null; return (st && st.name) || r.entity || '—'; }\nfunction myTypeCell(r) {\nfunction duplicateMy(i) { const r = MY_REQUESTS[i]; if (r && typeof duplicateRequestToNew === 'function') duplicateRequestToNew(r); }\nfunction deleteMy(i) {\nfunction renderMy() {\nfunction myFiltered() {\nfunction renderMyTable() {\nfunction myExport() {\nfunction editDraftMy(i) { const r = MY_REQUESTS[i]; if (r && typeof editDraftInNew === 'function') editDraftInNew(r); else viewMy(i); }\nfunction viewMy(i) {\nfunction sendComment() {"
+      "skeleton": "function myCloneF(f) { const o = {}; MY_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }\nfunction myFilterCount(f) { return MY_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }\nfunction myFilterOpts(cat) {\nfunction toggleMyFilter() {\nfunction setMyFilterCat(c) { myFilterCat = c; myFilterQ = ''; renderMyFilterPop(); }\nfunction toggleMyFilterVal(cat, val) {\nfunction applyMyFilter() { myApplied = myCloneF(myDraftF); myFilterOpen = false; myPage = 1; renderMyFilterPop(); refreshMyFilterUI(); }\nfunction resetMyFilter() { MY_FILTER_CATS.forEach(c => { myDraftF[c] = []; myApplied[c] = []; }); myFilterQ = ''; myFilterOpen = false; myPage = 1; renderMyFilterPop(); refreshMyFilterUI(); }\nfunction renderMyFilterPop() {\nfunction removeMyApplied(cat, val) { myApplied[cat] = (myApplied[cat] || []).filter(v => v !== val); myDraftF[cat] = myApplied[cat].slice(); myPage = 1; refreshMyFilterUI(); }\nfunction refreshMyFilterUI() {\nfunction myChipsHTML() { return fpChipsHTML({ cats: MY_FILTER_CATS, applied: myApplied, opts: myFilterOpts, remove: 'removeMyApplied', clear: 'resetMyFilter' }); }\nfunction myReset() { myQuery = ''; MY_FILTER_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; }); myFilterOpen = false; myPage = 1; renderMy(); }\nfunction mySiteName(r) { const st = r.site ? siteById(r.site) : null; return (st && st.name) || r.entity || '—'; }"
     },
     "js/router.js": {
       "description": "TITLES: go, renderNotifPage, navActivate, setView, toast",
-      "tokens": 875,
-      "hash": "4fd6584acfd0d9aa",
-      "size": 3094,
-      "mtimeMs": 1796192453156.2498,
-      "updatedAt": "2026-12-05T03:28:58.205Z",
+      "tokens": 1003,
+      "hash": "31b46aa982dc5d6d",
+      "size": 3541,
+      "mtimeMs": 1797483102290.868,
+      "updatedAt": "2026-12-18T02:34:30.347Z",
       "source": "scan",
       "symbols": [
         {
           "name": "go",
           "kind": "fn",
           "startLine": 4,
-          "endLine": 14,
-          "tokens": 260
+          "endLine": 19,
+          "tokens": 365
         },
         {
           "name": "renderNotifPage",
           "kind": "fn",
-          "startLine": 15,
-          "endLine": 22,
-          "tokens": 177
+          "startLine": 20,
+          "endLine": 27,
+          "tokens": 175
         },
         {
           "name": "navActivate",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 23,
+          "startLine": 28,
+          "endLine": 28,
           "tokens": 37
         },
         {
           "name": "setView",
           "kind": "fn",
-          "startLine": 27,
-          "endLine": 27,
+          "startLine": 32,
+          "endLine": 32,
           "tokens": 80
         },
         {
           "name": "toast",
           "kind": "fn",
-          "startLine": 28,
-          "endLine": 28,
-          "tokens": 103
+          "startLine": 33,
+          "endLine": 33,
+          "tokens": 102
         }
       ],
       "symbolSource": "ts"
@@ -1662,191 +3131,240 @@
       "tokens": 2591,
       "hash": "32f87defae68c96a",
       "size": 9070,
-      "mtimeMs": 1796195686075.3193,
-      "updatedAt": "2026-12-05T03:28:58.218Z",
+      "mtimeMs": 1796805178459.0503,
+      "updatedAt": "2026-12-18T02:34:30.348Z",
       "source": "scan"
     },
     "js/series.js": {
-      "description": "seriesView: defaultFields, openSeriesForm, pickFormMode + 10 more",
-      "tokens": 4801,
-      "hash": "e6cc0e50b43f313f",
-      "size": 16835,
-      "mtimeMs": 1796199529324.7207,
-      "updatedAt": "2026-12-05T03:28:58.236Z",
+      "description": "scSiteObj: scDefaultProdFamRef, seriesView, exportSeriesFields + 4 more",
+      "tokens": 11518,
+      "hash": "36c98b12cda81de9",
+      "size": 40361,
+      "mtimeMs": 1797483102291.2336,
+      "updatedAt": "2026-12-18T02:34:30.350Z",
       "source": "scan",
       "symbols": [
         {
+          "name": "scSiteObj",
+          "kind": "fn",
+          "startLine": 5,
+          "endLine": 7,
+          "tokens": 40
+        },
+        {
+          "name": "scDefaultProdFamRef",
+          "kind": "fn",
+          "startLine": 9,
+          "endLine": 16,
+          "tokens": 228
+        },
+        {
           "name": "seriesView",
           "kind": "fn",
-          "startLine": 3,
-          "endLine": 13,
-          "tokens": 404
+          "startLine": 18,
+          "endLine": 74,
+          "tokens": 1158
+        },
+        {
+          "name": "exportSeriesFields",
+          "kind": "fn",
+          "startLine": 81,
+          "endLine": 84,
+          "tokens": 63
+        },
+        {
+          "name": "duplicateSeries",
+          "kind": "fn",
+          "startLine": 86,
+          "endLine": 99,
+          "tokens": 165
         },
         {
           "name": "defaultFields",
           "kind": "fn",
-          "startLine": 15,
-          "endLine": 15,
-          "tokens": 78
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 59
         },
         {
           "name": "openSeriesForm",
           "kind": "fn",
-          "startLine": 16,
-          "endLine": 38,
-          "tokens": 894
+          "startLine": 110,
+          "endLine": 125,
+          "tokens": 184
         },
         {
-          "name": "pickFormMode",
+          "name": "renderSeriesModal",
           "kind": "fn",
-          "startLine": 39,
-          "endLine": 46,
-          "tokens": 107
+          "startLine": 127,
+          "endLine": 179,
+          "tokens": 1934
         },
         {
-          "name": "applyClone",
+          "name": "toggleEfProdFam",
           "kind": "fn",
-          "startLine": 47,
-          "endLine": 51,
-          "tokens": 57
+          "startLine": 181,
+          "endLine": 190,
+          "tokens": 106
+        },
+        {
+          "name": "toggleFieldRefSearch",
+          "kind": "fn",
+          "startLine": 192,
+          "endLine": 196,
+          "tokens": 50
+        },
+        {
+          "name": "toggleSeriesRefSearch",
+          "kind": "fn",
+          "startLine": 198,
+          "endLine": 204,
+          "tokens": 73
+        },
+        {
+          "name": "richEditorHTML",
+          "kind": "fn",
+          "startLine": 206,
+          "endLine": 250,
+          "tokens": 1186
+        },
+        {
+          "name": "scRteCmd",
+          "kind": "fn",
+          "startLine": 252,
+          "endLine": 256,
+          "tokens": 43
+        },
+        {
+          "name": "scCloseRtePops",
+          "kind": "fn",
+          "startLine": 258,
+          "endLine": 260,
+          "tokens": 36
+        },
+        {
+          "name": "scToggleRtePop",
+          "kind": "fn",
+          "startLine": 262,
+          "endLine": 267,
+          "tokens": 50
+        },
+        {
+          "name": "scSetBlockFmt",
+          "kind": "fn",
+          "startLine": 269,
+          "endLine": 286,
+          "tokens": 193
+        },
+        {
+          "name": "scInsertCustomTable",
+          "kind": "fn",
+          "startLine": 288,
+          "endLine": 310,
+          "tokens": 259
+        },
+        {
+          "name": "scRteAddRow",
+          "kind": "fn",
+          "startLine": 312,
+          "endLine": 320,
+          "tokens": 140
+        },
+        {
+          "name": "scRteDelTable",
+          "kind": "fn",
+          "startLine": 322,
+          "endLine": 325,
+          "tokens": 45
+        },
+        {
+          "name": "scFilterRteTable",
+          "kind": "fn",
+          "startLine": 327,
+          "endLine": 339,
+          "tokens": 149
+        },
+        {
+          "name": "scCleanRteHtml",
+          "kind": "fn",
+          "startLine": 341,
+          "endLine": 346,
+          "tokens": 58
+        },
+        {
+          "name": "scInsertTable",
+          "kind": "fn",
+          "startLine": 348,
+          "endLine": 353,
+          "tokens": 99
+        },
+        {
+          "name": "syncRichRefToField",
+          "kind": "fn",
+          "startLine": 355,
+          "endLine": 358,
+          "tokens": 54
+        },
+        {
+          "name": "clearFieldRef",
+          "kind": "fn",
+          "startLine": 360,
+          "endLine": 365,
+          "tokens": 64
+        },
+        {
+          "name": "openFieldRef",
+          "kind": "fn",
+          "startLine": 367,
+          "endLine": 372,
+          "tokens": 43
+        },
+        {
+          "name": "openSeriesRefModal",
+          "kind": "fn",
+          "startLine": 374,
+          "endLine": 382,
+          "tokens": 251
+        },
+        {
+          "name": "saveSeriesRef",
+          "kind": "fn",
+          "startLine": 384,
+          "endLine": 391,
+          "tokens": 78
         },
         {
           "name": "renderFieldEditor",
           "kind": "fn",
-          "startLine": 52,
-          "endLine": 88,
-          "tokens": 950
+          "startLine": 393,
+          "endLine": 452,
+          "tokens": 1578
         },
         {
           "name": "efDragStart",
           "kind": "fn",
-          "startLine": 90,
-          "endLine": 90,
-          "tokens": 37
+          "startLine": 455,
+          "endLine": 455,
+          "tokens": 41
         },
         {
           "name": "efDragOver",
           "kind": "fn",
-          "startLine": 91,
-          "endLine": 91,
-          "tokens": 28
-        },
-        {
-          "name": "efDrop",
-          "kind": "fn",
-          "startLine": 92,
-          "endLine": 92,
-          "tokens": 76
-        },
-        {
-          "name": "efDragEnd",
-          "kind": "fn",
-          "startLine": 93,
-          "endLine": 93,
-          "tokens": 12
-        },
-        {
-          "name": "siteCfg",
-          "kind": "fn",
-          "startLine": 94,
-          "endLine": 94,
-          "tokens": 66
-        },
-        {
-          "name": "fmSync",
-          "kind": "fn",
-          "startLine": 95,
-          "endLine": 95,
-          "tokens": 53
-        },
-        {
-          "name": "openFieldMore",
-          "kind": "fn",
-          "startLine": 96,
-          "endLine": 109,
-          "tokens": 620
-        },
-        {
-          "name": "saveFieldMore",
-          "kind": "fn",
-          "startLine": 110,
-          "endLine": 116,
-          "tokens": 116
-        },
-        {
-          "name": "addSection",
-          "kind": "fn",
-          "startLine": 117,
-          "endLine": 117,
-          "tokens": 27
-        },
-        {
-          "name": "setFieldType",
-          "kind": "fn",
-          "startLine": 118,
-          "endLine": 118,
-          "tokens": 55
-        },
-        {
-          "name": "toggleOpts",
-          "kind": "fn",
-          "startLine": 119,
-          "endLine": 119,
-          "tokens": 22
-        },
-        {
-          "name": "optionsPanel",
-          "kind": "fn",
-          "startLine": 120,
-          "endLine": 128,
-          "tokens": 386
-        },
-        {
-          "name": "bulkAddOpts",
-          "kind": "fn",
-          "startLine": 129,
-          "endLine": 135,
-          "tokens": 104
-        },
-        {
-          "name": "addField",
-          "kind": "fn",
-          "startLine": 136,
-          "endLine": 136,
-          "tokens": 30
-        },
-        {
-          "name": "saveSeries",
-          "kind": "fn",
-          "startLine": 137,
-          "endLine": 150,
-          "tokens": 312
-        },
-        {
-          "name": "deleteSeries",
-          "kind": "fn",
-          "startLine": 151,
-          "endLine": 156,
-          "tokens": 117
-        },
-        {
-          "name": "confirmModal",
-          "kind": "fn",
-          "startLine": 157,
-          "endLine": 165,
-          "tokens": 216
+          "startLine": 456,
+          "endLine": 456,
+          "tokens": 31
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function seriesView(){\nfunction defaultFields(){ return [{label:'SKU description 1',type:'text',req:true},{label:'SKU category code',type:'category',req:true},{label:'Item status',type:'select',req:false,options:['ACTIVE','SLOW MOVING','NON-MOVING','BASED ON PROJECT','BASED ON REQUEST']}]; }\nfunction openSeriesForm(id){\nfunction pickFormMode(m){\nfunction applyClone(){\nfunction renderFieldEditor(){\nfunction efDragStart(i,e){ efDragIdx=i; try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text','');}catch(_){}}\nfunction efDragOver(i,e){ e.preventDefault(); try{e.dataTransfer.dropEffect='move';}catch(_){}}\nfunction efDrop(i,e){ e.preventDefault(); if(efDragIdx===null||efDragIdx===i){efDragIdx=null;return;} const it=efFields.splice(efDragIdx,1)[0]; const t=efDragIdx<i?i-1:i; efFields.splice(t,0,it); efDragIdx=null; if(efOpen!==null)efOpen=null; renderFieldEditor(); }\nfunction efDragEnd(){ efDragIdx=null; }\nfunction siteCfg(f,id){ const v=f&&f.sites&&f.sites[id]; if(v===undefined||v===null) return {applies:true,req:!!(f&&f.req)}; if(typeof v==='boolean') return {applies:true,req:v}; return {applies:v.applies!==false,req:!!v.req}; }\nfunction fmSync(id){ const a=document.getElementById('fm_app_'+id), r=document.getElementById('fm_req_'+id); if(!a||!r) return; r.disabled=!a.checked; if(!a.checked) r.checked=false; }\nfunction openFieldMore(i){\nfunction saveFieldMore(i){"
+      "skeleton": "function scSiteObj() {\nfunction scDefaultProdFamRef() {\nfunction seriesView() {\nfunction exportSeriesFields() {\nfunction duplicateSeries(id) {\nfunction defaultFields() {\nfunction openSeriesForm(id) {\nfunction renderSeriesModal(id) {\nfunction toggleEfProdFam(on) {\nfunction toggleFieldRefSearch(on, id) {\nfunction toggleSeriesRefSearch(on, id) {\nfunction richEditorHTML(edId, html, opts) {\nfunction scRteCmd(edId, cmd) {\nfunction scCloseRtePops(e) {\nfunction scToggleRtePop(popId) {\nfunction scSetBlockFmt(edId, tag, label, btn) {\nfunction scInsertCustomTable(edId) {\nfunction scRteAddRow(edId) {\nfunction scRteDelTable(edId) {\nfunction scFilterRteTable(edId, query) {\nfunction scCleanRteHtml(ed) {\nfunction scInsertTable(edId) {\nfunction syncRichRefToField() {\nfunction clearFieldRef() {\nfunction openFieldRef(i, id) {\nfunction openSeriesRefModal(id) {\nfunction saveSeriesRef(id) {\nfunction renderFieldEditor(modalId) {\nfunction efDragStart(i, e) { efDragIdx = i; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text', ''); } catch (_) {} }\nfunction efDragOver(i, e) { e.preventDefault(); try { e.dataTransfer.dropEffect = 'move'; } catch (_) {} }"
     },
     "js/timeline.js": {
-      "description": "changesHTML: activityHTML, actToggle",
-      "tokens": 540,
-      "hash": "056b74341e43f49f",
-      "size": 1889,
-      "mtimeMs": 1796198096080.5728,
-      "updatedAt": "2026-12-05T03:28:58.248Z",
+      "description": "changesHTML: activityHTML, toggleActCard, activityLogCard, actToggle",
+      "tokens": 1571,
+      "hash": "1e643b3b782a700e",
+      "size": 5498,
+      "mtimeMs": 1796893823771.0461,
+      "updatedAt": "2026-12-18T02:34:30.351Z",
       "source": "scan",
       "symbols": [
         {
@@ -1854,234 +3372,269 @@
           "kind": "fn",
           "startLine": 3,
           "endLine": 3,
-          "tokens": 100
+          "tokens": 108
         },
         {
           "name": "activityHTML",
           "kind": "fn",
           "startLine": 4,
-          "endLine": 25,
-          "tokens": 348
+          "endLine": 38,
+          "tokens": 619
+        },
+        {
+          "name": "toggleActCard",
+          "kind": "fn",
+          "startLine": 39,
+          "endLine": 46,
+          "tokens": 145
+        },
+        {
+          "name": "activityLogCard",
+          "kind": "fn",
+          "startLine": 47,
+          "endLine": 59,
+          "tokens": 601
         },
         {
           "name": "actToggle",
           "kind": "fn",
-          "startLine": 26,
-          "endLine": 26,
-          "tokens": 72
+          "startLine": 60,
+          "endLine": 60,
+          "tokens": 79
         }
       ],
       "symbolSource": "ts"
     },
     "js/users.js": {
-      "description": "ALL_ROLES: renderUsers, usersRolesView, setUserRole + 10 more",
-      "tokens": 6921,
-      "hash": "feaa237820e56800",
-      "size": 24294,
-      "mtimeMs": 1796200964082.4832,
-      "updatedAt": "2026-12-05T03:28:58.261Z",
+      "description": "ALL_ROLES: renderUsers, hasUserOverrides, userEffectivePerm + 12 more",
+      "tokens": 8248,
+      "hash": "8db6a2236131c2d4",
+      "size": 28941,
+      "mtimeMs": 1796953921853.5442,
+      "updatedAt": "2026-12-18T02:34:30.351Z",
       "source": "scan",
       "symbols": [
         {
           "name": "renderUsers",
           "kind": "fn",
-          "startLine": 23,
-          "endLine": 28,
-          "tokens": 170
+          "startLine": 25,
+          "endLine": 30,
+          "tokens": 169
+        },
+        {
+          "name": "hasUserOverrides",
+          "kind": "fn",
+          "startLine": 31,
+          "endLine": 33,
+          "tokens": 31
+        },
+        {
+          "name": "userEffectivePerm",
+          "kind": "fn",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 114
         },
         {
           "name": "usersRolesView",
           "kind": "fn",
-          "startLine": 29,
-          "endLine": 39,
-          "tokens": 317
+          "startLine": 42,
+          "endLine": 54,
+          "tokens": 438
         },
         {
           "name": "setUserRole",
           "kind": "fn",
-          "startLine": 40,
-          "endLine": 40,
-          "tokens": 20
+          "startLine": 55,
+          "endLine": 55,
+          "tokens": 59
+        },
+        {
+          "name": "openUserPermsModal",
+          "kind": "fn",
+          "startLine": 56,
+          "endLine": 91,
+          "tokens": 770
+        },
+        {
+          "name": "toggleUserPerm",
+          "kind": "fn",
+          "startLine": 92,
+          "endLine": 103,
+          "tokens": 148
+        },
+        {
+          "name": "resetUserPerms",
+          "kind": "fn",
+          "startLine": 104,
+          "endLine": 111,
+          "tokens": 66
         },
         {
           "name": "removeUser",
           "kind": "fn",
-          "startLine": 41,
-          "endLine": 41,
+          "startLine": 112,
+          "endLine": 112,
           "tokens": 62
         },
         {
           "name": "openUserForm",
           "kind": "fn",
-          "startLine": 42,
-          "endLine": 49,
-          "tokens": 344
+          "startLine": 113,
+          "endLine": 120,
+          "tokens": 347
         },
         {
           "name": "saveUser",
           "kind": "fn",
-          "startLine": 50,
-          "endLine": 56,
-          "tokens": 127
+          "startLine": 121,
+          "endLine": 127,
+          "tokens": 125
         },
         {
           "name": "siteActive",
           "kind": "fn",
-          "startLine": 58,
-          "endLine": 58,
+          "startLine": 129,
+          "endLine": 129,
           "tokens": 70
         },
         {
           "name": "setSiteSeries",
           "kind": "fn",
-          "startLine": 59,
-          "endLine": 59,
+          "startLine": 130,
+          "endLine": 130,
           "tokens": 44
         },
         {
           "name": "removeSiteFromSeries",
           "kind": "fn",
-          "startLine": 60,
-          "endLine": 63,
-          "tokens": 119
+          "startLine": 131,
+          "endLine": 134,
+          "tokens": 118
         },
         {
           "name": "approvalSetupView",
           "kind": "fn",
-          "startLine": 64,
-          "endLine": 73,
-          "tokens": 225
+          "startLine": 135,
+          "endLine": 144,
+          "tokens": 222
         },
         {
           "name": "setSeriesFlag",
           "kind": "fn",
-          "startLine": 74,
-          "endLine": 74,
+          "startLine": 145,
+          "endLine": 145,
           "tokens": 70
         },
         {
           "name": "seriesTog",
           "kind": "fn",
-          "startLine": 75,
-          "endLine": 78,
-          "tokens": 116
+          "startLine": 146,
+          "endLine": 149,
+          "tokens": 115
         },
         {
           "name": "seriesSetupCard",
           "kind": "fn",
-          "startLine": 79,
-          "endLine": 122,
-          "tokens": 1456
+          "startLine": 150,
+          "endLine": 193,
+          "tokens": 1443
         },
         {
           "name": "assignTgl",
           "kind": "fn",
-          "startLine": 123,
-          "endLine": 123,
+          "startLine": 194,
+          "endLine": 194,
           "tokens": 37
         },
         {
           "name": "assignBulkOn",
           "kind": "fn",
-          "startLine": 124,
-          "endLine": 124,
+          "startLine": 195,
+          "endLine": 195,
           "tokens": 75
         },
         {
           "name": "openSiteAssign",
           "kind": "fn",
-          "startLine": 125,
-          "endLine": 150,
-          "tokens": 1124
+          "startLine": 196,
+          "endLine": 221,
+          "tokens": 1122
         },
         {
           "name": "saveSiteAssign",
           "kind": "fn",
-          "startLine": 151,
-          "endLine": 159,
-          "tokens": 272
+          "startLine": 222,
+          "endLine": 230,
+          "tokens": 269
         },
         {
           "name": "siteActivationCard",
           "kind": "fn",
-          "startLine": 160,
-          "endLine": 176,
-          "tokens": 554
+          "startLine": 231,
+          "endLine": 247,
+          "tokens": 550
         },
         {
           "name": "setupAll",
           "kind": "fn",
-          "startLine": 178,
-          "endLine": 178,
+          "startLine": 249,
+          "endLine": 249,
           "tokens": 94
         },
         {
           "name": "toggleSetup",
           "kind": "fn",
-          "startLine": 179,
-          "endLine": 179,
+          "startLine": 250,
+          "endLine": 250,
           "tokens": 86
         },
         {
           "name": "setFlowFlag",
           "kind": "fn",
-          "startLine": 180,
-          "endLine": 180,
-          "tokens": 46
+          "startLine": 251,
+          "endLine": 251,
+          "tokens": 45
         },
         {
           "name": "fName",
           "kind": "fn",
-          "startLine": 181,
-          "endLine": 181,
+          "startLine": 252,
+          "endLine": 252,
           "tokens": 30
         },
         {
           "name": "fChk",
           "kind": "fn",
-          "startLine": 182,
-          "endLine": 182,
+          "startLine": 253,
+          "endLine": 253,
           "tokens": 74
         },
         {
           "name": "selOpts",
           "kind": "fn",
-          "startLine": 183,
-          "endLine": 183,
-          "tokens": 81
+          "startLine": 254,
+          "endLine": 254,
+          "tokens": 80
         },
         {
           "name": "openSiteForm",
           "kind": "fn",
-          "startLine": 184,
-          "endLine": 192,
-          "tokens": 365
-        },
-        {
-          "name": "saveSite",
-          "kind": "fn",
-          "startLine": 193,
-          "endLine": 200,
-          "tokens": 169
-        },
-        {
-          "name": "removeSite",
-          "kind": "fn",
-          "startLine": 201,
-          "endLine": 204,
-          "tokens": 98
+          "startLine": 255,
+          "endLine": 263,
+          "tokens": 368
         }
       ],
       "symbolSource": "ts",
-      "skeleton": "function renderUsers() {\nfunction usersRolesView() {\nfunction setUserRole(i, r) { USERS[i].roles = [r]; renderUsers(); }\nfunction removeUser(i) { const u = USERS[i]; confirmModal('Remove user?', '“' + u.name + '” will lose all access to the system.', 'Remove user', () => { USERS.splice(i, 1); renderUsers(); toast('User removed'); }); }\nfunction openUserForm() {\nfunction saveUser() {\nfunction siteActive(siteId, seriesId) { if (!siteSeriesActive[siteId]) siteSeriesActive[siteId] = {}; if (siteSeriesActive[siteId][seriesId] === undefined) siteSeriesActive[siteId][seriesId] = true; return siteSeriesActive[siteId][seriesId]; }\nfunction setSiteSeries(siteId, seriesId, on) { if (!siteSeriesActive[siteId]) siteSeriesActive[siteId] = {}; siteSeriesActive[siteId][seriesId] = on; }\nfunction removeSiteFromSeries(seriesId, siteId) {\nfunction approvalSetupView() {\nfunction setSeriesFlag(seriesId, key, val) { const s = SERIES.find(x => x.id === seriesId); if (!s) return; s[key] = val; renderUsers(); toast((key === 'approval' ? 'Approval ' : 'Editor ') + (val ? 'enabled' : 'disabled') + ' — ' + s.name); }\nfunction seriesTog(seriesId, key, on, title, desc) {\nfunction seriesSetupCard(s) {\nfunction assignTgl(cb, ids) { ids.forEach(id => { const e = document.getElementById(id); if (e) e.disabled = !cb.checked; }); }"
+      "skeleton": "function renderUsers() {\nfunction hasUserOverrides(u) {\nfunction userEffectivePerm(u, key) {\nfunction usersRolesView() {\nfunction setUserRole(i, r) { USERS[i].roles = [r]; USERS[i].permOverrides = {}; renderUsers(); if (typeof buildNav === 'function') buildNav(); toast('Role updated — permissions reset to role defaults'); }\nfunction openUserPermsModal(i) {\nfunction toggleUserPerm(i, key, checked) {\nfunction resetUserPerms(i) {\nfunction removeUser(i) { const u = USERS[i]; confirmModal('Remove user?', '“' + u.name + '” will lose all access to the system.', 'Remove user', () => { USERS.splice(i, 1); renderUsers(); toast('User removed'); }); }\nfunction openUserForm() {\nfunction saveUser() {\nfunction siteActive(siteId, seriesId) { if (!siteSeriesActive[siteId]) siteSeriesActive[siteId] = {}; if (siteSeriesActive[siteId][seriesId] === undefined) siteSeriesActive[siteId][seriesId] = true; return siteSeriesActive[siteId][seriesId]; }\nfunction setSiteSeries(siteId, seriesId, on) { if (!siteSeriesActive[siteId]) siteSeriesActive[siteId] = {}; siteSeriesActive[siteId][seriesId] = on; }\nfunction removeSiteFromSeries(seriesId, siteId) {\nfunction approvalSetupView() {"
     },
     "js/utils.js": {
-      "description": "esc: block, blockTip, kv, regFootHTML",
-      "tokens": 868,
-      "hash": "a29372bc688bb82f",
-      "size": 3039,
-      "mtimeMs": 1796200965288.1323,
-      "updatedAt": "2026-12-05T03:28:58.274Z",
+      "description": "esc: block, blockTip, kv + 4 more",
+      "tokens": 1366,
+      "hash": "936089543e665f28",
+      "size": 4787,
+      "mtimeMs": 1797483102291.7288,
+      "updatedAt": "2026-12-18T02:34:30.351Z",
       "source": "scan",
       "symbols": [
         {
@@ -2089,46 +3642,67 @@
           "kind": "fn",
           "startLine": 2,
           "endLine": 2,
-          "tokens": 35
+          "tokens": 37
         },
         {
           "name": "block",
           "kind": "fn",
           "startLine": 5,
           "endLine": 11,
-          "tokens": 159
+          "tokens": 187
         },
         {
           "name": "blockTip",
           "kind": "fn",
           "startLine": 14,
           "endLine": 14,
-          "tokens": 69
+          "tokens": 74
         },
         {
           "name": "kv",
           "kind": "fn",
           "startLine": 16,
           "endLine": 16,
-          "tokens": 51
+          "tokens": 60
         },
         {
           "name": "regFootHTML",
           "kind": "fn",
           "startLine": 18,
           "endLine": 31,
-          "tokens": 427
+          "tokens": 481
+        },
+        {
+          "name": "copyText",
+          "kind": "fn",
+          "startLine": 32,
+          "endLine": 54,
+          "tokens": 203
+        },
+        {
+          "name": "fallbackCopy",
+          "kind": "fn",
+          "startLine": 55,
+          "endLine": 61,
+          "tokens": 81
+        },
+        {
+          "name": "copyableHTML",
+          "kind": "fn",
+          "startLine": 62,
+          "endLine": 67,
+          "tokens": 120
         }
       ],
       "symbolSource": "ts"
     },
     "NPD-ICMS.html": {
       "description": "ESCO Micro — Item Code System",
-      "tokens": 1638,
-      "hash": "d48624d054511b07",
-      "size": 6144,
-      "mtimeMs": 1796367450154.2954,
-      "updatedAt": "2026-12-05T03:28:58.277Z",
+      "tokens": 1654,
+      "hash": "c49147de16660ff8",
+      "size": 6205,
+      "mtimeMs": 1797493579553.3572,
+      "updatedAt": "2026-12-18T02:34:30.352Z",
       "source": "scan"
     }
   },

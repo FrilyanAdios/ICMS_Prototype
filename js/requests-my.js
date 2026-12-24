@@ -1,13 +1,15 @@
 /* My Requests page — register layout ported from SMS Service Report (toolbar · framed table · pager) */
 let myQuery = '', myStatusF = 'all', myTypeF = 'all', myPage = 1, myPer = 10;
 let myFilterOpen = false, myFilterCat = 'Status', myFilterQ = '';
-let myApplied = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [], Sellable: [], Site: [] };
-let myDraftF = { Status: [], Type: [], 'Series Category': [], 'Bulk Request': [], Sellable: [], Site: [] };
 const MY_FILTER_CATS = ['Status', 'Type', 'Series Category', 'Bulk Request', 'Sellable', 'Site'];
-function myCloneF(f) { const o = {}; MY_FILTER_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
-function myFilterCount(f) { return MY_FILTER_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
+const MY_ALL_CATS = MY_FILTER_CATS.concat('Created date'); // set by the dashboard's date filter: shown as a chip, not in the popover
+let myApplied = {}, myDraftF = {}, mySort = ''; // mySort: '' | 'oldest' | 'newest'
+MY_ALL_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; });
+function myCloneF(f) { const o = {}; MY_ALL_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
+function myFilterCount(f) { return MY_ALL_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
 function myFilterOpts(cat) {
-  if (cat === 'Status') return [['draft', 'Draft', 'Not submitted yet'], ['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['created_bc', 'Created in BC', 'Created in Business Central']];
+  if (cat === 'Status') return [['draft', 'Draft', 'Not submitted yet'], ['pending', 'Pending Approval', 'Waiting for site or final approval'], ['revision', 'Revision Required', 'Sent back to the requestor to revise'], ['generated', 'Item Code Generated', 'Item codes generated, not yet in Business Central'], ['created_bc', 'Create in BC', 'Created in Business Central']];
+  if (cat === 'Created date') return dashDateOpts(myApplied[cat]);
   if (cat === 'Type') return SERIES.map(s => [s.group, s.prefix + ' Series ' + (GROUP_LABEL[s.group] || s.group)]);
   if (cat === 'Series Category') {
     const out = [];
@@ -32,7 +34,7 @@ function toggleMyFilterVal(cat, val) {
   fpSyncCounts('myFilterPop', MY_FILTER_CATS, myDraftF);
 }
 function applyMyFilter() { myApplied = myCloneF(myDraftF); myFilterOpen = false; myPage = 1; renderMyFilterPop(); refreshMyFilterUI(); }
-function resetMyFilter() { MY_FILTER_CATS.forEach(c => { myDraftF[c] = []; myApplied[c] = []; }); myFilterQ = ''; myFilterOpen = false; myPage = 1; renderMyFilterPop(); refreshMyFilterUI(); }
+function resetMyFilter() { MY_ALL_CATS.forEach(c => { myDraftF[c] = []; myApplied[c] = []; }); mySort = ''; myFilterQ = ''; myFilterOpen = false; myPage = 1; renderMyFilterPop(); refreshMyFilterUI(); }
 function renderMyFilterPop() {
   const pop = document.getElementById('myFilterPop'); if (!pop) return;
   const btn = document.getElementById('myFilterBtn'); if (btn) { btn.classList.toggle('open', myFilterOpen); btn.setAttribute('aria-expanded', myFilterOpen); }
@@ -44,11 +46,12 @@ function renderMyFilterPop() {
 function removeMyApplied(cat, val) { myApplied[cat] = (myApplied[cat] || []).filter(v => v !== val); myDraftF[cat] = myApplied[cat].slice(); myPage = 1; refreshMyFilterUI(); }
 function refreshMyFilterUI() {
   fpRefresh({ btnId: 'myFilterBtn', count: myFilterCount(myApplied), chipsId: 'myChips', chipsHTML: myChipsHTML() });
+  dashCameSync();
   renderMyTable();
 }
-function myChipsHTML() { return fpChipsHTML({ cats: MY_FILTER_CATS, applied: myApplied, opts: myFilterOpts, remove: 'removeMyApplied', clear: 'resetMyFilter' }); }
+function myChipsHTML() { return fpChipsHTML({ cats: MY_ALL_CATS, applied: myApplied, opts: myFilterOpts, remove: 'removeMyApplied', clear: 'resetMyFilter' }); }
 const MY_PAGE_SIZES = [10, 20, 50];
-function myReset() { myQuery = ''; MY_FILTER_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; }); myFilterOpen = false; myPage = 1; renderMy(); }
+function myReset() { myQuery = ''; mySort = ''; MY_ALL_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; }); myFilterOpen = false; myPage = 1; renderMy(); }
 function mySiteName(r) { const st = r.site ? siteById(r.site) : null; return (st && st.name) || r.entity || '—'; }
 function myTypeCell(r) {
   const pills = (r.types || []).map(g => {
@@ -91,9 +94,9 @@ function renderMy() {
     '<div id="myFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
     '</div>' +
     '<div class="sp"></div>' +
-    '<button type="button" class="btn btn-md" onclick="myExport()">' + ic('download', 14) + ' Export all</button>' +
     '</div>' +
     '<div id="myChips" class="fp-chips-slot">' + myChipsHTML() + '</div>' +
+    dashCameHTML('my') +
     '<div class="reg-frame" id="myTableWrap"></div>' +
     '<div class="reg-foot" id="myFoot"></div>' +
     '</div>', true);
@@ -102,8 +105,11 @@ function renderMy() {
 }
 function myFiltered() {
   const q = myQuery.trim().toLowerCase();
-  return MY_REQUESTS.map((r, i) => ({ r, i })).filter(({ r }) => {
-    if (myApplied.Status.length && !myApplied.Status.includes(r.status)) return false;
+  const st = { pendingfinal: 'pending', bc_partial: 'generated', issued: 'created_bc' }, today = dashToday(); // stored status → filter option
+  const rows = MY_REQUESTS.map((r, i) => ({ r, i })).filter(({ r }) => {
+    if (r.seed && !myApplied.Status.includes('created_bc')) return false; // older finished requests show only with the "Created in BC" filter
+    if (myApplied.Status.length && !myApplied.Status.includes(st[r.status] || r.status)) return false;
+    if (myApplied['Created date'].length && !dashInDates(r, myApplied['Created date'])) return false;
     if (myApplied.Type.length && !(r.types || []).some(t => myApplied.Type.includes(t))) return false;
     if (myApplied['Series Category'].length && !(r.lines || []).some(l => myApplied['Series Category'].includes(l.seriesCat))) return false;
     if (myApplied['Bulk Request'].length && !myApplied['Bulk Request'].includes(r.bulk ? 'yes' : 'no')) return false;
@@ -112,6 +118,8 @@ function myFiltered() {
     if (q) { const hay = [r.no, r.requested, mySiteName(r), (r.types || []).map(typeShort).join(' '), shortStatus(r.status), r.lines.length + ' items'].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
     return true;
   });
+  if (mySort) { rows.forEach(o => { o.k = mySort === 'newest' ? -(dashIssuedOf(o.r) || 0) : dashSinceOf(o.r, today); }); rows.sort((a, b) => a.k - b.k || dashParse(a.r.requested) - dashParse(b.r.requested)); }
+  return rows;
 }
 /* Row action menu — same pattern as the Request Queue row menu */
 function closeMyMenu() { const m = document.getElementById('myFloatMenu'); if (m) m.remove(); }
@@ -141,12 +149,12 @@ function renderMyTable() {
   const wrap = document.getElementById('myTableWrap'); if (!wrap) return;
   wrap.onscroll = closeMyMenu;
   // the row opens the request (draft: its editor); secondary + destructive jobs live in the row menu
-  wrap.innerHTML = '<table class="reg-table"><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="reg-table my-table"><colgroup><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:22%"><col style="width:9%"><col style="width:23%"><col style="width:8%"></colgroup><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
     (list.length ? list.map(({ r, i }) => {
       const isDraft = r.status === 'draft';
       const open = isDraft ? 'editDraftMy(' + i + ')' : 'viewMy(' + i + ')';
       return '<tr class="clickable" tabindex="0" onclick="' + open + '" onkeydown="if(event.key===\'Enter\')' + open + '" title="Open ' + esc(r.no) + '">' +
-        '<td class="mono">' + r.no + '</td><td>' + (r.requested || '—') + '</td><td>' + esc(mySiteName(r)) + '</td><td class="my-type-td">' + myTypeCell(r) + '</td><td>' + r.lines.length + '</td><td>' + statusBadge(r.status) + '</td>' +
+        '<td class="mono">' + copyableHTML(esc(r.no), r.no, 'request no.') + '</td><td>' + (r.requested || '—') + '</td><td>' + esc(mySiteName(r)) + '</td><td class="my-type-td">' + myTypeCell(r) + '</td><td>' + r.lines.length + '</td><td>' + statusBadge(r.status) + '</td>' +
         '<td style="text-align:right"><button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(r.no) + '" aria-haspopup="menu" onkeydown="event.stopPropagation()" onclick="toggleMyMenu(' + i + ',event)">' + ic('dots', 16) + '</button></td></tr>';
     }).join('')
       : '<tr><td colspan="7"><div class="empty">No requests match your filters.' + ((myQuery || FB.myStatus.length || FB.myType.length) ? ' <button class="fb-reset" style="height:auto" onclick="myReset()">Reset filters</button>' : '') + '</div></td></tr>') +

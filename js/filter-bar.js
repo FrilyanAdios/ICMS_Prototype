@@ -32,17 +32,17 @@ function fpPopHTML(o) {
     const n = (o.draft[c] || []).length, act = c === o.cat;
     return '<button type="button" class="fp-cat' + (act ? ' active' : '') + '"' + (act ? ' aria-current="true"' : '') + ' onclick="' + o.fn.cat + '(\'' + c + '\')"><span>' + esc(c) + '</span>' + (n ? '<span class="fp-cnt">' + n + '</span>' : '') + '</button>';
   }).join('');
-  const search = opts.length > 8
-    ? '<div class="fb-search fp-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search ' + esc(o.cat.toLowerCase()) + '…" aria-label="Search ' + esc(o.cat) + ' options" oninput="fpFilterOpts(this)"></div>'
+  const search = opts.length
+    ? '<div class="fp-search"><input type="text" placeholder="Search" aria-label="Search ' + esc(o.cat) + ' options" autocomplete="off" oninput="fpFilterOpts(this)">' + ic('search', 16) + '</div>'
     : '';
   const list = opts.length ? opts.map(([val, lbl, desc]) =>
-    '<label class="fp-opt" data-q="' + esc((lbl + ' ' + (desc || '')).toLowerCase()) + '"><input type="checkbox"' + (sel.includes(val) ? ' checked' : '') + ' onchange="' + o.fn.toggle + '(\'' + o.cat + '\',\'' + esc(val) + '\')">' +
+    '<label class="fp-opt' + (lbl.length > 48 ? ' wrap' : '') + '" data-q="' + esc((lbl + ' ' + (desc || '')).toLowerCase()) + '"><input type="checkbox"' + (sel.includes(val) ? ' checked' : '') + ' onchange="' + o.fn.toggle + '(\'' + o.cat + '\',\'' + esc(val) + '\')">' +
     '<span><span class="fp-opt-t">' + esc(lbl) + '</span>' + (desc ? '<span class="fp-opt-d">' + esc(desc) + '</span>' : '') + '</span></label>').join('')
     : '<div class="fp-empty">No options</div>';
   return '<div class="fp-body"><nav class="fp-rail" aria-label="Filter categories">' + rail + '</nav>' +
     '<div class="fp-main">' + search + '<div class="fp-opts">' + list + '</div></div></div>' +
-    '<div class="fp-foot"><button type="button" class="btn btn-md btn-primary" onclick="' + o.fn.apply + '()">Apply</button>' +
-    '<button type="button" class="btn btn-md btn-ghost" onclick="' + o.fn.reset + '()">Reset</button></div>';
+    '<div class="fp-foot"><button type="button" class="btn btn-sm btn-primary" onclick="' + o.fn.apply + '()">Apply</button>' +
+    '<button type="button" class="btn btn-sm btn-ghost" onclick="' + o.fn.reset + '()">Reset</button></div>';
 }
 function fpFilterOpts(inp) {
   const s = inp.value.trim().toLowerCase(), box = inp.closest('.fp-main'); if (!box) return;
@@ -68,6 +68,10 @@ document.addEventListener('click', e => {
   if (typeof qFilterOpen !== 'undefined' && qFilterOpen) { qFilterOpen = false; renderQFilterPop(); }
   if (typeof myFilterOpen !== 'undefined' && myFilterOpen) { myFilterOpen = false; renderMyFilterPop(); }
   if (typeof aFilterOpen !== 'undefined' && aFilterOpen) { aFilterOpen = false; renderAFilterPop(); }
+  if (typeof p3SumFilterOpen !== 'undefined' && p3SumFilterOpen) { p3SumFilterOpen = false; renderP3SumFilterPop(); }
+  if (typeof p3ChkFilterOpen !== 'undefined' && p3ChkFilterOpen) { p3ChkFilterOpen = false; renderP3ChkFilterPop(); }
+  if (typeof p3RegFilterOpen !== 'undefined' && p3RegFilterOpen) { p3RegFilterOpen = false; renderP3RegFilterPop(); }
+  if (typeof p3s6 !== 'undefined' && p3s6.filterOpen && !e.target.closest('#p3FlFilterBtn')) { p3s6.filterOpen = false; if (typeof p3RenderFlFilterPop === 'function') p3RenderFlFilterPop(); }
 });
 
 /* In-place updates so selecting, applying or removing a filter never re-renders the page (no flicker). */
@@ -85,3 +89,18 @@ function fpRefresh(o) {
   if (b) { b.classList.toggle('on', o.count > 0); fpSetCount(b, 'fp-btn-cnt', o.count); }
   const w = document.getElementById(o.chipsId); if (w) w.innerHTML = o.chipsHTML;
 }
+
+/* Keep an open filter popover inside the page: when the Filters button sits near the right edge,
+   slide the popover left so its right side lines up with the visible content instead of being cut off. */
+function fpClampPop(pop) {
+  pop.style.left = '';
+  if (!pop.classList.contains('open') || getComputedStyle(pop).position === 'fixed') return;
+  const box = (pop.closest('.content') || document.documentElement).getBoundingClientRect();
+  const r = pop.getBoundingClientRect();
+  const over = r.right - (box.right - 16);
+  if (over > 0) pop.style.left = -Math.min(over, Math.max(0, r.left - box.left - 16)) + 'px';
+}
+new MutationObserver(list => list.forEach(m => {
+  if (m.target.classList && m.target.classList.contains('fp-pop')) fpClampPop(m.target);
+})).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+window.addEventListener('resize', () => document.querySelectorAll('.fp-pop.open').forEach(fpClampPop));

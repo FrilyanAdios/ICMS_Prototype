@@ -12,7 +12,7 @@ function detailBadgesHTML(r) {
 function detailTopbar(r, backPage) {
   const pt = document.getElementById('pageTitle'); if (!pt) return;
   pt.innerHTML = '<span class="dt-head"><button type="button" class="btn btn-sm btn-ghost" onclick="go(\'' + backPage + '\')">' + ic('aleft', 15) + ' Back</button>' +
-    '<span class="dt-sep" aria-hidden="true"></span><span class="req-no">' + esc(r.no) + '</span><span class="dt-badges">' + detailBadgesHTML(r) + '</span></span>';
+    '<span class="dt-sep" aria-hidden="true"></span><span class="req-no">' + copyableHTML(esc(r.no), r.no, 'request no.') + '</span><span class="dt-badges">' + detailBadgesHTML(r) + '</span></span>';
   const tb = document.querySelector('.topbar'); if (tb) tb.classList.add('is-detail');
 }
 /* Quick jump: pill tabs under the topbar, one per top-level section of the detail view. Sticky, with scrollspy. */

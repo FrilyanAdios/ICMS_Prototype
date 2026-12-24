@@ -24,7 +24,9 @@ const PERMS_CATALOG = [
     ['registerItemCodes', 'Register Item Codes to BC'],
     ['viewFieldsSent', 'View Fields Sent to BC'],
     ['resendSkippedFields', 'Resend Skipped Fields'],
-    ['viewAllRegistrations', 'View All Entity Registrations']
+    ['viewAllRegistrations', 'View All Entity Registrations'],
+    ['viewBcItemDetails', 'View BC Item Code Details'],
+    ['icmsBcCheck', 'ICMS ↔ BC Check']
   ]},
   { group: 'REQUEST ACTIONS', sub: '', items: [
     ['createInBC', 'Create in BC'],
@@ -79,7 +81,9 @@ const ROLE_PERMS = {
     viewDashboardCharts: true,
     registerItemCodes: true,
     viewFieldsSent: true,
-    resendSkippedFields: true
+    resendSkippedFields: true,
+    viewBcItemDetails: true,
+    icmsBcCheck: true
   },
   superadmin: {
     manageUsers: true, updateUserRoles: true, managePermissions: true, approvalSetup: true,
@@ -88,6 +92,7 @@ const ROLE_PERMS = {
     registerItemCodes: true, viewFieldsSent: true, resendSkippedFields: true, viewAllRegistrations: true,
     createInBC: true, overrideApproval: true, editItem: true, assignCoEditor: true,
     deleteRequest: true, archiveRequests: true, viewItemCodeDetails: true,
+    viewBcItemDetails: true, icmsBcCheck: true,
     viewDashboardCharts: true, sendOverdueReminders: true
   }
 };
@@ -127,57 +132,57 @@ function canAccessPage(page) {
 let ROLE = 'requestor';
 const ROLE_INFO = {
   requestor: { name: 'Hussein Maulana', role: 'Requestor', av: 'HM', home: 'dashboard' },
-  approver: { name: 'Dewi Lestari', role: 'Approver', av: 'DL', home: 'pending' },
-  admin: { name: 'Antonitte', role: 'BC Admin · Final Approver', av: 'AN', home: 'pending' },
-  superadmin: { name: 'Maya Iskandar', role: 'System Admin', av: 'MI', home: 'pending' },
-  editor: { name: 'Chua Wira Dirgantara', role: 'Editor', av: 'CW', home: 'pending' },
-  entity: { name: 'Nur Aisyah', role: 'Entity Admin · Esco Malaysia', av: 'NA', home: 'summary' }
+  approver: { name: 'Dewi Lestari', role: 'Approver', av: 'DL', home: 'dashboard' },
+  admin: { name: 'Antonitte', role: 'BC Admin · Final Approver', av: 'AN', home: 'dashboard' },
+  superadmin: { name: 'Maya Iskandar', role: 'System Admin', av: 'MI', home: 'dashboard' },
+  editor: { name: 'Chua Wira Dirgantara', role: 'Editor', av: 'CW', home: 'dashboard' },
+  entity: { name: 'Nur Aisyah', role: 'Entity Admin · Esco Malaysia', av: 'NA', home: 'dashboard' }
 };
 try { const savedRole = localStorage.getItem('icms.role'); if (savedRole && ROLE_INFO[savedRole]) ROLE = savedRole; } catch (e) { }
 const NAVS = {
   requestor: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' }
   ],
   approver: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
     { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }
   ],
   admin: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
-    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 3 }, { p: 'archive', i: 'archive', t: 'Archive' },
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }, { p: 'archive', i: 'archive', t: 'Archive' },
     { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' }
   ],
   entity: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { g: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' }
   ],
   // s:1 = page not built yet → rendered as a "Soon" item (SMS pattern), never routed
   superadmin: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { p: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
-    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 4 }, { p: 'archive', i: 'archive', t: 'Archive' },
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }, { p: 'archive', i: 'archive', t: 'Archive' },
     { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' },
     { p: 'alerts', i: 'alert', t: 'Alerts', s: 1 }, { p: 'adminpanel', i: 'wrench', t: 'Admin Panel', s: 1 },
     { g: 'Account' }, { p: 'signout', i: 'logout', t: 'Sign out', s: 1 }
   ],
   editor: [
     { g: 'Overview' }, { p: 'dashboard', i: 'dashboard', t: 'Dashboard' }, { p: 'notif', i: 'bell', t: 'Notifications' },
-    { g: 'guide', i: 'book', t: 'Guide', s: 1 },
+    { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
-    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 2 }
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }
   ]
 };
 const LOGO = 'assets/logo-blue.png'; // navbar is white (SMS shell), so the blue mark is used
@@ -190,22 +195,20 @@ function buildNav() {
   document.getElementById('nav').innerHTML = visibleNavItems(ROLE).map(n => {
     if (n.g) return '<div class="nav-group">' + n.g + '</div>';
     if (n.s) return '<div class="nav-item is-soon" role="link" aria-disabled="true" tabindex="0" data-soon="' + n.t + '" title="' + n.t + ' — coming soon">' + ic(n.i, 18) + '<span>' + n.t + '</span><em class="nav-soon">Soon</em></div>';
-    return '<div class="nav-item" role="link" tabindex="0" data-page="' + n.p + '" title="' + n.t + '">' + ic(n.i, 18) + '<span>' + n.t + '</span>' + (n.b ? '<span class="nav-badge" aria-label="' + n.b + ' waiting">' + n.b + '</span>' : '') + '</div>';
+    // b:1 only flags "show a count"; the Request Queue count is computed live so it matches the table
+    const b = n.b && n.p === 'pending' && typeof queueWaitingCount === 'function' ? queueWaitingCount() : n.b;
+    return '<div class="nav-item" role="link" tabindex="0" data-page="' + n.p + '" title="' + n.t + '">' + ic(n.i, 18) + '<span>' + n.t + '</span>' + (b ? '<span class="nav-badge" aria-label="' + b + ' waiting for your action">' + b + '</span>' : '') + '</div>';
   }).join('');
   const info = ROLE_INFO[ROLE];
   document.getElementById('pfAv').textContent = info.av;
   document.getElementById('pfName').textContent = info.name;
   document.getElementById('pfRole').textContent = info.role;
-  document.getElementById('tbNew').style.display = NAVS[ROLE].some(n => n.p === 'new') ? '' : 'none';
   document.querySelectorAll('#roleSwitch button').forEach(b => b.classList.toggle('active', b.dataset.role === ROLE));
-  document.getElementById('tbplus').innerHTML = ic('plus', 16);
-  document.getElementById('tbSearch').innerHTML = ic('search', 15);
-  // bell icon + unread dot together (writing only the icon used to wipe #bellDot)
-  document.getElementById('tbBell').innerHTML = ic('bell', 18) + '<span class="bell-dot" id="bellDot" aria-hidden="true"></span>';
-  document.getElementById('tbReportIco').innerHTML = ic('alert', 14);
-  document.getElementById('tbSuggestIco').innerHTML = ic('bulb', 14);
-  document.getElementById('nbMenuBtn').innerHTML = ic('menu', 20);
-  document.getElementById('nbSearchBtn').innerHTML = ic('search', 18);
+  const tbRegIco = document.getElementById('tbRegIco'); if (tbRegIco) tbRegIco.innerHTML = ic('database', 15);
+  const tbRep = document.getElementById('tbReportIco'); if (tbRep) tbRep.innerHTML = ic('alert', 14);
+  const tbSug = document.getElementById('tbSuggestIco'); if (tbSug) tbSug.innerHTML = ic('bulb', 14);
+  const tbBell = document.getElementById('tbBellIco'); if (tbBell) tbBell.innerHTML = ic('bell', 18);
+  const nbMenu = document.getElementById('nbMenuBtn'); if (nbMenu) nbMenu.innerHTML = ic('menu', 20);
   applySidebarCollapsed(sidebarCollapsed);
   document.getElementById('rdEye').innerHTML = ic('eye', 15);
   const rdHide = document.getElementById('rdHide'); if (rdHide) rdHide.innerHTML = ic('x', 15);
@@ -213,7 +216,7 @@ function buildNav() {
   updateBell();
 }
 function setRole(r) { ROLE = r; try { localStorage.setItem('icms.role', r); } catch (e) { } closeNotif(); queueReset_state(); myReset_state(); archReset_state(); buildNav(); go(ROLE_INFO[r].home); }
-function queueReset_state() { queueFilter = 'all'; queueQuery = ''; queueTypeF = 'all'; queueSiteF = 'all'; queuePage = 1; if (typeof FB !== 'undefined') { FB.qStatus.length = 0; FB.qType.length = 0; FB.qSite.length = 0; } }
+function queueReset_state() { dashViewClear(true); queueFilter = 'all'; queueQuery = ''; queueTypeF = 'all'; queueSiteF = 'all'; queuePage = 1; if (typeof FB !== 'undefined') { FB.qStatus.length = 0; FB.qType.length = 0; FB.qSite.length = 0; } }
 function myReset_state() { myQuery = ''; myPage = 1; if (typeof FB !== 'undefined') { FB.myStatus.length = 0; FB.myType.length = 0; } }
 function toggleDock() { document.getElementById('roleDock').classList.toggle('open'); }
 

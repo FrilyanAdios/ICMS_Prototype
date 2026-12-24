@@ -1,6 +1,7 @@
 /* Boot */
 /* ════════ INIT ════════ */
 seedFlow();
+dashSeedHistory();
 buildNav();
 let startPage = ROLE_INFO[ROLE].home;
 try {

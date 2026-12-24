@@ -189,8 +189,45 @@ function syncNewFormActions() {
 function newFormActionsHTML(draftMsg) {
   const st = newFormState();
   return '<div class="form-actions"><button type="button" class="btn" onclick="go(\'new\')">Cancel</button>' +
-    '<button type="button" class="btn" id="newDraftBtn" onclick="toast(\'' + draftMsg + '\')"' + (st.canDraft ? '' : ' disabled') + '>' + ic('save', 16) + ' Save as draft</button>' +
+    '<button type="button" class="btn" id="newDraftBtn" onclick="saveNewDraft(\'' + esc(draftMsg) + '\')"' + (st.canDraft ? '' : ' disabled') + '>' + ic('save', 16) + ' Save as draft</button>' +
     '<button type="button" class="btn btn-primary" id="newSubmitBtn" onclick="submitRequest()"' + (st.canSubmit ? '' : ' disabled') + '>' + ic('send', 16) + ' Submit request</button></div>';
+}
+function nextReqNo() {
+  const nums = (typeof MY_REQUESTS !== 'undefined' ? MY_REQUESTS : [])
+    .map(r => { const m = String(r.no || '').match(/(\d+)$/); return m ? parseInt(m[1], 10) : 0; });
+  const next = Math.max(50, ...nums) + 1;
+  return 'REQ-2026-' + String(next).padStart(3, '0');
+}
+function saveNewDraft(msg) {
+  if (!reqLines.length) { toast('Add at least one item line first', false); return; }
+  const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const no = nextReqNo();
+  const lines = JSON.parse(JSON.stringify(reqLines));
+  const types = reqTypes.length ? reqTypes.slice() : [...new Set(lines.map(l => l.type))];
+  MY_REQUESTS.unshift({
+    no,
+    site: reqSite,
+    sellable: reqSellable,
+    due: '—',
+    types,
+    items: lines.length,
+    status: 'draft',
+    submitted: '—',
+    requested: today,
+    approved: '—',
+    issued: '—',
+    bulk: !!reqBulk,
+    header: {
+      ref: (document.getElementById('h_ref') || {}).value || '',
+      remarks: (document.getElementById('h_rem') || {}).value || ''
+    },
+    hierarchy: [],
+    lines,
+    activity: [{ t: 'Saved as draft', m: today + ' · ' + ((ROLE_INFO[ROLE] || {}).name || 'Requestor'), s: lines.length + ' item line(s)' }]
+  });
+  reqLines = [];
+  toast(msg || 'Saved to drafts');
+  go('my');
 }
 function paintNew() {
   const site = siteById(reqSite);
@@ -204,7 +241,7 @@ function paintNew() {
     { sub: 'Select the requesting site — this sets the approval and editor flow.' });
   const typeCard = block('Request type', 'layers',
     '<div class="field" style="margin:0"><select class="select" aria-label="Request type" ' + ((reqSite && !reqTypeLocked) ? '' : 'disabled ') + 'onchange="setType(this.value)"><option value="" disabled hidden' + (sel ? '' : ' selected') + '>' + (reqSite ? 'Select a request type…' : 'Select a site first…') + '</option>' +
-    reqTypeOptions().map(g => '<option value="' + g + '"' + (sel === g ? ' selected' : '') + '>' + typeLabel(g) + ' (' + typeSeriesText(g) + ((reqSite && requestSteps(g, reqSite, false).length) ? ' · needs approval' : ' · auto-approved') + ')</option>').join('') + '</select></div>',
+    reqTypeOptions().map(g => '<option value="' + esc(g) + '"' + (sel === g ? ' selected' : '') + '>' + esc(typeLabel(g)) + ' (' + esc(typeSeriesText(g)) + ((reqSite && requestSteps(g, reqSite, false).length) ? ' · needs approval' : ' · auto-approved') + ')</option>').join('') + '</select></div>',
     { sub: 'Pick what you\'re requesting. Available options depend on the selected site.' });
   const topRow = '<div class="np-grid" style="margin-bottom:18px">' + siteCard + typeCard + '</div>';
   const reqDateField = '<div class="field"><label>Request date</label><input class="input" value="Not submitted" disabled></div>';
@@ -359,9 +396,9 @@ function toggleLineSpecs(btn) {
   const panel = btn.nextElementSibling;
   const open = panel.style.display === 'none';
   panel.style.display = open ? 'block' : 'none';
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  const chev = btn.querySelector('.lspec-chev');
-  if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false'); // chevron rotation is CSS-driven
+  const lbl = btn.querySelector('.lspec-lbl');
+  if (lbl) lbl.textContent = (open ? 'Hide' : 'Show') + ' item details';
 }
 function lineCard(l, i, num, ro) {
   const short = typeShort(l.type), kind = l.kind || typeKind(l.type), hasCat = l.cat && l.cat !== '—';
@@ -392,14 +429,14 @@ function lineCard(l, i, num, ro) {
   const editorBtn = canEdit
     ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
     : (ro ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
-  const title = pending ? '<span class="code-final">' + esc(l.code) + '</span>' : esc(l.title);
-  const codeBadge = (l.code && l.code !== '—') ? '<span class="code-final" style="background:var(--success-bg);color:var(--success);border:1px solid var(--success-line);padding:1px 7px;border-radius:6px;font-size:11.5px;font-weight:600">' + esc(l.code) + '</span>' : '';
+  const title = pending ? '<span class="code-final">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : esc(l.title);
+  const codeBadge = (l.code && l.code !== '—') ? '<span class="p3-flag code">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : '';
   const compBadge = showMissingInfo
     ? (hasMiss ? '<span class="badge b-wait">Incomplete</span>' : '<span class="badge b-approved">Complete</span>')
     : '';
   const bcStatusBadge = showMissingInfo
     ? ((CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
-      ? '<span class="badge b-approved">' + ic('check', 12) + ' Created in BC</span>'
+      ? '<span class="badge b-approved">Create in BC</span>'
       : (bcFailRec
         ? (bcFailRec.fixed
           ? '<span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span>'
@@ -420,11 +457,14 @@ function lineCard(l, i, num, ro) {
     '</div>'
     : '';
   const bcIssueBox = (showBC && bcFailRec && typeof bcpLineIssueBoxHTML === 'function') ? bcpLineIssueBoxHTML(l, bcFailRec) : '';
-  // no frame of its own: a plain disclosure row, the segments sit straight in the line card
-  const nSecs = 1 + ((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).length);
+  // framed disclosure bar: users missed the old plain-text row, so it reads as a collapsed section
+  // (frame + leading chevron + action label) and previews which sections are inside
+  const secNames = ['Codes'].concat((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).map(sec => sec.sec));
+  const nSecs = secNames.length;
   const specsDrop = '<button type="button" class="lspec-toggle" aria-expanded="false" onclick="toggleLineSpecs(this)">' +
-    '<span>Item details</span><span class="lspec-n">' + nSecs + ' sections</span>' +
-    '<span class="lspec-chev">' + ic('chev', 16) + '</span></button>' +
+    '<span class="lspec-chev">' + ic('cright', 16) + '</span>' +
+    '<span class="lspec-lbl">Show item details</span>' +
+    '<span class="lspec-n" title="' + esc(secNames.join(', ')) + '">' + nSecs + ' sections · ' + esc(secNames.join(', ')) + '</span></button>' +
     '<div class="lspec-panel" style="display:none">' + lineDetailBody(l) + '</div>';
   const lineAccent = (ro && CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
     ? ' style="border-left:3px solid var(--success)"'
@@ -573,7 +613,10 @@ function editLineProblemFieldEls(fieldName) {
 function editLineReqFields(typeId, kind) {
   if (typeof bcRequiredFields === 'function') return bcRequiredFields(typeId, kind);
   const k = kind || typeKind(typeId), hasCats = groupHasCats(typeId), out = [];
-  (FORM_FIELDS[k] || []).forEach(sec => sec.fields.forEach(f => { if (!f.sub && f.req && !(f.t === 'cat' && !hasCats)) out.push({ k: f.k, t: f.t }); }));
+  const ser = typeof seriesForType === 'function' ? seriesForType(typeId) : null;
+  const secs = (ser && (typeof GROUP_KIND === 'undefined' || !GROUP_KIND[typeId]) && typeof customSeriesSections === 'function')
+    ? customSeriesSections(ser) : (FORM_FIELDS[k] || []);
+  secs.forEach(sec => sec.fields.forEach(f => { if (!f.sub && f.req && !(f.t === 'cat' && !hasCats)) out.push({ k: f.k, t: f.t }); }));
   return out;
 }
 function editLineFieldEl(f) {
@@ -716,13 +759,35 @@ function submitRequest() {
     const grp = reqLines[0].type;
     const bs = requestSteps(grp, reqSite, true);
     const pic = bs.length ? bs[0].name : '';
+    const reqNo = nextReqNo();
+    const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const lines = JSON.parse(JSON.stringify(reqLines));
+    MY_REQUESTS.unshift({
+      no: reqNo,
+      site: reqSite,
+      sellable: reqSellable,
+      due: '—',
+      types: [grp],
+      items: n,
+      status: pic ? 'pending' : 'generated',
+      submitted: today,
+      requested: today,
+      approved: pic ? '—' : today,
+      issued: '—',
+      bulk: true,
+      header: { ref: (document.getElementById('h_ref') || {}).value || '', remarks: (document.getElementById('h_rem') || {}).value || '' },
+      hierarchy: bs.map((s, idx) => ({ name: s.name, role: s.role || 'Bulk Request PIC', state: idx === 0 ? 'cur' : 'wait' })),
+      lines,
+      activity: [{ t: pic ? 'Bulk request submitted' : 'Bulk codes reserved', m: today + ' · ' + ((ROLE_INFO[ROLE] || {}).name || 'Requestor'), s: n + ' code(s) · ' + site.name }]
+    });
+    reqLines = [];
     const msg = pic
       ? 'The offline approval is on file (screenshot attached). It now goes to <b>' + esc(pic) + '</b> (Bulk Request PIC) to <b>re-validate</b> in the system. Once approved, the <b>' + n + ' running codes are reserved</b> and the Editor fills in each item\'s details before <b>' + esc(flowFor(seriesByGroup(grp).id, reqSite).bcInput || 'Business Central PIC') + '</b> issues them in BC.'
       : 'Offline approval is on file and this site is <b>auto-reserved</b> — the <b>' + n + ' running codes are reserved right away</b>. The Editor now fills in each item\'s details before BC issuance.';
     openModal('<div class="modal" style="max-width:460px;text-align:center"><div class="modal-body" style="padding:32px 28px">' +
       '<div class="center-icon" style="background:var(--success-bg);color:var(--success)">' + ic('check', 24) + '</div>' +
       '<div style="font-size:var(--fs-page);font-weight:700;margin-bottom:6px">' + (pic ? 'Bulk request submitted' : 'Bulk codes reserved') + '</div>' +
-      '<div style="font-size:var(--fs-body);color:var(--fg-2);margin-bottom:8px">REQ-2026-052 · ' + n + ' code' + (n !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')</div>' +
+      '<div style="font-size:var(--fs-body);color:var(--fg-2);margin-bottom:8px">' + reqNo + ' · ' + n + ' code' + (n !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')</div>' +
       '<div style="font-size:var(--fs-body);color:var(--fg-3);line-height:1.6">' + msg + '</div></div>' +
       '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal();go(\'new\')">New request</button>' +
       '<button class="btn btn-primary" onclick="closeModal();go(\'my\')">View my requests</button></div></div>');
@@ -745,15 +810,39 @@ function submitRequest() {
     ? 'Status is now <b>Pending Approval</b>. It routes through: <b>' + chain + '</b>. The item code is auto-generated once fully approved.' + notifNote + editorNote
     : 'This site is <b>auto-approved</b> for this series — the item code is <b>generated right away</b>. Antonitte reviews it in the daily check.' + editorNote;
   const icm = flowFor(seriesByGroup(sel).id, reqSite).bcInput || site.icm;
+  const reqNo = nextReqNo();
+  const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  const savedLines = JSON.parse(JSON.stringify(reqLines));
   let codesBlock = '';
   if (!needApproval) {
-    const rows = reqLines.map(l => '<div style="display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-label);padding:4px 0"><span style="color:var(--fg-3);text-align:left;min-width:0">' + esc(l.title) + '</span><span class="code-final">' + genItemCode(l.type, l.cat) + '</span></div>').join('');
+    const rows = savedLines.map(l => {
+      l.code = genItemCode(l.type, l.cat);
+      return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-label);padding:4px 0"><span style="color:var(--fg-3);text-align:left;min-width:0">' + esc(l.title) + '</span><span class="code-final">' + l.code + '</span></div>';
+    }).join('');
     codesBlock = '<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;text-align:left"><div class="t-sub" style="margin-bottom:4px">Generated item codes</div>' + rows + '</div>';
   }
+  MY_REQUESTS.unshift({
+    no: reqNo,
+    site: reqSite,
+    sellable: reqSellable,
+    due: '—',
+    types: reqTypes.slice(),
+    items: savedLines.length,
+    status: needApproval ? 'pending' : 'generated',
+    submitted: today,
+    requested: today,
+    approved: needApproval ? '—' : today,
+    issued: '—',
+    header: { ref: (document.getElementById('h_ref') || {}).value || '', remarks: (document.getElementById('h_rem') || {}).value || '' },
+    hierarchy: steps.map((s, idx) => ({ name: s.name, role: s.role || '', state: idx === 0 ? 'cur' : 'wait' })),
+    lines: savedLines,
+    activity: [{ t: needApproval ? 'Submitted' : 'Item code generated', m: today + ' · ' + ((ROLE_INFO[ROLE] || {}).name || 'Requestor'), s: savedLines.length + ' item line(s) · ' + site.name }]
+  });
+  reqLines = [];
   openModal('<div class="modal" style="max-width:460px;text-align:center"><div class="modal-body" style="padding:32px 28px">' +
     '<div class="center-icon" style="background:var(--success-bg);color:var(--success)">' + ic('check', 24) + '</div>' +
     '<div style="font-size:var(--fs-page);font-weight:700;margin-bottom:6px">' + (needApproval ? 'Request submitted' : 'Item code generated') + '</div>' +
-    '<div style="font-size:var(--fs-body);color:var(--fg-2);margin-bottom:8px">REQ-2026-051 · ' + c + ' item line' + (c !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')</div>' +
+    '<div style="font-size:var(--fs-body);color:var(--fg-2);margin-bottom:8px">' + reqNo + ' · ' + c + ' item line' + (c !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')</div>' +
     '<div style="font-size:var(--fs-body);color:var(--fg-3);line-height:1.6">' + flow + '<br><br>Item Code Manager <b>' + icm + '</b> will be notified when the code is generated.</div>' + codesBlock + '</div>' +
     '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal();go(\'new\')">New request</button>' +
     '<button class="btn btn-primary" onclick="closeModal();go(\'my\')">View my requests</button></div></div>');

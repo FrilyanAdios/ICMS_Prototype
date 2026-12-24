@@ -11,13 +11,15 @@
   <link rel="stylesheet" href="css/tokens.css?v=20261211a">
   <link rel="stylesheet" href="css/layout.css?v=20261202i">
   <link rel="stylesheet" href="css/components.css?v=20261208b">
-  <link rel="stylesheet" href="css/pages.css?v=20261208b">
+  <link rel="stylesheet" href="css/pages.css?v=20261218a">
   <link rel="stylesheet" href="css/admin.css?v=20261203i">
   <link rel="stylesheet" href="css/modal.css?v=20261211a">
   <link rel="stylesheet" href="css/bc-modal.css?v=20261202f">
   <link rel="stylesheet" href="css/bc-integration.css?v=20261202f">
   <link rel="stylesheet" href="css/bc-code-panel.css?v=20261211a">
-  <link rel="stylesheet" href="css/phase3-bc.css?v=20261211a">
+  <link rel="stylesheet" href="css/phase3-bc.css?v=20261221b">
+  <link rel="stylesheet" href="css/guide.css?v=20261221a">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261222a">
 </head>
 
 <body>
@@ -25,13 +27,12 @@
     <button type="button" class="nb-menu-btn" id="nbMenuBtn" aria-label="Toggle menu" aria-controls="sidebar"
       aria-expanded="false" onclick="toggleMobileSidebar()"></button>
     <div class="nb-brand"><img id="brandLogo" src="assets/logo-blue.png" alt="ESCO Lifesciences"></div>
-    <div class="nb-search"><span id="tbSearch"></span><input type="text"
-        aria-label="Search across the whole application" placeholder="Search everything…"></div>
-    <button type="button" class="nb-search-btn" id="nbSearchBtn" aria-label="Search"
-      onclick="toggleMobileSearch()"></button>
     <div class="nb-right">
-      <button type="button" class="tb-bell" id="tbBell" aria-label="Notifications" title="Notifications"
-        onclick="toggleNotif(event)"></button>
+      <button type="button" class="btn btn-sm" id="tbReport" onclick="toast('Report issue is coming soon','info')"><span
+          id="tbReportIco"></span> Report issue</button>
+      <button type="button" class="btn btn-sm" id="tbSuggest"
+        onclick="toast('Suggest improvement is coming soon','info')"><span id="tbSuggestIco"></span> Suggest
+        improvement</button>
     </div>
   </header>
   <div class="app">
@@ -56,13 +57,11 @@
       <header class="topbar">
         <h1 id="pageTitle">Dashboard</h1>
         <div class="topbar-right">
-          <button type="button" class="btn" id="tbReport" onclick="toast('Report issue is coming soon','info')"><span
-              id="tbReportIco"></span> Report issue</button>
-          <button type="button" class="btn" id="tbSuggest"
-            onclick="toast('Suggest improvement is coming soon','info')"><span id="tbSuggestIco"></span> Suggest
-            improvement</button>
-          <button type="button" class="btn btn-primary" id="tbNew" onclick="go('new')"><span id="tbplus"></span> New
-            request</button>
+          <button type="button" class="btn btn-primary" id="tbRegister" style="display:none"
+            onclick="if(typeof p3SumStartSelect==='function')p3SumStartSelect()"><span id="tbRegIco"></span>
+            Select to register</button>
+          <button type="button" class="btn" id="tbChkExport" style="display:none"><span id="tbChkExpIco"></span>
+            Export</button>
         </div>
       </header>
       <div class="content">
@@ -86,7 +85,6 @@
         aria-label="Hide demo view"></button>
     </div>
   </div>
-  <div class="notif-panel" id="notifPanel"></div>
   <div class="overlay" id="overlay">
     <div id="modalContent"></div>
   </div>
@@ -98,15 +96,16 @@
   <!-- Plain (non-module) scripts: every function stays global so inline onclick handlers keep working.
      Load order matters only for main.js, which boots the app. -->
   <script src="js/utils.js?v=20261202f"></script>
-  <script src="js/icons.js?v=20261211a"></script>
-  <script src="js/nav.js?v=20261202f"></script>
+  <script src="js/icons.js?v=20261217a"></script>
+  <script src="js/nav.js?v=20261215j"></script>
   <script src="js/notifications.js?v=20261202f"></script>
-  <script src="js/data.js?v=20261204c"></script>
-  <script src="js/router.js?v=20261202f"></script>
+  <script src="js/data.js?v=20261215a"></script>
+  <script src="js/router.js?v=20261217a"></script>
   <script src="js/dashboard.js?v=20261202f"></script>
-  <script src="js/request-new.js?v=20261211a"></script>
-  <script src="js/item-detail.js?v=20261207a"></script>
-  <script src="js/filter-bar.js?v=20261211a"></script>
+  <script src="js/guide.js?v=20261221a"></script>
+  <script src="js/request-new.js?v=20261215a"></script>
+  <script src="js/item-detail.js?v=20261215a"></script>
+  <script src="js/filter-bar.js?v=20261218a"></script>
   <script src="js/timeline.js?v=20261208b"></script>
   <script src="js/approval.js?v=20261211a"></script>
   <script src="js/request-detail.js?v=20261211a"></script>
@@ -115,13 +114,15 @@
   <script src="js/bc-precheck.js?v=20261211a"></script>
   <script src="js/bc-integration.js?v=20261211a"></script>
   <script src="js/bc-code-panel.js?v=20261209h"></script>
-  <script src="js/phase3-bc.js?v=20261211a"></script>
+  <script src="js/phase3-bc.js?v=20261221a"></script>
+  <script src="js/phase3-v5.js?v=20261218h"></script>
+  <script src="js/phase3-fields-link.js?v=20261214a"></script>
   <script src="js/archive.js?v=20261211a"></script>
   <script src="js/categories.js?v=20261211a"></script>
-  <script src="js/series.js?v=20261211a"></script>
+  <script src="js/series.js?v=20261215a"></script>
   <script src="js/users.js?v=20261211a"></script>
   <script src="js/email.js?v=20261211a"></script>
-  <script src="js/modal.js?v=20261202f"></script>
+  <script src="js/modal.js?v=20261216c"></script>
   <script src="js/select.js?v=20261202f"></script>
   <script src="js/main.js?v=20261202f"></script>
 </body>
