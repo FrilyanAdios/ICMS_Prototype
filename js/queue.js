@@ -230,8 +230,21 @@ function renderQueueTable() {
     '</tbody></table>';
   const sa = document.getElementById('qSelAll'); if (sa) sa.indeterminate = pageSel > 0 && pageSel < pageIdx.length;
   const sb = document.getElementById('qSelBar'); if (sb) sb.innerHTML = qSelBarHTML();
+  syncQueueBadge();
   const foot = document.getElementById('queueFoot'); if (!foot) return;
-  foot.innerHTML = regFootHTML({ total, page: queuePage, per: queuePer, sizes: QUEUE_PAGE_SIZES, unit: 'request', pageVar: 'queuePage', perVar: 'queuePer', render: 'renderQueueTable()' });
+  // rows the unfiltered default list would show (same exclusions as queueFiltered) minus what is visible now
+  const base = QUEUE.filter(r => !(r.archived || r.history) && !(ROLE === 'editor' && r.status !== 'generated')).length;
+  const hidden = (queueQuery || qFilterCount(qApplied)) ? Math.max(0, base - total) : 0;
+  foot.innerHTML = regFootHTML({ total, page: queuePage, per: queuePer, sizes: QUEUE_PAGE_SIZES, unit: 'request', pageVar: 'queuePage', perVar: 'queuePer', render: 'renderQueueTable()', hidden, clear: 'queueReset()' });
+}
+/* Sidebar badge = requests that need THIS role's action (same rule as queueAction), computed from data — never a fixed number */
+function queueWaitingCount() { return QUEUE.reduce((n, q, i) => n + (!q.archived && !q.history && queueAction(q, i) ? 1 : 0), 0); }
+function syncQueueBadge() {
+  const item = document.querySelector('.nav-item[data-page="pending"]'); if (!item) return;
+  const n = queueWaitingCount(); let b = item.querySelector('.nav-badge');
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'nav-badge'; item.appendChild(b); }
+  b.textContent = n; b.setAttribute('aria-label', n + ' waiting for your action');
 }
 /* Comments editor helpers (Request Queue detail) */
 function qCommentSync() { const t = document.getElementById('newComment'), b = document.getElementById('qAddCommentBtn'); if (t && b) b.disabled = !t.value.trim(); }

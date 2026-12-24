@@ -158,7 +158,7 @@ const NAVS = {
     { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
-    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 3 }, { p: 'archive', i: 'archive', t: 'Archive' },
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }, { p: 'archive', i: 'archive', t: 'Archive' },
     { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' }
   ],
   entity: [
@@ -172,7 +172,7 @@ const NAVS = {
     { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' }, { p: 'registrations', i: 'share', t: 'Entity registrations' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
-    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 4 }, { p: 'archive', i: 'archive', t: 'Archive' },
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }, { p: 'archive', i: 'archive', t: 'Archive' },
     { g: 'Administration' }, { p: 'users', i: 'users', t: 'User Management' }, { p: 'categories', i: 'tags', t: 'Series & Category' }, { p: 'entities', i: 'plug', t: 'BC Connections' }, { p: 'email', i: 'mail', t: 'Email Templates' },
     { p: 'alerts', i: 'alert', t: 'Alerts', s: 1 }, { p: 'adminpanel', i: 'wrench', t: 'Admin Panel', s: 1 },
     { g: 'Account' }, { p: 'signout', i: 'logout', t: 'Sign out', s: 1 }
@@ -182,7 +182,7 @@ const NAVS = {
     { p: 'guide', i: 'book', t: 'Guide' },
     { g: 'Item codes' }, { p: 'summary', i: 'barcode', t: 'Item Code Summary' },
     { g: 'Requests' }, { p: 'new', i: 'pluscircle', t: 'New Request' }, { p: 'my', i: 'file', t: 'My Requests' },
-    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 2 }
+    { g: 'Approval' }, { p: 'pending', i: 'clock', t: 'Request Queue', b: 1 }
   ]
 };
 const LOGO = 'assets/logo-blue.png'; // navbar is white (SMS shell), so the blue mark is used
@@ -195,7 +195,9 @@ function buildNav() {
   document.getElementById('nav').innerHTML = visibleNavItems(ROLE).map(n => {
     if (n.g) return '<div class="nav-group">' + n.g + '</div>';
     if (n.s) return '<div class="nav-item is-soon" role="link" aria-disabled="true" tabindex="0" data-soon="' + n.t + '" title="' + n.t + ' — coming soon">' + ic(n.i, 18) + '<span>' + n.t + '</span><em class="nav-soon">Soon</em></div>';
-    return '<div class="nav-item" role="link" tabindex="0" data-page="' + n.p + '" title="' + n.t + '">' + ic(n.i, 18) + '<span>' + n.t + '</span>' + (n.b ? '<span class="nav-badge" aria-label="' + n.b + ' waiting">' + n.b + '</span>' : '') + '</div>';
+    // b:1 only flags "show a count"; the Request Queue count is computed live so it matches the table
+    const b = n.b && n.p === 'pending' && typeof queueWaitingCount === 'function' ? queueWaitingCount() : n.b;
+    return '<div class="nav-item" role="link" tabindex="0" data-page="' + n.p + '" title="' + n.t + '">' + ic(n.i, 18) + '<span>' + n.t + '</span>' + (b ? '<span class="nav-badge" aria-label="' + b + ' waiting for your action">' + b + '</span>' : '') + '</div>';
   }).join('');
   const info = ROLE_INFO[ROLE];
   document.getElementById('pfAv').textContent = info.av;

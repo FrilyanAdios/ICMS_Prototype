@@ -396,9 +396,9 @@ function toggleLineSpecs(btn) {
   const panel = btn.nextElementSibling;
   const open = panel.style.display === 'none';
   panel.style.display = open ? 'block' : 'none';
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  const chev = btn.querySelector('.lspec-chev');
-  if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false'); // chevron rotation is CSS-driven
+  const lbl = btn.querySelector('.lspec-lbl');
+  if (lbl) lbl.textContent = (open ? 'Hide' : 'Show') + ' item details';
 }
 function lineCard(l, i, num, ro) {
   const short = typeShort(l.type), kind = l.kind || typeKind(l.type), hasCat = l.cat && l.cat !== '—';
@@ -457,11 +457,14 @@ function lineCard(l, i, num, ro) {
     '</div>'
     : '';
   const bcIssueBox = (showBC && bcFailRec && typeof bcpLineIssueBoxHTML === 'function') ? bcpLineIssueBoxHTML(l, bcFailRec) : '';
-  // no frame of its own: a plain disclosure row, the segments sit straight in the line card
-  const nSecs = 1 + ((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).length);
+  // framed disclosure bar: users missed the old plain-text row, so it reads as a collapsed section
+  // (frame + leading chevron + action label) and previews which sections are inside
+  const secNames = ['Codes'].concat((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).map(sec => sec.sec));
+  const nSecs = secNames.length;
   const specsDrop = '<button type="button" class="lspec-toggle" aria-expanded="false" onclick="toggleLineSpecs(this)">' +
-    '<span>Item details</span><span class="lspec-n">' + nSecs + ' sections</span>' +
-    '<span class="lspec-chev">' + ic('chev', 16) + '</span></button>' +
+    '<span class="lspec-chev">' + ic('cright', 16) + '</span>' +
+    '<span class="lspec-lbl">Show item details</span>' +
+    '<span class="lspec-n" title="' + esc(secNames.join(', ')) + '">' + nSecs + ' sections · ' + esc(secNames.join(', ')) + '</span></button>' +
     '<div class="lspec-panel" style="display:none">' + lineDetailBody(l) + '</div>';
   const lineAccent = (ro && CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
     ? ' style="border-left:3px solid var(--success)"'

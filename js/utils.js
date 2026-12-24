@@ -27,7 +27,10 @@ function regFootHTML(o) {
     '<button type="button" onclick="' + o.pageVar + '++;' + o.render + '" ' + (page === pages ? 'disabled' : '') + ' aria-label="Next page">' + ic('cright', 15) + '</button></div>' +
     '<label class="reg-goto"><span class="lbl">Go to</span><input class="input" inputmode="numeric" value="' + page + '" aria-label="Go to page" onchange="' + o.pageVar + '=parseInt(this.value,10)||1;' + o.render + '"></label>' +
     '<div class="sp"></div>' +
-    '<span class="reg-total">Showing <b>' + first + '–' + last + '</b> of <b>' + o.total + '</b> ' + o.unit + (o.total === 1 ? '' : 's') + '</span>';
+    '<span class="reg-total">Showing <b>' + first + '–' + last + '</b> of <b>' + o.total + '</b> ' + o.unit + (o.total === 1 ? '' : 's') +
+    // optional: say how many rows the active filters/search hide, so a short list doesn't read as missing data
+    (o.hidden ? ' · <b>' + o.hidden + '</b> more hidden by filters' : '') + '</span>' +
+    (o.hidden && o.clear ? '<button type="button" class="fb-reset" onclick="' + o.clear + '">Show all</button>' : '');
 }
 function copyText(text, ev) {
   let btn = null;
