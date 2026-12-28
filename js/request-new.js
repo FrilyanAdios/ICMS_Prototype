@@ -462,7 +462,7 @@ function lineCard(l, i, num, ro) {
   const secNames = ['Codes'].concat((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).map(sec => sec.sec));
   const nSecs = secNames.length;
   const specsDrop = '<button type="button" class="lspec-toggle" aria-expanded="false" onclick="toggleLineSpecs(this)">' +
-    '<span class="lspec-chev">' + ic('cright', 16) + '</span>' +
+    '<span class="lspec-chev">' + ic('cright', 14) + '</span>' +
     '<span class="lspec-lbl">Show item details</span>' +
     '<span class="lspec-n" title="' + esc(secNames.join(', ')) + '">' + nSecs + ' sections · ' + esc(secNames.join(', ')) + '</span></button>' +
     '<div class="lspec-panel" style="display:none">' + lineDetailBody(l) + '</div>';
