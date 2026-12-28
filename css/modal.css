@@ -41,7 +41,8 @@
 }
 
 .modal.line-modal {
-  max-width: 660px
+  max-width: 660px;
+  transition: max-width .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1);
 }
 
 .modal.has-ref,
@@ -73,7 +74,15 @@
   min-width: 0;
   padding: 20px var(--sp-5);
   overflow-y: auto;
-  scrollbar-gutter: stable
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent
+}
+
+.line-form-pane:hover,
+.line-form-pane:focus-within,
+.line-form-pane.is-scrolling {
+  scrollbar-color: var(--scrollbar-thumb) transparent
 }
 
 .line-form-pane::-webkit-scrollbar,
@@ -85,10 +94,13 @@
   background: transparent
 }
 
+.line-form-pane:hover::-webkit-scrollbar-thumb,
+.line-form-pane:focus-within::-webkit-scrollbar-thumb,
 .line-form-pane.is-scrolling::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb)
 }
 
+.line-form-pane:hover::-webkit-scrollbar-thumb:hover,
 .line-form-pane.is-scrolling::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover)
 }
@@ -123,12 +135,69 @@
 }
 
 .line-ref-pane {
+  position: relative;
   flex: 1 1 58%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  background: var(--bg)
+  overflow: visible;
+  background: var(--bg);
+  animation: lineRefIn .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes lineRefIn {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.line-split-handle {
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 24px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg-3);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .18s ease, color .15s ease
+}
+
+.line-split-handle::before,
+.line-split-handle::after {
+  content: '';
+  width: 2px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--border-input);
+  transition: background-color .15s ease
+}
+
+.modal-body.line-split-body:hover .line-split-handle,
+.line-split-handle:hover,
+.line-split-handle:focus-visible {
+  opacity: 1
+}
+
+.line-split-handle:hover {
+  color: var(--primary)
+}
+
+.line-split-handle:hover::before,
+.line-split-handle:hover::after {
+  background: var(--primary)
+}
+
+.modal.has-ref.ref-form-hidden .line-split-handle {
+  left: 2px
 }
 
 .ref-pane-h {
@@ -230,12 +299,20 @@
   min-height: 0;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.ref-tbl-body:hover,
+.ref-tbl-body:focus-within,
+.ref-tbl-body.is-scrolling {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .ref-tbl-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  width: 9px;
+  height: 9px;
+  background: transparent;
 }
 
 .ref-tbl-body::-webkit-scrollbar-thumb {
@@ -243,12 +320,14 @@
   border-radius: var(--radius-full);
 }
 
-.ref-tbl-body.is-scrolling {
-  scrollbar-color: var(--scrollbar-thumb) transparent;
-}
-
+.ref-tbl-body:hover::-webkit-scrollbar-thumb,
+.ref-tbl-body:focus-within::-webkit-scrollbar-thumb,
 .ref-tbl-body.is-scrolling::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
+}
+
+.ref-tbl-body::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
 }
 
 .ref-tbl-body::-webkit-scrollbar-track,
@@ -838,7 +917,8 @@
     display: none
   }
 
-  .modal.has-ref #refExpandBtn {
+  .modal.has-ref #refExpandBtn,
+  .modal.has-ref .line-split-handle {
     display: none
   }
 

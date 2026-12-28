@@ -707,6 +707,22 @@
   line-height: 1.3
 }
 
+.ntf-close-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--fg-2);
+  flex-shrink: 0
+}
+
+.ntf-close-btn:hover {
+  background: var(--muted);
+  border-color: var(--border-hover);
+  color: var(--fg)
+}
+
 .ntf-sub {
   font-size: var(--fs-help);
   color: var(--fg-3);
@@ -716,14 +732,21 @@
 .ntf-tools {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--border-2);
+  gap: 8px;
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
   flex-shrink: 0
 }
 
+.ntf-search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2)
+}
+
 .ntf-search {
-  width: 100%
+  flex: 1;
+  min-width: 0;
+  width: auto
 }
 
 .ntf-search input {
@@ -742,6 +765,8 @@
 }
 
 .ntf-fp-pop {
+  right: 0;
+  left: auto;
   width: min(440px, calc(100vw - 48px))
 }
 
@@ -793,6 +818,16 @@
   white-space: nowrap
 }
 
+.ntf-pill-restored {
+  background: var(--issued-bg);
+  color: var(--issued-fg)
+}
+
+.ntf-pill-archived {
+  background: var(--pending-bg);
+  color: var(--pending-fg)
+}
+
 .ntf-pill-email {
   background: var(--approved-bg);
   color: var(--approved-fg)
@@ -809,8 +844,8 @@
 }
 
 .ntf-req {
-  font-size: var(--fs-card);
-  font-weight: 700;
+  font-size: var(--fs-body);
+  font-weight: 600;
   color: var(--fg)
 }
 
@@ -823,13 +858,13 @@
 }
 
 .ntf-series {
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: var(--radius-control);
-  background: var(--primary-50);
-  color: var(--primary);
+  background: var(--issued-bg);
+  color: var(--issued-fg);
   font-size: var(--fs-help);
   font-weight: 600;
-  line-height: 1.4
+  line-height: 1.35
 }
 
 .ntf-meta {

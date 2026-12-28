@@ -92,7 +92,7 @@ function closeSideRef() {
   const pane = document.getElementById('lineRefPane');
   if (!pane) { _activeSideRefKey = null; return false; }
   pane.remove();
-  if (modal) modal.classList.remove('has-ref', 'ref-expanded');
+  if (modal) modal.classList.remove('has-ref', 'ref-expanded', 'ref-form-hidden');
   document.querySelectorAll('[data-refkey].on').forEach(b => b.classList.remove('on'));
   _activeSideRefKey = null;
   return true;
@@ -193,10 +193,8 @@ function toggleRefFormPane() {
 function syncRefFormToggleBtn(modal) {
   const fbtn = document.getElementById('refToggleFormBtn');
   if (!fbtn || !modal) return;
-  const expanded = modal.classList.contains('ref-expanded');
   const hidden = modal.classList.contains('ref-form-hidden');
-  fbtn.style.display = expanded ? '' : 'none';
-  fbtn.innerHTML = ic(hidden ? 'chevright' : 'chevleft', 15);
+  fbtn.innerHTML = ic(hidden ? 'chevright' : 'chevleft', 13);
   fbtn.title = hidden ? 'Show form' : 'Hide form';
   fbtn.setAttribute('aria-label', hidden ? 'Show form' : 'Hide form');
 }
@@ -222,8 +220,8 @@ function openSideRef(key, title, bodyHTML, opts) {
   pane.className = 'line-ref-pane';
   pane.id = 'lineRefPane';
   pane.innerHTML =
+    '<button type="button" class="line-split-handle" id="refToggleFormBtn" title="Hide form" aria-label="Hide form" onclick="toggleRefFormPane()">' + ic('chevleft', 13) + '</button>' +
     '<div class="ref-pane-h"><div class="ref-pane-l">' +
-    '<button type="button" class="ref-icon-btn" id="refToggleFormBtn" style="display:none" onclick="toggleRefFormPane()"></button>' +
     '<div class="ref-pane-t">' + title + '</div></div>' +
     '<div class="ref-pane-acts">' +
     '<button type="button" class="ref-icon-btn" id="refExpandBtn" title="Expand" aria-label="Expand" onclick="toggleRefExpand()">' + ic('expand', 15) + '</button>' +
@@ -236,6 +234,7 @@ function openSideRef(key, title, bodyHTML, opts) {
     '<div id="sideRefTableBox">' + bodyHTML + '</div>' +
     '</div>';
   split.appendChild(pane);
+  syncRefFormToggleBtn(modal);
   const sideInp = pane.querySelector('.ref-search-row input');
   if (sideInp) filterRefTableRows(sideInp, 'sideRefTableBox', 'sideRefCount');
   bindRefScrollAutoHide(pane);

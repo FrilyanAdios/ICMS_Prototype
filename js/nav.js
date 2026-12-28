@@ -64,7 +64,8 @@ const ROLE_PERMS = {
   },
   editor: {
     editItem: true,
-    assignCoEditor: true
+    assignCoEditor: true,
+    viewDashboardCharts: true
   },
   entity: {
     registerItemCodes: true,

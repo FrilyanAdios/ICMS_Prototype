@@ -1,52 +1,48 @@
 /* Notifications slide-out drawer — matches ICMS Escolab staging */
 const NOTIF_ITEMS = [
   {
-    kind: 'email',
-    pill: 'Email notification sent',
-    date: '09 Dec 2026',
+    kind: 'restored',
+    pill: 'Request restored to the queue',
+    date: '5d ago',
     group: 'OLDER',
-    reqNo: 'ICR-2026-0161',
+    reqNo: 'ICR-2026-0159',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    triggeredBy: 'Chua Wira Dirgantara',
-    type: 'Force Approve Bulk',
-    to: 'soleha@escolifesciences.com'
+    restoredBy: 'Chua Wira Dirgantara'
   },
   {
-    kind: 'email',
-    pill: 'Email notification sent',
-    date: '09 Dec 2026',
+    kind: 'archived',
+    pill: 'Request archived',
+    date: '5d ago',
     group: 'OLDER',
     reqNo: 'ICR-2026-0161',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    triggeredBy: 'Chua Wira Dirgantara',
-    type: 'Force Approve Bulk',
-    to: 'antonitte.nolasco@escolifesciences.com'
+    archivedBy: 'Chua Wira Dirgantara'
   },
   {
-    kind: 'inapp',
-    pill: 'In-app notification sent',
-    date: '09 Dec 2026',
+    kind: 'archived',
+    pill: 'Request archived',
+    date: '5d ago',
     group: 'OLDER',
-    reqNo: 'ICR-2026-0161',
+    reqNo: 'ICR-2026-0159',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    triggeredBy: 'Chua Wira Dirgantara'
+    archivedBy: 'Chua Wira Dirgantara'
   },
   {
-    kind: 'override',
-    pill: 'Approval overridden (System Admin)',
-    date: '09 Dec 2026',
+    kind: 'archived',
+    pill: 'Request archived',
+    date: '5d ago',
     group: 'OLDER',
-    reqNo: 'ICR-2026-0161',
+    reqNo: 'ICR-2026-0156',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    overriddenBy: 'Chua Wira Dirgantara · "d"'
+    archivedBy: 'Chua Wira Dirgantara'
   }
 ];
 
@@ -73,6 +69,8 @@ function ntfFilterCount(f) { return NTF_FILTER_CATS.reduce((n, c) => n + (f[c] ?
 function ntfFilterOpts(cat) {
   if (cat === 'Notification type') {
     return [
+      ['restored', 'Request restored to the queue'],
+      ['archived', 'Request archived'],
       ['override', 'Approval overridden (System Admin)'],
       ['email', 'Email notification sent'],
       ['inapp', 'In-app notification sent'],
@@ -176,7 +174,7 @@ function ntfFiltered() {
     }
     if (ntfApplied['Series category'].length && (!n.seriesCat || !ntfApplied['Series category'].includes(n.seriesCat))) return false;
     if (q) {
-      const hay = [n.reqNo, n.site, n.series, n.requestor, n.triggeredBy, n.overriddenBy, n.type, n.to, n.pill].filter(Boolean).join(' ').toLowerCase();
+      const hay = [n.reqNo, n.site, n.series, n.requestor, n.restoredBy, n.archivedBy, n.triggeredBy, n.overriddenBy, n.type, n.to, n.pill].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -192,7 +190,10 @@ function ntfFeedHTML() {
   return Object.keys(groups).map(g =>
     '<div class="ntf-grp">' + esc(g) + '</div>' +
     groups[g].map(n => {
-      const pillCls = n.kind === 'override' ? 'ntf-pill-override' : (n.kind === 'inapp' ? 'ntf-pill-inapp' : 'ntf-pill-email');
+      const pillCls = n.kind === 'restored' ? 'ntf-pill-restored'
+        : (n.kind === 'archived' ? 'ntf-pill-archived'
+          : (n.kind === 'override' ? 'ntf-pill-override'
+            : (n.kind === 'inapp' ? 'ntf-pill-inapp' : 'ntf-pill-email')));
       return '<div class="ntf-card" onclick="closeNotif();go(\'my\')">' +
         '<div class="ntf-card-top">' +
           '<span class="badge ' + pillCls + '">' + esc(n.pill) + '</span>' +
@@ -203,6 +204,8 @@ function ntfFeedHTML() {
         '<div class="ntf-series">' + esc(n.series) + '</div>' +
         '<div class="ntf-meta">' +
           '<div>Requestor: ' + esc(n.requestor) + '</div>' +
+          (n.restoredBy ? '<div>Restored by: ' + esc(n.restoredBy) + '</div>' : '') +
+          (n.archivedBy ? '<div>Archived by: ' + esc(n.archivedBy) + '</div>' : '') +
           (n.triggeredBy ? '<div>Triggered by: ' + esc(n.triggeredBy) + '</div>' : '') +
           (n.overriddenBy ? '<div>Overridden by: ' + esc(n.overriddenBy) + '</div>' : '') +
           (n.type ? '<div>Type: ' + esc(n.type) + '</div>' : '') +
@@ -238,17 +241,17 @@ function renderNotif() {
   p.innerHTML =
     '<div class="ntf-head">' +
       '<div><div class="ntf-title">Notifications</div><div class="ntf-sub">Activity on requests relevant to you — most recent first.</div></div>' +
-      '<button type="button" class="icon-btn" title="Close" aria-label="Close notifications" onclick="closeNotif()">' + ic('x', 16) + '</button>' +
+      '<button type="button" class="icon-btn ntf-close-btn" title="Close" aria-label="Close notifications" onclick="closeNotif()">' + ic('x', 15) + '</button>' +
     '</div>' +
     '<div class="ntf-tools">' +
-      '<div class="fb-search ntf-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search request no, requestor, site, series…" value="' + esc(ntfQ) + '" aria-label="Search notifications" oninput="ntfQ=this.value;renderNotifFeed()"></div>' +
-      '<div class="ntf-fbar">' +
-        '<div style="position:relative">' +
+      '<div class="ntf-search-row">' +
+        '<div class="fb-search ntf-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search request no, requestor, site, series…" value="' + esc(ntfQ) + '" aria-label="Search notifications" oninput="ntfQ=this.value;renderNotifFeed()"></div>' +
+        '<div style="position:relative;flex-shrink:0">' +
           fpBtnHTML({ id: 'ntfFilterBtn', count: ntfFilterCount(ntfApplied), onclick: 'toggleNtfFilter(event)', label: 'Filter notifications' }) +
           '<div class="fp-pop ntf-fp-pop" id="ntfFilterPop" role="dialog" onclick="event.stopPropagation()" aria-label="Filter notifications"></div>' +
         '</div>' +
-        '<span class="ntf-cnt" id="ntfCount">' + shown.length + ' of ' + all.length + '</span>' +
       '</div>' +
+      '<div class="ntf-fbar"><span class="ntf-cnt" id="ntfCount">' + shown.length + ' of ' + all.length + '</span></div>' +
     '</div>' +
     '<div class="ntf-feed" id="ntfFeed">' + ntfFeedHTML() + '</div>';
   renderNtfFilterPop();
