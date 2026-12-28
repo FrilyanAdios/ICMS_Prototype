@@ -7,7 +7,7 @@ const guideReviewOpen = new Set();
 const GUIDE_S2_SUBS = ['s2-bulk', 's2-nonbulk', 's2-approval'];
 
 function guideStateKey() {
-  return 'icms.guide.v1.' + (typeof ROLE !== 'undefined' ? ROLE : 'default');
+  return 'icms.guide.v2.' + (typeof ROLE !== 'undefined' ? ROLE : 'default');
 }
 
 function guideLoadState() {
@@ -78,9 +78,9 @@ function guideCallout(html) {
   return '<div class="guide-callout">' + ic('bulb', 16) + '<div>' + html + '</div></div>';
 }
 
-function guideActionBtn(page, label, iconName) {
+function guideActionBtn(page, label, iconName, taskId) {
   if (typeof canAccessPage === 'function' && !canAccessPage(page)) return '';
-  return '<button type="button" class="btn btn-sm btn-primary" onclick="guideExplore(\'' + esc(page) + '\')">' +
+  return '<button type="button" class="btn btn-sm btn-primary" onclick="guideExplore(\'' + esc(page) + '\',\'' + esc(taskId || '') + '\')">' +
     ic(iconName || 'aright', 14) + '<span>' + esc(label) + '</span>' +
     '</button>';
 }
@@ -140,7 +140,7 @@ function guideSimDropdown(getBlk, pickIndex, afterPick) {
       const opts = [...dpop.querySelectorAll('.dsel-opt')];
       if (!opts.length) return;
       let step = 0;
-      const totalSteps = Math.min(opts.length, 4);
+      const totalSteps = Math.min(opts.length, 3);
       const hlNext = () => {
         opts.forEach(o => o.classList.remove('hl', 'guide-sim-hl'));
         const cur = opts[step % opts.length];
@@ -150,7 +150,7 @@ function guideSimDropdown(getBlk, pickIndex, afterPick) {
         }
         step++;
         if (step <= totalSteps) {
-          guideTourAddTimer(hlNext, 750);
+          guideTourAddTimer(hlNext, 1100);
         } else {
           const targetOpt = opts[Math.min(pickIndex || 0, opts.length - 1)];
           if (targetOpt) {
@@ -166,14 +166,14 @@ function guideSimDropdown(getBlk, pickIndex, afterPick) {
                   guidePositionSpotAndPop(bAfter);
                 }
                 if (typeof afterPick === 'function') afterPick();
-              }, 160);
-            }, 550);
+              }, 200);
+            }, 850);
           }
         }
       };
       hlNext();
-    }, 100);
-  }, 650);
+    }, 120);
+  }, 900);
 }
 
 function guideSimRefPane(onDone) {
@@ -264,50 +264,53 @@ function guideSimRefPane(onDone) {
   }
 }
 
-function guideSimModalSections(paneSel) {
+function guideSimModalSectionsOnce(paneSel) {
   const pane = document.querySelector(paneSel);
   if (!pane) return;
-  const getSecs = () => [...pane.querySelectorAll('.fsec')].filter(s => s.getBoundingClientRect().height > 0);
-  if (!getSecs().length) return;
+  const secs = [...pane.querySelectorAll('.fsec')].filter(s => s.getBoundingClientRect().height > 0);
+  if (!secs.length) return;
   let idx = 0;
 
-  const runNext = () => {
+  const openFirstRef = () => {
     if (!document.body.classList.contains('is-guide-tour')) return;
-    const secs = getSecs();
-    if (!secs.length) return;
-    const cur = secs[idx % secs.length];
-    idx = (idx + 1) % secs.length;
-
     secs.forEach(s => s.classList.remove('guide-sim-hl'));
-    pane.querySelectorAll('.inline-ref-btn, .series-ref-btn').forEach(b => b.classList.remove('guide-sim-hl'));
-    cur.classList.add('guide-sim-hl');
-    cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
-    const refBtn = cur.querySelector('.inline-ref-btn');
-    if (refBtn && refBtn.offsetParent !== null) {
+    pane.scrollTo({ top: 0, behavior: 'smooth' });
+    guideTourAddTimer(() => {
+      if (!document.body.classList.contains('is-guide-tour')) return;
+      const refBtn = pane.querySelector('.inline-ref-btn');
+      if (!refBtn || refBtn.offsetParent === null) return;
+      refBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      refBtn.classList.add('guide-sim-hl');
       guideTourAddTimer(() => {
         if (!document.body.classList.contains('is-guide-tour')) return;
-        refBtn.classList.add('guide-sim-hl');
+        refBtn.click();
         guideTourAddTimer(() => {
           if (!document.body.classList.contains('is-guide-tour')) return;
-          refBtn.click();
-          guideTourAddTimer(() => {
+          guideSimRefPane(() => {
             if (!document.body.classList.contains('is-guide-tour')) return;
-            guideSimRefPane(() => {
-              if (!document.body.classList.contains('is-guide-tour')) return;
-              if (typeof closeSideRef === 'function') closeSideRef();
-              refBtn.classList.remove('guide-sim-hl');
-              guideTourAddTimer(runNext, 800);
-            });
-          }, 500);
-        }, 700);
-      }, 950);
-    } else {
-      guideTourAddTimer(runNext, 1850);
-    }
+            const togBtn = document.getElementById('refToggleFormBtn');
+            if (togBtn) togBtn.classList.add('guide-sim-hl');
+          });
+        }, 550);
+      }, 750);
+    }, 650);
   };
 
-  runNext();
+  const stepSec = () => {
+    if (!document.body.classList.contains('is-guide-tour')) return;
+    secs.forEach(s => s.classList.remove('guide-sim-hl'));
+    const cur = secs[idx];
+    if (!cur) {
+      openFirstRef();
+      return;
+    }
+    cur.classList.add('guide-sim-hl');
+    cur.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    idx++;
+    guideTourAddTimer(stepSec, 950);
+  };
+
+  stepSec();
 }
 
 function guideFindBlock(keyword) {
@@ -340,7 +343,7 @@ function guideSimPulseSeq(selector, intervalMs) {
       i++;
     };
     step();
-    if (els.length > 1) guideTourAddTimer(step, intervalMs || 1050, true);
+    if (els.length > 1) guideTourAddTimer(step, intervalMs || 1700, true);
   };
   run();
 }
@@ -355,7 +358,7 @@ function guideSimSwitchTabs(selector, intervalMs) {
     i++;
   };
   step();
-  guideTourAddTimer(step, intervalMs || 1350, true);
+  guideTourAddTimer(step, intervalMs || 2000, true);
   return () => {
     tabs.forEach(t => t.classList.remove('guide-sim-tab'));
   };
@@ -371,7 +374,7 @@ function guideSimFilterCats(popId) {
     cats[i % cats.length].click();
     i++;
   };
-  guideTourAddTimer(step, 1050, true);
+  guideTourAddTimer(step, 2000, true);
 }
 
 function guidePickSampleQuery(fallback) {
@@ -383,10 +386,10 @@ function guidePickSampleQuery(fallback) {
   return fallback;
 }
 
-function guideSimSearch(inputSel, fallbackText) {
+function guideSimSearch(inputSel, fallbackText, forceFallback) {
   const inp = document.querySelector(inputSel);
   if (!inp) return null;
-  const sampleText = guidePickSampleQuery(fallbackText);
+  const sampleText = forceFallback ? fallbackText : guidePickSampleQuery(fallbackText);
   const orig = inp.value;
   let idx = 0;
   const typeNext = () => {
@@ -394,13 +397,13 @@ function guideSimSearch(inputSel, fallbackText) {
     if (idx <= sampleText.length) {
       inp.value = sampleText.slice(0, idx);
       inp.dispatchEvent(new Event('input', { bubbles: true }));
-    } else if (idx > sampleText.length + 5) {
+    } else if (idx > sampleText.length + 10) {
       idx = 0;
       inp.value = '';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     }
   };
-  guideTourAddTimer(typeNext, 240, true);
+  guideTourAddTimer(typeNext, 280, true);
   return () => {
     if (inp.value !== orig) {
       inp.value = orig;
@@ -421,7 +424,7 @@ function guidePositionSpotAndPop(target, extraEl) {
   if (rect.width === 0 && rect.height === 0) return;
 
   let sLeft = rect.left, sTop = rect.top, sRight = rect.right, sBottom = rect.bottom;
-  if (extraEl && extraEl.isConnected && extraEl.offsetParent !== null) {
+  if (extraEl && extraEl.isConnected) {
     const pr = extraEl.getBoundingClientRect();
     if (pr.width > 0 && pr.height > 0) {
       sLeft = Math.min(sLeft, pr.left);
@@ -473,15 +476,15 @@ function guidePositionSpotAndPop(target, extraEl) {
     const roomRight = window.innerWidth - sr.right - sideSafe;
     const roomLeft = sr.left - sideSafe;
     const roomTop = sr.top - topSafe;
-    if (roomRight >= pw * 0.6) {
-      left = window.innerWidth - pw - sideSafe;
-      top = Math.max(topSafe, Math.min(maxBottom - ph, sr.top));
-    } else if (roomLeft >= pw * 0.6) {
+    if (roomLeft >= pw * 0.55) {
       left = sideSafe;
-      top = Math.max(topSafe, Math.min(maxBottom - ph, sr.top));
+      top = Math.max(topSafe, Math.min(maxBottom - ph, sr.top + 72));
     } else if (roomTop >= ph * 0.6) {
       top = topSafe;
-      left = Math.max(sideSafe, window.innerWidth - pw - sideSafe);
+      left = sideSafe;
+    } else if (roomRight >= pw * 0.6) {
+      left = window.innerWidth - pw - sideSafe;
+      top = Math.max(topSafe, maxBottom - ph);
     } else {
       top = Math.max(topSafe, maxBottom - ph);
       left = sideSafe;
@@ -516,7 +519,7 @@ function guideFocusAndTrack(target, extraEl) {
   const start = performance.now();
   const tick = (now) => {
     if (!document.body.classList.contains('is-guide-tour')) return;
-    guidePositionSpotAndPop(target, extraEl);
+    guideRepositionActive();
     if (now - start < 460) {
       guideTourRaf = requestAnimationFrame(tick);
     } else {
@@ -533,7 +536,7 @@ const GUIDE_FEATURE_TOURS = {
       simLabel: 'Switching views live',
       title: 'View Switcher',
       body: 'Switch between ICMS item codes, Business Central (BC) synced items, and ICMS ↔ BC comparison.',
-      onEnter: function () { this._restore = guideSimSwitchTabs('.p3-sumtabs button, .p3-sumtabs [role="radio"]', 1350); },
+      onEnter: function () { this._restore = guideSimSwitchTabs('.p3-sumtabs button, .p3-sumtabs [role="radio"]', 2000); },
       onLeave: function () { if (this._restore) { this._restore(); this._restore = null; } }
     },
     {
@@ -554,6 +557,7 @@ const GUIDE_FEATURE_TOURS = {
     {
       sel: '#p3SumFilterBtn',
       popSel: '#p3SumFilterPop',
+      softSpot: true,
       simLabel: 'Stepping through filter categories',
       title: 'Filter Items',
       body: 'Watch the filter categories cycle automatically (Type → Series Category → Site → Sellable → Requestor) — click Apply when ready.',
@@ -569,6 +573,7 @@ const GUIDE_FEATURE_TOURS = {
     },
     {
       sel: '#tbRegister',
+      softSpot: true,
       simLabel: 'Simulating Select to register',
       title: 'Select to Register',
       body: '1) Click Select to register → 2) Check the item rows you want → 3) Click Register (or Cancel to exit).',
@@ -578,31 +583,37 @@ const GUIDE_FEATURE_TOURS = {
         if (btn) btn.classList.add('guide-sim-hl');
 
         guideTourAddTimer(() => {
+          if (!document.body.classList.contains('is-guide-tour')) return;
           if (btn) btn.classList.remove('guide-sim-hl');
           if (typeof p3SumStartSelect === 'function') p3SumStartSelect();
           const tbl = document.querySelector('#view .p3-sum-tbl, #view .reg-frame');
-          if (tbl) guidePositionSpotAndPop(tbl);
+          if (tbl) guideFocusAndTrack(tbl);
 
           const cbs = [...document.querySelectorAll('#view .p3-sum-tbl tbody input[type="checkbox"]:not(:disabled)')].slice(0, 2);
           cbs.forEach((cb, idx) => {
             guideTourAddTimer(() => {
+              if (!document.body.classList.contains('is-guide-tour')) return;
               cb.classList.add('guide-sim-hl');
               if (!cb.checked) cb.click();
-            }, 250 + idx * 400);
+            }, 550 + idx * 750);
           });
 
           guideTourAddTimer(() => {
+            if (!document.body.classList.contains('is-guide-tour')) return;
             document.querySelectorAll('.guide-sim-hl').forEach(el => el.classList.remove('guide-sim-hl'));
             const bar = document.querySelector('#p3SumSelBar .qsel-bar') || document.getElementById('p3SumSelBar');
             if (bar && bar.getBoundingClientRect().height > 0) {
-              guidePositionSpotAndPop(bar);
+              guideFocusAndTrack(bar);
               const cancelBtn = document.getElementById('p3CancelSel');
               const regBtn = document.getElementById('p3TakeGo');
               if (cancelBtn) cancelBtn.classList.add('guide-sim-hl');
-              if (regBtn) guideTourAddTimer(() => regBtn.classList.add('guide-sim-hl'), 320);
+              if (regBtn) guideTourAddTimer(() => {
+                if (!document.body.classList.contains('is-guide-tour')) return;
+                regBtn.classList.add('guide-sim-hl');
+              }, 700);
             }
-          }, 1150);
-        }, 850);
+          }, 2200);
+        }, 1000);
       },
       onLeave: () => {
         if (typeof p3SumCancelSelect === 'function' && typeof p3SumSelMode !== 'undefined' && p3SumSelMode) p3SumCancelSelect();
@@ -610,23 +621,46 @@ const GUIDE_FEATURE_TOURS = {
     },
     {
       sel: '#view .reg-frame, #view table',
+      softSpot: true,
       simLabel: 'Previewing item details',
       title: 'Item Code Table',
-      body: 'Each row is interactive — watch how clicking an item code opens its full details.',
+      body: 'Each row is interactive — clicking an item code opens its full details modal.',
       onEnter: () => {
-        const rows = [...document.querySelectorAll('#view tbody tr')];
+        const rows = [...document.querySelectorAll('#view tbody tr[data-p3viewrow], #view tbody tr')];
         if (!rows.length) return;
-        rows[0].classList.add('guide-sim-hl');
-        guideTourAddTimer(() => {
-          const clickTarget = rows[0].querySelector('a, button, td') || rows[0];
-          clickTarget.click();
-          guideTourAddTimer(() => {
-            const modal = document.querySelector('#overlay.open .modal, #overlay .modal');
-            if (modal && modal.getBoundingClientRect().height > 0) {
-              guidePositionSpotAndPop(modal);
-            }
-          }, 80);
-        }, 750);
+        let idx = 0;
+        const pickIdx = Math.min(1, rows.length - 1);
+        const stepRow = () => {
+          if (!document.body.classList.contains('is-guide-tour')) return;
+          rows.forEach(r => r.classList.remove('guide-sim-hl'));
+          const cur = rows[idx];
+          if (!cur) return;
+          cur.classList.add('guide-sim-hl');
+          if (idx < pickIdx) {
+            idx++;
+            guideTourAddTimer(stepRow, 950);
+          } else {
+            guideTourAddTimer(() => {
+              if (!document.body.classList.contains('is-guide-tour')) return;
+              rows.forEach(r => r.classList.remove('guide-sim-hl'));
+              const code = (cur.dataset && (cur.dataset.p3viewrow || cur.dataset.p3sumrow))
+                || (cur.querySelector('td') && cur.querySelector('td').textContent.trim());
+              if (code && typeof p3OpenItemDetails === 'function') {
+                p3OpenItemDetails(code);
+              } else {
+                cur.click();
+              }
+              requestAnimationFrame(() => {
+                if (!document.body.classList.contains('is-guide-tour')) return;
+                const modal = document.querySelector('#overlay.open .modal, #overlay .modal');
+                if (modal && modal.getBoundingClientRect().height > 0) {
+                  guideFocusAndTrack(modal);
+                }
+              });
+            }, 950);
+          }
+        };
+        stepRow();
       },
       onLeave: () => {
         if (typeof closeModal === 'function') closeModal();
@@ -637,7 +671,7 @@ const GUIDE_FEATURE_TOURS = {
       simLabel: 'Highlighting page controls',
       title: 'Pagination & Total',
       body: 'Change rows per page, jump between pages, or type a page number directly.',
-      onEnter: () => guideSimPulseSeq('#view .reg-foot select, #view .reg-foot button, #view .reg-foot input', 750)
+      onEnter: () => guideSimPulseSeq('#view .reg-foot select, #view .reg-foot button, #view .reg-foot input', 1400)
     }
   ],
   new: [
@@ -723,7 +757,8 @@ const GUIDE_FEATURE_TOURS = {
         guideEnsureSiteAndType();
         const blk = guideFindBlock('Request header');
         if (blk) {
-          guideSimPulseSeq('#view .block input:not([disabled]), #view .block textarea', 850);
+          const inp = blk.querySelector('textarea, input:not([disabled])');
+          if (inp) inp.classList.add('guide-sim-hl');
           guideFocusAndTrack(blk);
         }
       }
@@ -748,7 +783,7 @@ const GUIDE_FEATURE_TOURS = {
       softSpot: true,
       simLabel: 'Selecting Series category & sections',
       title: '8. Series Category, Sections & See Reference',
-      bodyHtml: 'Pick <b>Series category <span class="req">*</span></b> first to reveal the item form. Fill all mandatory fields (<span class="req"><b>*</b></span>) in each section. Click <b>See Reference</b> to search reference codes, view valid rows, expand, or hide the form — then click <b>Add Line</b>.',
+      bodyHtml: 'Pick <b>Series category <span class="req">*</span></b> first to reveal all item sections. Fill mandatory fields (<span class="req"><b>*</b></span>), then click <b>See Reference</b> to search valid codes, use <b>Expand</b> (top-right) to widen the table, or <b>◀</b> (left handle) to hide/show the form.',
       onEnter: () => {
         guideEnsureSiteAndType();
         if (typeof openLineForm === 'function' && typeof reqTypes !== 'undefined' && reqTypes.length) {
@@ -764,11 +799,11 @@ const GUIDE_FEATURE_TOURS = {
               const mNow = document.querySelector('#overlay.open .modal, #overlay .modal');
               if (mNow) guideFocusAndTrack(mNow);
               guideTourAddTimer(() => {
-                guideSimModalSections('#lineFormPane');
-              }, 700);
+                guideSimModalSectionsOnce('#lineFormPane');
+              }, 800);
             });
           } else {
-            guideSimModalSections('#lineFormPane');
+            guideSimModalSectionsOnce('#lineFormPane');
           }
         }, 220);
       },
@@ -836,10 +871,63 @@ const GUIDE_FEATURE_TOURS = {
     },
     {
       sel: '#myTableWrap',
-      simLabel: 'Highlighting request rows',
-      title: '3. My Requests Table',
-      body: 'Each row shows request no., date, site, type, item count, and current status.',
-      onEnter: () => guideSimPulseSeq('#myTableWrap tbody tr', 1050)
+      softSpot: true,
+      simLabel: 'Highlighting rows & opening detail',
+      title: '3. My Requests Table & Detail',
+      bodyHtml: 'Each row shows request no., date, site, type, item count, and status. Clicking any row opens its full <b>Request Detail</b> (Item details, Comments, Approval, Activity log).',
+      onEnter: () => {
+        const rows = [...document.querySelectorAll('#myTableWrap tbody tr')];
+        if (!rows.length) return;
+        let idx = 0;
+        const pickIdx = Math.min(1, rows.length - 1);
+        const stepRow = () => {
+          if (!document.body.classList.contains('is-guide-tour')) return;
+          rows.forEach(r => r.classList.remove('guide-sim-hl'));
+          const cur = rows[idx];
+          if (!cur) return;
+          cur.classList.add('guide-sim-hl');
+          if (idx < pickIdx) {
+            idx++;
+            guideTourAddTimer(stepRow, 950);
+          } else {
+            guideTourAddTimer(() => {
+              if (!document.body.classList.contains('is-guide-tour')) return;
+              cur.click();
+              guideTourAddTimer(() => {
+                if (!document.body.classList.contains('is-guide-tour')) return;
+                const viewEl = document.getElementById('view');
+                if (viewEl) guideFocusAndTrack(viewEl);
+                const blocks = [...document.querySelectorAll('#view .block')].filter(b => b.getBoundingClientRect().height > 0);
+                if (!blocks.length) return;
+                let bIdx = 0;
+                const stepBlock = () => {
+                  if (!document.body.classList.contains('is-guide-tour')) return;
+                  blocks.forEach(b => b.classList.remove('guide-sim-hl'));
+                  if (bIdx < blocks.length) {
+                    const b = blocks[bIdx];
+                    b.classList.add('guide-sim-hl');
+                    b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    bIdx++;
+                    guideTourAddTimer(stepBlock, 1100);
+                  } else {
+                    const contentEl = document.querySelector('.content');
+                    if (contentEl) contentEl.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                };
+                stepBlock();
+              }, 220);
+            }, 950);
+          }
+        };
+        stepRow();
+      },
+      onLeave: () => {
+        const tb = document.querySelector('.topbar');
+        if (tb) tb.classList.remove('is-detail');
+        const pTitle = document.getElementById('pageTitle');
+        if (pTitle) pTitle.textContent = 'My Requests';
+        if (typeof renderMy === 'function') renderMy();
+      }
     },
     {
       resolveTarget: () => document.querySelector('#myTableWrap tbody tr:first-child button[aria-haspopup="menu"]') || document.getElementById('myTableWrap'),
@@ -864,61 +952,33 @@ const GUIDE_FEATURE_TOURS = {
             const stepItem = () => {
               if (!document.body.classList.contains('is-guide-tour') || !document.getElementById('myFloatMenu')) return;
               items.forEach(it => it.classList.remove('guide-sim-hl'));
-              items[idx % items.length].classList.add('guide-sim-hl');
+              items[idx].classList.add('guide-sim-hl');
               idx++;
+              if (idx < items.length) {
+                guideTourAddTimer(stepItem, 1100);
+              } else {
+                guideTourAddTimer(() => {
+                  if (!document.body.classList.contains('is-guide-tour') || !document.getElementById('myFloatMenu')) return;
+                  items.forEach(it => it.classList.remove('guide-sim-hl'));
+                  items[0].classList.add('guide-sim-hl');
+                }, 850);
+              }
             };
             stepItem();
-            if (items.length > 1) guideTourAddTimer(stepItem, 950, true);
-          }, 80);
-        }, 650);
+          }, 120);
+        }, 750);
       },
       onLeave: () => {
         if (typeof closeMyMenu === 'function') closeMyMenu();
       }
     },
     {
-      resolveTarget: () => document.querySelector('#view .block') || document.getElementById('view'),
-      always: true,
-      softSpot: true,
-      simLabel: 'Inspecting Request Detail',
-      title: '5. Request Detail View',
-      bodyHtml: 'Click any row to open its full <b>Request Detail</b> — inspect <b>Item details</b>, post <b>Comments</b>, track the <b>Approval hierarchy</b>, and view the <b>Activity log</b>.',
-      onEnter: () => {
-        if (typeof MY_REQUESTS !== 'undefined' && MY_REQUESTS.length && typeof viewMy === 'function') {
-          let idx = MY_REQUESTS.findIndex(r => r && r.status !== 'draft');
-          if (idx < 0) idx = 0;
-          viewMy(idx);
-        }
-        guideTourAddTimer(() => {
-          if (!document.body.classList.contains('is-guide-tour')) return;
-          const blocks = [...document.querySelectorAll('#view .block')].filter(b => b.getBoundingClientRect().height > 0);
-          if (!blocks.length) return;
-          let i = 0;
-          const stepSec = () => {
-            if (!document.body.classList.contains('is-guide-tour')) return;
-            blocks.forEach(b => b.classList.remove('guide-sim-hl'));
-            const cur = blocks[i % blocks.length];
-            if (cur) {
-              cur.classList.add('guide-sim-hl');
-              guideFocusAndTrack(cur);
-            }
-            i++;
-          };
-          stepSec();
-          if (blocks.length > 1) guideTourAddTimer(stepSec, 1900, true);
-        }, 160);
-      },
-      onLeave: () => {
-        if (typeof renderMy === 'function') renderMy();
-      }
-    },
-    {
       resolveTarget: () => document.getElementById('myFoot'),
       always: true,
       simLabel: 'Highlighting page controls',
-      title: '6. Pagination',
+      title: '5. Pagination',
       body: 'Navigate between pages or change rows per page when you have many requests.',
-      onEnter: () => guideSimPulseSeq('#myFoot select, #myFoot button, #myFoot input', 950)
+      onEnter: () => guideSimPulseSeq('#myFoot select, #myFoot button, #myFoot input', 1400)
     }
   ],
   pending: [
@@ -1011,7 +1071,7 @@ const GUIDE_FEATURE_TOURS = {
       onEnter: function () {
         const p = document.getElementById('notifPanel');
         if (p && !p.classList.contains('open') && typeof toggleNotif === 'function') toggleNotif();
-        this._restore = guideSimSearch('#notifPanel .ntf-search input', '0159');
+        this._restore = guideSimSearch('#notifPanel .ntf-search input', '0159', true);
       },
       onLeave: function () {
         if (this._restore) { this._restore(); this._restore = null; }
@@ -1047,7 +1107,7 @@ const GUIDE_FEATURE_TOURS = {
       onEnter: () => {
         const p = document.getElementById('notifPanel');
         if (p && !p.classList.contains('open') && typeof toggleNotif === 'function') toggleNotif();
-        guideSimPulseSeq('#notifPanel .ntf-card', 1050);
+        guideSimPulseSeq('#notifPanel .ntf-card', 1700);
       }
     },
     {
@@ -1065,10 +1125,33 @@ const GUIDE_FEATURE_TOURS = {
   ]
 };
 
-function guideExplore(page) {
+function guideExplore(page, taskId) {
+  if (taskId && typeof guideMarkViewed === 'function') {
+    guideMarkViewed([taskId]);
+  }
   guideReturnStep = guideStep;
   go(page);
   requestAnimationFrame(() => setTimeout(() => guideStartTour(page), 140));
+}
+
+function guideTourKeydown(e) {
+  if (!document.body.classList.contains('is-guide-tour')) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    guideEndTour();
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+  if (e.key === '>' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    if (guideTourIdx >= guideTourStops.length - 1) guideReturnToGuide();
+    else guideNextTourStep();
+  } else if (e.key === '<' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    guidePrevTourStep();
+  }
 }
 
 function guideStartTour(page) {
@@ -1082,6 +1165,7 @@ function guideStartTour(page) {
   if (!guideTourStops.length) return;
   document.body.classList.add('is-guide-tour');
   window.addEventListener('resize', guideRepositionActive);
+  window.addEventListener('keydown', guideTourKeydown, true);
   const contentEl = document.querySelector('.content');
   if (contentEl) contentEl.addEventListener('scroll', guideRepositionActive, { passive: true });
   guideTourIdx = 0;
@@ -1118,7 +1202,7 @@ function guideShowTourStep() {
     '<div class="guide-tour-hd">' +
     '<span class="guide-tour-step">' + (guideTourIdx + 1) + ' / ' + guideTourStops.length + '</span>' +
     (stop.simLabel ? '<span class="guide-tour-live"><i></i>' + esc(stop.simLabel) + '</span>' : '') +
-    '<button type="button" class="guide-tour-x" aria-label="Close tour" onclick="guideEndTour()">' + ic('x', 13) + '</button>' +
+    '<button type="button" class="guide-tour-x" aria-label="Close tour" title="Close (Esc)" onclick="guideEndTour()">' + ic('x', 13) + '</button>' +
     '</div>' +
     '<div class="guide-tour-t">' + esc(stop.title) + '</div>' +
     (stop.viz ? '<div class="guide-tour-viz">' + stop.viz + '</div>' : '') +
@@ -1126,10 +1210,10 @@ function guideShowTourStep() {
     '<div class="guide-tour-ft">' +
     '<button type="button" class="guide-tour-skip" onclick="guideEndTour()">Skip tips</button>' +
     '<div class="guide-tour-btns">' +
-    (!isFirst ? '<button type="button" class="btn btn-sm" onclick="guidePrevTourStep()">' + ic('cleft', 13) + '<span>Prev</span></button>' : '') +
+    (!isFirst ? '<button type="button" class="btn btn-sm" title="Prev (&lt;)" onclick="guidePrevTourStep()">' + ic('cleft', 13) + '<span>Prev</span></button>' : '') +
     (isLast
-      ? '<button type="button" class="btn btn-sm btn-primary" onclick="guideReturnToGuide()">' + ic('cleft', 13) + '<span>Back to Guide</span></button>'
-      : '<button type="button" class="btn btn-sm btn-primary" onclick="guideNextTourStep()"><span>Next</span>' + ic('aright', 13) + '</button>') +
+      ? '<button type="button" class="btn btn-sm btn-primary" title="End Tutorial (&gt;)" onclick="guideReturnToGuide()">' + ic('check', 13) + '<span>End Tutorial</span></button>'
+      : '<button type="button" class="btn btn-sm btn-primary" title="Next (&gt;)" onclick="guideNextTourStep()"><span>Next</span>' + ic('aright', 13) + '</button>') +
     '</div>' +
     '</div>';
   document.body.appendChild(pop);
@@ -1163,6 +1247,7 @@ function guideEndTour() {
   guideTourTarget = null;
   guideTourExtra = null;
   window.removeEventListener('resize', guideRepositionActive);
+  window.removeEventListener('keydown', guideTourKeydown, true);
   const contentEl = document.querySelector('.content');
   if (contentEl) contentEl.removeEventListener('scroll', guideRepositionActive);
   document.body.classList.remove('is-guide-tour');
@@ -1208,7 +1293,7 @@ function guideSyncReturnBar(page) {
   bar.innerHTML =
     '<button type="button" class="guide-ret-btn" onclick="guideReturnToGuide()">' +
     ic('cleft', 14) +
-    '<span>Back to Guide</span>' +
+    '<span>End Tutorial</span>' +
     '<span class="guide-ret-step">' + esc(stepLabel) + '</span>' +
     '</button>' +
     '<button type="button" class="guide-ret-close" aria-label="Dismiss" onclick="guideDismissReturn()">' + ic('x', 13) + '</button>';
@@ -1336,7 +1421,7 @@ const GUIDE_STEPS = [
           'If the item exists, reuse its code. If not, click <b>New Request</b>.'
         ]),
         outcome: 'You either locate and reuse the existing Item Code, or confirm no code exists and proceed to <b>New Request</b>.',
-        actionHTML: guideActionBtn('summary', 'Open Item Code Summary', 'barcode'),
+        actionHTML: guideActionBtn('summary', 'Start Interactive Tutorial: Item Code Summary', 'play', 's1-check'),
         videoSrc: 'assets/videos/guide/1-check-the-item-already-has-a-code.mp4',
         videoLabel: 'Check if the item already has a code'
       },
@@ -1367,7 +1452,7 @@ const GUIDE_STEPS = [
         objective: 'Select the target manufacturing or operational site where the item will be used.',
         textHTML: '<p class="guide-p">Under <b>Site</b>, pick the site the item is for.</p>',
         outcome: 'The target <b>Site</b> is selected on the New Request form, scoping series and approval routing.',
-        actionHTML: guideActionBtn('new', 'Go to New Request', 'pluscircle'),
+        actionHTML: guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'play', 's2-site'),
         videoSrc: 'assets/videos/guide/2-submit-new-request-choose-site.mp4',
         videoLabel: 'Choose Site'
       },
@@ -1387,7 +1472,6 @@ const GUIDE_STEPS = [
         textHTML: '<p class="guide-p">Add a line for each item, then click <b>Submit request</b>.</p>',
         calloutHTML: guideCallout('Once you\'ve chosen a type and added a line, your request saves itself as a draft. Look for <b>Draft saved</b> at the bottom of the form, and finish it later from <b>My Requests</b>.'),
         outcome: 'Your request is submitted into the workflow (or saved as a draft in <b>My Requests</b>).',
-        actionHTML: guideActionBtn('my', 'Open My Requests', 'file'),
         videoSrc: 'assets/videos/guide/2-save-as-draft.mp4',
         videoLabel: 'Repeat for each item, then click Submit request'
       }
@@ -1416,7 +1500,7 @@ const GUIDE_STEPS = [
           '<tr><td>' + guideBadge('approved', 'Created in BC', true) + '</td><td>BOM team has updated the item code in Business Central (BC)</td></tr>' +
           '</tbody></table></div>',
         outcome: 'You can identify whether each request is a Draft, Pending Approval, Revision Required, Item Code Generated, or Created in BC.',
-        actionHTML: guideActionBtn('my', 'Open My Requests', 'file'),
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'play', 's3-table'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-my-request-table.mp4',
         videoLabel: 'My Requests table'
       },
@@ -1519,7 +1603,7 @@ const GUIDE_STEPS = [
           'Click any notification to jump directly to the related request.'
         ]),
         outcome: 'You can review recent alerts and jump directly to the related request in one click.',
-        actionHTML: guideActionBtn('notif', 'View Notifications', 'bell'),
+        actionHTML: guideActionBtn('notif', 'Start Interactive Tutorial: Notifications', 'play', 's4-notif'),
         videoSrc: 'assets/videos/guide/additional-check-notif.mp4',
         videoLabel: 'Check notifications for updates'
       }
@@ -1542,7 +1626,7 @@ const GUIDE_REVIEW = [
     ]),
     calloutHTML: guideCallout('An item that fails the checks is never written to Business Central, and items already created are skipped, so retrying is safe. The button shows only for the person set up as Input in BC for that series and site.'),
     outcome: 'Validated items are created in Business Central, status updates to <b>Created in BC</b>, and the requestor and site manager are notified.',
-    actionHTML: guideActionBtn('pending', 'Open Request Queue', 'clock')
+    actionHTML: guideActionBtn('pending', 'Start Interactive Tutorial: Request Queue', 'play')
   },
   {
     id: 'rev-arch',
@@ -1558,7 +1642,7 @@ const GUIDE_REVIEW = [
     ]),
     calloutHTML: guideCallout('You can\'t approve, return, edit or issue an archived request until you restore it. You can\'t archive a draft.'),
     outcome: 'Archived requests move to <b>Archive</b> and can be restored to resume at their exact previous state.',
-    actionHTML: guideActionBtn('archive', 'Open Archive', 'archive')
+    actionHTML: guideActionBtn('archive', 'Start Interactive Tutorial: Archive', 'play')
   }
 ];
 
@@ -1624,7 +1708,7 @@ function guideAccHTML(item, isOpen, fnName, st, idx) {
     if (isDone) {
       statusBadge = '<span class="badge b-approved no-dot guide-task-badge">' + ic('check', 11) + '<span>Done</span></span>';
     } else if (hasVid) {
-      statusBadge = '<span class="badge b-pending no-dot guide-task-badge"><span>Watch video</span></span>';
+      statusBadge = '<span class="badge b-pending no-dot guide-task-badge"><span>Video / Tutorial</span></span>';
     } else {
       statusBadge = '<span class="badge b-pending no-dot guide-task-badge"><span>Read</span></span>';
     }
@@ -1656,23 +1740,20 @@ function guideMainInnerHTML(cur, st) {
 
   let rightFoot = '';
   if (nextStep) {
-    const rem = prog.total - prog.done;
-    const hint = !st.completed && !stepDone
-      ? '<span class="guide-foot-hint" id="guideFootHint">' + rem + ' task' + (rem > 1 ? 's' : '') + ' remaining in this step</span>'
-      : '';
-    rightFoot = '<div class="guide-foot-right">' + hint +
-      '<button type="button" class="btn btn-md btn-primary" id="guideNextBtn"' + (!st.completed && !stepDone ? ' disabled' : '') + ' onclick="guideNextStep(' + nextStep.n + ')">Next: ' + esc(nextStep.short) + ' ' + ic('cright', 14) + '</button>' +
+    rightFoot = '<div class="guide-foot-right">' +
+      '<button type="button" class="btn btn-md btn-primary" id="guideNextBtn" onclick="guideNextStep(' + nextStep.n + ')">Next: ' + esc(nextStep.short) + ' ' + ic('cright', 14) + '</button>' +
       '</div>';
   } else if (!st.completed) {
-    const hint = !stepDone
-      ? '<span class="guide-foot-hint" id="guideFootHint">Watch the video above to unlock all guides</span>'
-      : '';
-    rightFoot = '<div class="guide-foot-right">' + hint +
-      '<button type="button" class="btn btn-md btn-primary" id="guideFinishBtn"' + (!stepDone ? ' disabled' : '') + ' onclick="completeGuide()">' + ic('check', 14) + ' Complete Guide</button>' +
+    rightFoot = '<div class="guide-foot-right">' +
+      '<button type="button" class="btn btn-md btn-primary" id="guideFinishBtn" onclick="completeGuide()">' + ic('check', 14) + ' Complete Guide</button>' +
       '</div>';
   } else {
     rightFoot = '<span></span>';
   }
+
+  const onboardNote = !st.completed
+    ? '<div class="guide-onboard-note">' + ic('bulb', 15) + '<div><b>How to use this Guide:</b> Read the tasks below, try <b>Start Interactive Tutorial</b> (videos are optional), and click <b>Next</b> whenever you\'re ready to continue.</div></div>'
+    : '';
 
   return '<div class="guide-main-hd">' +
     '<div class="guide-main-hd-txt"><h3>' + esc(cur.title) + '</h3>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
@@ -1682,6 +1763,7 @@ function guideMainInnerHTML(cur, st) {
     ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span></button>' +
     '</div>' +
     '</div>' +
+    onboardNote +
     '<div class="guide-acc-list">' +
     cur.tasks.map((t, idx) => guideAccHTML(t, guideOpen.has(t.id), 'toggleGuideTask', st, idx)).join('') +
     '</div>' +
@@ -1717,17 +1799,13 @@ function renderGuide() {
   const isReviewer = guideIsReviewerRole(curRole);
 
   const heroSub = st.completed
-    ? 'Follow the item code process from start to end. Pick a step to see its tasks, then open any task for the details.'
-    : 'First-time walkthrough: complete each step in order to unlock the next step. Once completed, all guides stay unlocked.';
+    ? 'Follow the item code process from start to end. Pick a step to see its tasks, or try the interactive tutorials inside.'
+    : 'Start with Step 1 below. In each task, watch the video or click Start Interactive Tutorial to unlock the next step.';
 
   const reviewSection = guideReviewSectionHTML(st, isReviewer);
   const mainSection = '<section class="guide-card guide-main" id="guideMainCard" role="tabpanel">' +
     guideMainInnerHTML(cur, st) +
     '</section>';
-
-  const heroAction = st.completed
-    ? '<div class="guide-hero-actions"><button type="button" class="btn btn-sm" onclick="resetGuideProgress()">' + ic('refresh', 13) + '<span>Replay guide</span></button></div>'
-    : '<div class="guide-hero-actions"><button type="button" class="btn btn-sm" onclick="skipGuideWalkthrough()">' + ic('aright', 13) + '<span>Skip walkthrough</span></button></div>';
 
   setView(
     '<div class="guide-wrap guide-enter">' +
@@ -1735,7 +1813,6 @@ function renderGuide() {
     '<div class="guide-hero-top">' +
     '<span class="guide-hero-ic">' + ic('book', 18) + '</span>' +
     '<div class="guide-hero-txt"><h2>How ICMS works</h2><p>' + heroSub + '</p></div>' +
-    heroAction +
     '</div>' +
     '<div class="guide-proc-lbl">' + ic('route', 14) + '<span>Item code process</span></div>' +
     '<div class="guide-steps" role="tablist" aria-label="Item code process steps">' +
@@ -1824,24 +1901,13 @@ function guideBindVideos() {
       if (dt > 0 && dt < 2.5) watched += dt;
       lastT = v.currentTime;
       const dur = v.duration || 0;
-      if (dur > 0 && watched >= dur * 0.85) {
+      if (watched >= 3 || (dur > 0 && watched >= dur * 0.5)) {
         finishVideo();
       }
     });
     v.addEventListener('ended', () => {
       if (!targetId || completedOnce) return;
-      const st = guideLoadState();
-      if (st.completed) {
-        completedOnce = true;
-        finishVideo();
-        return;
-      }
-      const dur = v.duration || 0;
-      if (dur <= 0 || watched >= dur * 0.7) {
-        finishVideo();
-      } else {
-        toast('Please watch the walkthrough video to complete this section.', 'info');
-      }
+      finishVideo();
     });
   });
 }
@@ -1857,9 +1923,7 @@ function guideMarkSubViewed(subId) {
   if (nextSub && !guideSubOpen.has(nextSub)) {
     guideToggleEl('[data-gsub="' + nextSub + '"]', guideSubOpen, nextSub);
   }
-  if (GUIDE_S2_SUBS.every(id => st.viewed.includes(id))) {
-    guideMarkViewed(['s2-type']);
-  }
+  guideMarkViewed(['s2-type']);
 }
 
 function guideRefreshStepUI(st, unlockedNow) {
@@ -1884,21 +1948,12 @@ function guideRefreshStepUI(st, unlockedNow) {
   }
 
   const hint = document.getElementById('guideFootHint');
-  if (hint) {
-    if (stepDone) {
-      hint.remove();
-    } else {
-      const rem = prog.total - prog.done;
-      hint.textContent = cur.n === GUIDE_STEPS.length
-        ? 'Watch the video above to unlock all guides'
-        : rem + ' task' + (rem > 1 ? 's' : '') + ' remaining in this step';
-    }
-  }
+  if (hint) hint.remove();
 
   const nextBtn = document.getElementById('guideNextBtn');
-  if (nextBtn) nextBtn.disabled = !st.completed && !stepDone;
+  if (nextBtn) nextBtn.disabled = false;
   const finishBtn = document.getElementById('guideFinishBtn');
-  if (finishBtn) finishBtn.disabled = !stepDone;
+  if (finishBtn) finishBtn.disabled = false;
 
   document.querySelectorAll('.guide-step-btn[data-gstep]').forEach(b => {
     const sn = parseInt(b.dataset.gstep, 10);
@@ -1993,25 +2048,21 @@ function guideMarkViewed(ids) {
 
 function guideNextStep(n) {
   const st = guideLoadState();
-  if (!st.completed && !guideIsStepDone(guideStep, st)) {
-    toast('Complete all tasks in Step ' + guideStep + ' first.', 'info');
-    return;
+  const cur = GUIDE_STEPS.find(s => s.n === guideStep);
+  if (cur && !st.completed) {
+    cur.tasks.forEach(t => { if (!st.viewed.includes(t.id)) st.viewed.push(t.id); });
   }
   let unlockedNow = null;
   if (!st.completed && n > st.unlocked) {
     st.unlocked = n;
     unlockedNow = n;
-    guideSaveState(st);
   }
+  guideSaveState(st);
   setGuideStep(n, unlockedNow);
 }
 
 function completeGuide() {
   const st = guideLoadState();
-  if (!guideIsStepDone(guideStep, st)) {
-    toast('Complete the task in this step first.', 'info');
-    return;
-  }
   st.completed = true;
   st.unlocked = GUIDE_STEPS.length;
   guideSaveState(st);
@@ -2097,7 +2148,7 @@ function toggleGuideTask(id) {
   guideToggleEl('[data-gacc="' + id + '"]', guideOpen, id);
   const cur = GUIDE_STEPS.find(s => s.n === guideStep);
   const task = cur && cur.tasks.find(t => t.id === id);
-  if (!wasOpen && task && !guideTaskHasVideo(task)) {
+  if (!wasOpen && task) {
     guideMarkViewed([id]);
   }
   guideSyncExpandAllBtn(cur);
@@ -2131,8 +2182,8 @@ function toggleGuideExpandAll() {
     }
   });
   if (next) {
-    const noVidIds = cur.tasks.filter(t => !guideTaskHasVideo(t)).map(t => t.id);
-    if (noVidIds.length) guideMarkViewed(noVidIds);
+    const allIds = cur.tasks.map(t => t.id);
+    if (allIds.length) guideMarkViewed(allIds);
   }
   guideSyncExpandAllBtn(cur);
 }
