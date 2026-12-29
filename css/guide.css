@@ -253,6 +253,11 @@
   border-left: 1px solid var(--navy-border);
 }
 
+/* while a tour runs its tip has the close and end buttons; the bar is the way back after closing it */
+body.is-guide-tour .guide-ret-bar {
+  display: none;
+}
+
 /* shared .icon-btn.on-dark.sm, round to match the pill bar */
 .guide-ret-close {
   border-radius: var(--radius-full);
@@ -1043,8 +1048,9 @@ tr.guide-sim-hl td:last-child {
   color: var(--fg-2);
 }
 
-/* the subs task (Step 2, pick your request type) shows it above its own content */
-.guide-acc-body > .guide-unlock:first-child {
+/* the start line sits above the task's content */
+.guide-acc-body > .guide-unlock:first-child,
+.guide-acc-body > .guide-task-actions:first-child {
   margin: 0 0 var(--sp-3);
 }
 
@@ -1091,7 +1097,6 @@ tr.guide-sim-hl td:last-child {
 }
 
 .guide-task-actions {
-  margin-top: var(--sp-1);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

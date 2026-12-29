@@ -3,9 +3,8 @@ let guideStep = 1;
 let guideLastRole = null;
 let guideFootRO = null;
 const guideOpen = new Set();
-const guideSubOpen = new Set(['s2-bulk', 's2-nonbulk', 's2-approval']);
+const guideSubOpen = new Set(); /* request types start closed; the user opens the one they need */
 const guideReviewOpen = new Set();
-const GUIDE_S2_SUBS = ['s2-bulk', 's2-nonbulk', 's2-approval'];
 
 function guideStateKey() {
   return 'icms.guide.v2.' + (typeof ROLE !== 'undefined' ? ROLE : 'default');
@@ -43,6 +42,7 @@ function guideSyncRole() {
   if (guideLastRole !== curRole) {
     guideLastRole = curRole;
     guideOpen.clear();
+    guideSubOpen.clear();
     guideStep = st.completed ? 1 : st.unlocked;
   } else if (!st.completed && guideStep > st.unlocked) {
     guideStep = st.unlocked;
@@ -1277,7 +1277,11 @@ function guideTourKeydown(e) {
 function guideStartTour(page) {
   guideEndTour();
   const defs = GUIDE_FEATURE_TOURS[page] || [];
+  /* the Select to register stops only make sense for roles that have the button (a requestor's list is view only) */
+  const regBtn = document.getElementById('tbRegister');
+  const canReg = !!(regBtn && regBtn.offsetParent !== null);
   guideTourStops = defs.filter(s => {
+    if (s.p3Reg && !canReg) return false;
     if (s.always) return true;
     const el = s.resolveTarget ? s.resolveTarget() : document.querySelector(s.sel);
     return el && el.offsetParent !== null;
@@ -1349,7 +1353,14 @@ function guideShowTourStep() {
     try { stop.onEnter(); } finally { guideSimLead = 0; }
   }
   const target = stop.resolveTarget ? stop.resolveTarget() : (stop.sel ? document.querySelector(stop.sel) : null);
-  if (!target) return;
+  /* nothing on screen to point at: drop the stop and move on, never leave a dimmed page without a tip */
+  if (!target || !target.getClientRects().length) {
+    guideTourStops.splice(guideTourIdx, 1);
+    if (!guideTourStops.length) { guideEndTour(); return; }
+    guideTourIdx = Math.min(guideTourIdx, guideTourStops.length - 1);
+    guideShowTourStep();
+    return;
+  }
   const popEl = stop.popSel ? document.querySelector(stop.popSel) : null;
   guideFocusAndTrack(target, popEl && popEl.classList.contains('open') ? popEl : null);
 }
@@ -1430,7 +1441,7 @@ function guideSyncReturnBar(page) {
   bar.innerHTML =
     '<button type="button" class="guide-ret-btn" onclick="guideReturnToGuide()">' +
     ic('cleft', 14) +
-    '<span>End Tutorial</span>' +
+    '<span>Back to Guide</span>' +
     '<span class="guide-ret-step">' + esc(stepLabel) + '</span>' +
     '</button>' +
     '<button type="button" class="icon-btn on-dark sm guide-ret-close" aria-label="Dismiss" onclick="guideDismissReturn()">' + ic('x', 13) + '</button>';
@@ -1498,18 +1509,21 @@ function guideOpenVideo(thumb) {
   });
   v.addEventListener('ended', () => {
     prog.t = 0;
-    if (!counts || finished) return;
+    if (finished) return;
     const dur = v.duration || 0;
-    if (dur > 0 && prog.watched >= dur * 0.9) {
-      finished = true;
-      setTimeout(() => {
-        closeModal();
-        if (sub) guideMarkSubViewed(targetId);
-        else guideMarkViewed([targetId]);
-      }, 450);
-    } else {
+    /* first watch, but skipped ahead: stay open so it can be watched properly */
+    if (counts && !(dur > 0 && prog.watched >= dur * 0.9)) {
       toast('Watch the whole video to unlock the next step.', 'info');
+      return;
     }
+    /* finished: the player closes by itself, on a replay too */
+    finished = true;
+    setTimeout(() => {
+      if (v.isConnected) closeModal();
+      if (!counts) return;
+      if (sub) guideMarkSubViewed(targetId);
+      else guideMarkViewed([targetId]);
+    }, 450);
   });
 
   const p = v.play();
@@ -1648,7 +1662,7 @@ const GUIDE_STEPS = [
           'If the item exists, reuse its code. If not, click <b>New Request</b>.'
         ]),
         outcome: 'You either locate and reuse the existing Item Code, or confirm no code exists and proceed to <b>New Request</b>.',
-        actionHTML: guideActionBtn('summary', 'Start Interactive Tutorial: Item Code Summary', 'route', 's1-check'),
+        actionHTML: () => guideActionBtn('summary', 'Start Interactive Tutorial: Item Code Summary', 'route', 's1-check'),
         videoSrc: 'assets/videos/guide/1-check-the-item-already-has-a-code.mp4',
         videoLabel: 'Check if the item already has a code'
       },
@@ -1679,7 +1693,7 @@ const GUIDE_STEPS = [
         objective: 'Select the target manufacturing or operational site where the item will be used.',
         textHTML: '<p class="guide-p">Under <b>Site</b>, pick the site the item is for.</p>',
         outcome: 'The target <b>Site</b> is selected on the New Request form, scoping series and approval routing.',
-        actionHTML: guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'route', 's2-site'),
+        actionHTML: () => guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'route', 's2-site'),
         videoSrc: 'assets/videos/guide/2-submit-new-request-choose-site.mp4',
         videoLabel: 'Choose Site'
       },
@@ -1727,7 +1741,7 @@ const GUIDE_STEPS = [
           '<tr><td>' + statusBadge('issued') + '</td><td>BOM team has updated the item code in Business Central (BC)</td></tr>' +
           '</tbody></table></div>',
         outcome: 'You can tell which status each request has: Draft, Pending Approval, Revision required, Item code generated, or Create in BC.',
-        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-table'),
+        actionHTML: () => guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-table'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-my-request-table.mp4',
         videoLabel: 'My Requests table'
       },
@@ -1830,7 +1844,7 @@ const GUIDE_STEPS = [
           'Click any notification to jump directly to the related request.'
         ]),
         outcome: 'You can review recent alerts and jump directly to the related request in one click.',
-        actionHTML: guideActionBtn('notif', 'Start Interactive Tutorial: Notifications', 'route', 's4-notif'),
+        actionHTML: () => guideActionBtn('notif', 'Start Interactive Tutorial: Notifications', 'route', 's4-notif'),
         videoSrc: 'assets/videos/guide/additional-check-notif.mp4',
         videoLabel: 'Check notifications for updates'
       }
@@ -1853,7 +1867,7 @@ const GUIDE_REVIEW = [
     ]),
     calloutHTML: guideCallout('An item that fails the checks is never written to Business Central, and items already created are skipped, so retrying is safe. The button shows only for the person set up as Input in BC for that series and site.'),
     outcome: 'Validated items are created in Business Central, the status changes to <b>Create in BC</b>, and the requestor and site manager are notified.',
-    actionHTML: guideActionBtn('pending', 'Start Interactive Tutorial: Request Queue', 'route')
+    actionHTML: () => guideActionBtn('pending', 'Start Interactive Tutorial: Request Queue', 'route')
   },
   {
     id: 'rev-arch',
@@ -1869,7 +1883,7 @@ const GUIDE_REVIEW = [
     ]),
     calloutHTML: guideCallout('You can\'t approve, return, edit or issue an archived request until you restore it. You can\'t archive a draft.'),
     outcome: 'Archived requests move to <b>Archive</b> and can be restored to resume at their exact previous state.',
-    actionHTML: guideActionBtn('archive', 'Start Interactive Tutorial: Archive', 'route')
+    actionHTML: () => guideActionBtn('archive', 'Start Interactive Tutorial: Archive', 'route')
   }
 ];
 
@@ -1902,20 +1916,17 @@ function guideEnsureFirstOpen(cur, st) {
   }
 }
 
-/* First run only, on a task that gates the next step: one line saying what unlocks it, with the ways to do it
-   right there (play the video, or start the interactive tutorial). Turns into a quiet "Done" once it counts. */
+/* First run only, on a task that gates the next step: one line at the top of the task saying what unlocks it, with
+   the tutorial button when it has one. The video has no button here: its preview beside the text plays it.
+   Turns into a quiet "Done" once it counts. */
 const GUIDE_UNLOCK_TIP = 'Finish the video or the tutorial in each task to unlock';
 
-function guideUnlockHTML(item, isDone) {
+function guideUnlockHTML(item, isDone, actions) {
   const isSubs = !!item.bodyHTML;
-  const hasTut = !!item.actionHTML;
-  const msg = isSubs ? 'Watch one of the videos below to the end to unlock the next step.'
+  const hasTut = !!actions;
+  const msg = isSubs ? 'Open a request type below and watch its video to the end to unlock the next step.'
     : hasTut ? 'Watch the video to the end or finish the interactive tutorial to unlock the next step.'
       : 'Watch the video to the end to unlock the next step.';
-  const playBtn = !isSubs && item.videoSrc
-    ? '<button type="button" class="btn btn-sm" onclick="guidePlayTaskVideo(\'' + item.id + '\')">' + ic('play', 14) + '<span>Play video</span></button>'
-    : '';
-  const actions = playBtn + (item.actionHTML || '');
   return '<div class="banner sm flush guide-unlock' + (isDone ? ' done' : '') + '" data-gunlock="' + item.id + '">' +
     '<span class="guide-unlock-msg"><span class="guide-unlock-ic">' + ic(isDone ? 'check' : 'lock', 14) + '</span>' +
     '<span class="guide-unlock-t" data-msg="' + esc(msg) + '">' + (isDone ? 'Done' : msg) + '</span></span>' +
@@ -1923,22 +1934,16 @@ function guideUnlockHTML(item, isDone) {
     '</div>';
 }
 
-function guidePlayTaskVideo(id) {
-  guideOpenVideo(document.querySelector('[data-gacc="' + id + '"] .guide-vid-thumb'));
-}
-
 function guideTaskBodyHTML(item, gate) {
-  if (item.bodyHTML) return (gate ? guideUnlockHTML(item, gate.done) : '') + item.bodyHTML();
+  /* one start line at the top of every task, so nobody has to read to the end to find it */
+  const actions = item.actionHTML ? item.actionHTML() : '';
+  const start = gate ? guideUnlockHTML(item, gate.done, actions)
+    : (actions ? '<div class="guide-task-actions">' + actions + '</div>' : '');
+  if (item.bodyHTML) return start + item.bodyHTML();
   const leftParts = [];
   if (item.objective) leftParts.push(guideIABlock('OBJECTIVE', '<p class="guide-p">' + esc(item.objective) + '</p>'));
   if (item.textHTML || item.body) leftParts.push(guideIABlock('INSTRUCTIONS', item.textHTML || item.body));
   if (item.outcome) leftParts.push(guideIABlock('EXPECTED OUTCOME', '<p class="guide-p">' + item.outcome + '</p>', 'outcome'));
-
-  if (gate) {
-    leftParts.push(guideUnlockHTML(item, gate.done));
-  } else if (item.actionHTML) {
-    leftParts.push('<div class="guide-task-actions">' + item.actionHTML + '</div>');
-  }
 
   const rightParts = [];
   if (item.videoSrc) {
@@ -1947,7 +1952,7 @@ function guideTaskBodyHTML(item, gate) {
   if (item.calloutHTML) {
     rightParts.push('<div class="guide-ia-block"><div class="guide-ia-kicker">CONTEXTUAL GUIDANCE</div>' + item.calloutHTML + '</div>');
   }
-  return guideSplitLayout(leftParts.join(''), rightParts.join(''));
+  return start + guideSplitLayout(leftParts.join(''), rightParts.join(''));
 }
 
 function guideAccHTML(item, isOpen, fnName, st, idx) {
@@ -2210,11 +2215,6 @@ function guideMarkSubViewed(subId) {
     st.viewed.push(subId);
     guideSaveState(st);
   }
-  const idx = GUIDE_S2_SUBS.indexOf(subId);
-  const nextSub = idx !== -1 ? GUIDE_S2_SUBS[idx + 1] : null;
-  if (nextSub && !guideSubOpen.has(nextSub)) {
-    guideToggleEl('[data-gsub="' + nextSub + '"]', guideSubOpen, nextSub);
-  }
   guideMarkViewed(['s2-type']);
 }
 
@@ -2418,6 +2418,7 @@ function skipGuideWalkthrough() {
 function resetGuideProgress() {
   guideSaveState({ completed: false, unlocked: 1, viewed: [] });
   guideOpen.clear();
+  guideSubOpen.clear();
   guideStep = 1;
   renderGuide();
   toast('Guide reset. Follow each step from Step 1.', 'info');
