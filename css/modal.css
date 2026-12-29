@@ -40,6 +40,23 @@
   max-width: 720px
 }
 
+/* Size scale: .sm 440 (confirm, short forms) · default 620 · .md 560 · .wide/.lg 720/820 · .xl 1040 */
+.modal.sm {
+  max-width: 440px
+}
+
+.modal.md {
+  max-width: 560px
+}
+
+.modal.lg {
+  max-width: 820px
+}
+
+.modal.xl {
+  max-width: 1040px
+}
+
 .modal.line-modal {
   max-width: 660px;
   transition: max-width .38s cubic-bezier(.22, 1, .36, 1), width .38s cubic-bezier(.22, 1, .36, 1);
@@ -215,8 +232,6 @@
   gap: var(--sp-2);
   min-width: 0;
 }
-  flex-shrink: 0
-}
 
 .ref-pane-t {
   font-size: var(--fs-card);
@@ -231,25 +246,6 @@
   align-items: center;
   gap: var(--sp-1);
   flex-shrink: 0
-}
-
-.ref-icon-btn {
-  width: var(--h-xs);
-  height: var(--h-xs);
-  border-radius: var(--radius-control);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fg-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: .12s
-}
-
-.ref-icon-btn:hover {
-  background: var(--muted);
-  color: var(--fg)
 }
 
 .ref-pane-b {
@@ -505,7 +501,7 @@
 .ref-card-cls {
   font-family: var(--font);
   font-size: var(--fs-sub);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--primary);
 }
 
@@ -702,12 +698,6 @@
   overflow-wrap: anywhere
 }
 
-.mh-title {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3)
-}
-
 .mh-ic {
   width: var(--h-lg);
   height: var(--h-lg);
@@ -786,7 +776,7 @@
 .x-btn {
   width: var(--h-sm);
   height: var(--h-sm);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-control);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--fg-2);
@@ -811,7 +801,192 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto var(--sp-4)
+  margin: 0 auto var(--sp-4);
+  background: var(--primary-50);
+  color: var(--primary)
+}
+
+.center-icon.success {
+  background: var(--success-bg);
+  color: var(--success)
+}
+
+.center-icon.warn {
+  background: var(--warning-bg);
+  color: var(--warning)
+}
+
+.center-icon.danger {
+  background: var(--error-bg);
+  color: var(--error)
+}
+
+/* Lead paragraph at the top of a modal body */
+.modal-lead {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--fg-2)
+}
+
+/* Left-aligned note inside the footer (source, hint, count) */
+.modal-foot .mf-note {
+  margin-right: auto;
+  align-self: center;
+  font-size: var(--fs-label);
+  color: var(--fg-3)
+}
+
+/* Centered confirm / result dialog (confirmDialog / resultDialog in js/modal.js) */
+.modal.dialog {
+  text-align: center
+}
+
+.modal.dialog .modal-body {
+  padding: var(--sp-6) var(--sp-5) var(--sp-5)
+}
+
+.modal.dialog .modal-foot {
+  justify-content: center
+}
+
+.dialog-t {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: var(--sp-1)
+}
+
+.dialog-b {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--fg-2)
+}
+
+.dialog-b .t-note {
+  display: block;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-label);
+  color: var(--fg-3)
+}
+
+/* Vertical stack of fields in a modal body (email template, revert, reserve range, comment).
+   Same pattern as admin.css .form-stack (margin-based); merge both into one shared class. */
+/* Assign co-editors modal: one select + remove button per row */
+.coed-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2)
+}
+
+.coed-row > .select,
+.coed-row > .dsel {
+  flex: 1
+}
+
+/* Submit result dialog: request no. line and the generated codes list */
+.dialog-meta {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font-weight: 500;
+  color: var(--fg)
+}
+
+.gen-codes {
+  margin-top: var(--sp-3);
+  text-align: left
+}
+
+.gen-code {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: var(--sp-1) 0
+}
+
+.gen-code .t-sub {
+  min-width: 0
+}
+
+/* Email template modal */
+.email-body-input {
+  min-height: 190px
+}
+
+.var-hint {
+  margin: var(--sp-1) 0 var(--sp-2)
+}
+
+/* Reference tables: wrapping list cell (Product Family Code) */
+.ref-table-wrap tbody td.ref-wrap {
+  white-space: normal
+}
+
+.ref-list {
+  margin: 0;
+  padding-left: var(--sp-4);
+  line-height: 1.65
+}
+
+/* Request line card (New Request + request detail): state accent, description, edit/delete group,
+   missing-field list, "show all fields" row in the edit modal */
+.line.is-ok {
+  border-left: 3px solid var(--success)
+}
+
+.line.is-fixed {
+  border-left: 3px solid var(--primary)
+}
+
+.line.is-err {
+  border-left: 3px solid var(--error)
+}
+
+.line-desc {
+  margin-top: 6px;
+  padding-left: var(--sp-2);
+  border-left: 2px solid var(--border);
+  font-size: var(--fs-sub);
+  color: var(--fg-2)
+}
+
+.line-bar-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-right: 6px
+}
+
+.line-bar.is-static {
+  cursor: default
+}
+
+.miss-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) 20px
+}
+
+.miss-item {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-sub);
+  line-height: 1.35;
+  color: var(--fg)
+}
+
+.miss-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--warning)
+}
+
+.line-more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--sp-1)
 }
 
 .toast {
@@ -844,61 +1019,12 @@
   color: var(--success-line)
 }
 
-.empty {
-  text-align: center;
-  padding: var(--sp-7) 20px;
-  color: var(--fg-3);
-  font-size: var(--fs-body)
-}
-
-.np-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px
-}
-
-.np-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: 13px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--bg)
-}
-
-.np-row .nti {
-  font-weight: 600;
-  font-size: var(--fs-body)
-}
-
-.np-row .ntm {
-  font-size: var(--fs-sub);
-  color: var(--fg-2);
-  margin-top: 2px
-}
-
-.np-row .ntt {
-  font-size: var(--fs-help);
-  color: var(--fg-4);
-  white-space: nowrap
-}
-
-@media(max-width:1024px) {
-  .detail-grid {
-    grid-template-columns: 1fr 280px
-  }
-}
-
 @media(max-width:900px) {
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr))
   }
 
-  .detail-grid,
-  .cat-grid,
-  .route-grid,
-  .choice {
+  .cat-grid {
     grid-template-columns: minmax(0, 1fr)
   }
 
@@ -934,15 +1060,10 @@
     padding: var(--sp-4) var(--sp-4) 72px
   }
 
-  .card-pad {
-    padding: var(--sp-4)
-  }
-
   .stat-grid {
     grid-template-columns: minmax(0, 1fr)
   }
 
-  .kv,
   .fmt-grid,
   .form-row {
     grid-template-columns: minmax(0, 1fr)

@@ -38,10 +38,10 @@ function go(page) {
 }
 function renderNotifPage() {
   notifSeen[ROLE] = true; updateBell();
-  const body = typeof ntfFeedHTML === 'function'
-    ? '<div class="ntf-feed" style="padding:0">' + ntfFeedHTML() + '</div>'
-    : '<div class="empty">You\'re all caught up.</div>';
-  setView(block('Notifications', 'bell', body, { sub: 'Activity on requests relevant to your role — most recent first.' }));
+  const feed = typeof ntfFeedHTML === 'function';
+  const body = feed ? '<div class="ntf-feed">' + ntfFeedHTML() + '</div>' : emptyHTML('You\'re all caught up.');
+  /* the feed brings its own padding, so the block body is flush */
+  setView(block('Notifications', 'bell', body, { sub: 'Activity on requests relevant to your role, most recent first.', bodyCls: feed ? 'flush' : '' }));
 }
 function navActivate(it) { if (it.dataset.page && it.dataset.page !== 'notif') dashViewClear(); /* the menu always opens the full list */ if (it.dataset.soon) toast(it.dataset.soon + ' is coming soon', 'info'); else if (it.dataset.page === 'notif') { closeMobileSidebar(); toggleNotif(); } else go(it.dataset.page); }
 document.getElementById('nav').addEventListener('click', e => { const it = e.target.closest('.nav-item'); if (it) navActivate(it); });

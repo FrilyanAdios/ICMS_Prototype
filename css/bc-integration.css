@@ -1,161 +1,13 @@
-/* Business Central integration result: request summary, per-item outcomes and readable error recovery. */
-.bc-integration {
-  margin-top: -2px
-}
-
-.bc-int-state,
-.bc-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-help);
-  font-weight: 600;
-  white-space: nowrap
-}
-
-.bc-int-state {
-  padding: 5px 10px
-}
-
-.bc-status {
-  padding: 3px 9px
-}
-
-.bc-int-state.partial {
-  background: var(--warning-bg);
-  color: var(--warning)
-}
-
-.bc-int-state.success,
-.bc-status.success {
-  background: var(--success-bg);
-  color: var(--success)
-}
-
-.bc-status.failed {
-  background: var(--error-bg);
-  color: var(--error)
-}
-
-.bc-int-summary {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border: 1px solid;
-  border-radius: var(--radius-field)
-}
-
-.bc-int-summary.partial {
-  background: var(--warning-bg);
-  border-color: var(--warning-line);
-  color: var(--warning)
-}
-
-.bc-int-summary.success {
-  background: var(--success-bg);
-  border-color: var(--success-line);
-  color: var(--success)
-}
-
-.bc-summary-icon {
-  display: flex;
-  flex-shrink: 0;
-  margin-top: 1px
-}
-
-.bc-summary-title {
-  font-size: var(--fs-card);
-  font-weight: 600;
-  line-height: 1.45
-}
-
-.bc-summary-text {
-  font-size: var(--fs-sub);
-  line-height: 1.55;
-  color: var(--fg-2);
-  margin-top: var(--sp-1);
-  max-width: 75ch
-}
-
-.bc-int-counts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-bottom: 1px solid var(--border);
-  padding: var(--sp-3) 0
-}
-
-.bc-int-counts>div {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  padding: 0 var(--sp-4);
-  border-right: 1px solid var(--border);
-  font-size: var(--fs-label);
-  color: var(--fg-2)
-}
-
-.bc-int-counts>div:first-child {
-  padding-left: 0
-}
-
-.bc-int-counts>div:last-child {
-  border-right: 0
-}
-
-.bc-int-counts span {
-  font-size: var(--fs-page);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--fg)
-}
-
-.bc-int-counts .success span {
-  color: var(--success)
-}
-
-.bc-int-counts .failed span {
-  color: var(--error)
-}
-
+/* Business Central integration result (bcIntegrationPanelHTML): banner + .kpi-strip + per-item outcome cards
+   + attempt history. The card geometry (.bc-result, .bc-result-title, .bc-sub) is shared, see bc-code-panel.css. */
 .bc-result-list {
   display: grid;
   gap: var(--sp-3);
   margin-top: var(--sp-4)
 }
 
-.bc-result {
-  display: flex;
-  gap: var(--sp-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-field);
-  padding: var(--sp-3);
-  background: var(--bg)
-}
-
 .bc-result.failed {
   border-color: var(--error-line)
-}
-
-.bc-result-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-field);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0
-}
-
-.bc-result.success .bc-result-icon {
-  background: var(--success-bg);
-  color: var(--success)
-}
-
-.bc-result.failed .bc-result-icon {
-  background: var(--error-bg);
-  color: var(--error)
 }
 
 .bc-result-main {
@@ -168,20 +20,6 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-3)
-}
-
-.bc-result-title {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  line-height: 1.45
-}
-
-.bc-result-code {
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-help);
-  color: var(--fg-3);
-  margin-top: 2px
 }
 
 .bc-result-meta {
@@ -217,19 +55,20 @@
 .bc-error-list li {
   counter-increment: bc-error;
   position: relative;
-  padding: var(--sp-3) var(--sp-3) var(--sp-3) 42px;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) calc(var(--sp-3) * 2 + var(--flag-h));
   background: var(--surface-2);
   border: 1px solid var(--border-2);
   border-radius: var(--radius-control)
 }
 
+/* Numbered marker: same .count geometry, error tone */
 .bc-error-list li::before {
   content: counter(bc-error);
   position: absolute;
   left: var(--sp-3);
   top: var(--sp-3);
-  width: 20px;
-  height: 20px;
+  width: var(--flag-h);
+  height: var(--flag-h);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -237,12 +76,12 @@
   background: var(--error-bg);
   color: var(--error);
   font-size: var(--fs-help);
-  font-weight: 700
+  font-weight: 600
 }
 
 .bc-error-field {
   font-size: var(--fs-label);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--fg)
 }
 
@@ -285,39 +124,12 @@
 .bc-technical>div span {
   display: block;
   color: var(--fg-2);
-  font-family: var(--font);
   font-variant-numeric: tabular-nums;
   margin-bottom: var(--sp-1)
 }
 
-.bc-manual-next {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
-  padding: var(--sp-3);
-  background: var(--primary-50);
-  border: 1px solid var(--primary-100);
-  border-radius: var(--radius-control);
-  color: var(--primary)
-}
-
-.bc-manual-next>svg {
-  flex-shrink: 0;
-  margin-top: 2px
-}
-
-.bc-manual-next b {
-  display: block;
-  font-size: var(--fs-label)
-}
-
-.bc-manual-next span {
-  display: block;
-  font-size: var(--fs-sub);
-  line-height: 1.5;
-  color: var(--fg-2);
-  margin-top: 2px
+.bc-next {
+  margin-top: var(--sp-4)
 }
 
 .bc-int-actions {
@@ -328,11 +140,6 @@
   margin-top: var(--sp-4);
   padding-top: var(--sp-4);
   border-top: 1px solid var(--border)
-}
-
-.bc-int-action-note {
-  font-size: var(--fs-help);
-  color: var(--fg-3)
 }
 
 .bc-log {
@@ -346,14 +153,6 @@
   align-items: center;
   gap: var(--sp-2);
   font-size: var(--fs-sub)
-}
-
-.bc-log>summary span {
-  background: var(--muted-2);
-  color: var(--fg-2);
-  border-radius: var(--radius-pill);
-  padding: 1px 7px;
-  font-size: var(--fs-help)
 }
 
 .bc-log-list {
@@ -417,92 +216,20 @@
   margin-top: 2px
 }
 
-.bc-retry-modal {
-  max-width: 520px
-}
-
-.bc-retry-note {
-  display: flex;
-  gap: var(--sp-3);
-  padding: var(--sp-3);
-  background: var(--primary-50);
-  color: var(--primary);
-  border: 1px solid var(--primary-100);
-  border-radius: var(--radius-field)
-}
-
-.bc-retry-note>svg {
-  flex-shrink: 0;
-  margin-top: 2px
-}
-
-.bc-retry-note b {
-  display: block;
-  font-size: var(--fs-body)
-}
-
-.bc-retry-note span {
-  display: block;
-  color: var(--fg-2);
-  font-size: var(--fs-sub);
-  line-height: 1.55;
-  margin-top: var(--sp-1)
-}
-
 .bc-retry-item {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   border: 1px solid var(--border);
-  border-radius: var(--radius-field);
-  padding: var(--sp-3);
+  border-radius: var(--radius-card);
+  padding: var(--sp-3) var(--sp-4);
   margin-top: var(--sp-3)
-}
-
-.bc-retry-item>span {
-  color: var(--primary)
-}
-
-.bc-retry-item b {
-  display: block;
-  font-size: var(--fs-body)
-}
-
-.bc-retry-item small {
-  display: block;
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
-  color: var(--fg-3);
-  font-size: var(--fs-help);
-  margin-top: 2px
 }
 
 @media(max-width:640px) {
   .bc-result-head {
     align-items: flex-start;
     flex-direction: column
-  }
-
-  .bc-int-state {
-    align-self: flex-start
-  }
-
-  .bc-int-counts>div {
-    display: block;
-    padding: 0 var(--sp-2)
-  }
-
-  .bc-int-counts>div span {
-    display: block
-  }
-
-  .bc-int-counts>div {
-    font-size: var(--fs-help)
-  }
-
-  .bc-result {
-    padding: var(--sp-3);
-    gap: var(--sp-2)
   }
 
   .bc-int-actions {

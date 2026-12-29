@@ -5,9 +5,7 @@ function bcIntegrationPanelHTML(q,qi){
   const success=rows.filter(x=>x.status==='success').length;
   const failed=rows.filter(x=>x.status==='failed').length;
   const complete=failed===0 && rows.length>0;
-  const stateClass=complete?'success':'partial';
   const stateLabel=complete?'Completed in BC':'Revision needed';
-  const stateIcon=complete?'checkc':'alert';
   const summaryTitle=complete
     ? 'All '+bcPlural(rows.length,'item')+' were created in Business Central'
     : success+' of '+rows.length+' items created in Business Central';
@@ -20,53 +18,50 @@ function bcIntegrationPanelHTML(q,qi){
     const title=line.title&&line.title!=='(pending details)'?line.title:'Item '+(rec.lineIndex+1);
     if(rec.status==='success'){
       return '<div class="bc-result success">'+
-        '<span class="bc-result-icon" aria-hidden="true">'+ic('checkc',18)+'</span><div class="bc-result-main">'+
-          '<div class="bc-result-head"><div><div class="bc-result-title">'+esc(title)+'</div><div class="bc-result-code">'+esc(line.code||'—')+'</div></div>'+ 
-          '<span class="bc-status success">Create in BC</span></div>'+ 
-          '<div class="bc-result-meta"><span><b>BC reference</b> '+esc(rec.bcReference||line.code||'—')+'</span><span><b>Created</b> '+esc(rec.completedAt||bi.lastAttempt)+'</span></div>'+ 
+        '<span class="ic-tile md ok" aria-hidden="true">'+ic('checkc',16)+'</span><div class="bc-result-main">'+
+          '<div class="bc-result-head"><div><div class="bc-result-title">'+esc(title)+'</div><div class="bc-sub"><span class="bc-code">'+esc(line.code||'—')+'</span></div></div>'+
+          '<span class="badge b-approved">Create in BC</span></div>'+
+          '<div class="bc-result-meta"><span><b>BC reference</b> '+esc(rec.bcReference||line.code||'—')+'</span><span><b>Created</b> '+esc(rec.completedAt||bi.lastAttempt)+'</span></div>'+
         '</div></div>';
     }
-    const errors=(rec.errors||[]).map(e=>'<li><div class="bc-error-field">'+esc(e.field)+'</div>'+ 
+    const errors=(rec.errors||[]).map(e=>'<li><div class="bc-error-field">'+esc(e.field)+'</div>'+
       '<div class="bc-error-problem">'+esc(e.problem)+'</div><div class="bc-error-action"><b>Use in Business Central:</b> '+esc(e.action)+'</div></li>').join('');
     return '<div class="bc-result failed">'+
-      '<span class="bc-result-icon" aria-hidden="true">'+ic('xc',18)+'</span><div class="bc-result-main">'+
-        '<div class="bc-result-head"><div><div class="bc-result-title">'+esc(title)+'</div><div class="bc-result-code">'+esc(line.code||'—')+'</div></div>'+ 
-        '<span class="bc-status failed">'+ic('x',13)+' Revision needed</span></div>'+ 
-        '<div class="bc-error-intro">Automatic creation stopped because '+bcPlural((rec.errors||[]).length,'value')+(rec.errors&&rec.errors.length===1?' is':' are')+' not compatible with Business Central.</div>'+ 
-        '<ol class="bc-error-list">'+errors+'</ol>'+ 
-        '<details class="bc-technical"><summary>View technical error</summary><div><span>'+esc(rec.errorCode||'BC error')+'</span>'+esc(rec.rawError||'No technical message was returned.')+'</div></details>'+ 
-        '<div class="bc-manual-next">'+ic('info',17)+'<div><b>Next step</b><span>Revise the incompatible values in the appropriate source or Business Central. ICMS is read-only at this stage. When the revision is complete, use the retry action below.</span></div></div>'+ 
+      '<span class="ic-tile md error" aria-hidden="true">'+ic('xc',16)+'</span><div class="bc-result-main">'+
+        '<div class="bc-result-head"><div><div class="bc-result-title">'+esc(title)+'</div><div class="bc-sub"><span class="bc-code">'+esc(line.code||'—')+'</span></div></div>'+
+        '<span class="badge b-rev">Revision needed</span></div>'+
+        '<div class="bc-error-intro">Automatic creation stopped because '+bcPlural((rec.errors||[]).length,'value')+(rec.errors&&rec.errors.length===1?' is':' are')+' not compatible with Business Central.</div>'+
+        '<ol class="bc-error-list">'+errors+'</ol>'+
+        '<details class="bc-technical"><summary>View technical error</summary><div><span>'+esc(rec.errorCode||'BC error')+'</span>'+esc(rec.rawError||'No technical message was returned.')+'</div></details>'+
+        bannerHTML('','Revise the incompatible values in the appropriate source or Business Central. ICMS is read-only at this stage. When the revision is complete, use the retry action below.',{title:'Next step',cls:'sm flush bc-next'})+
       '</div></div>';
   }).join('');
 
-  const log=(bi.log||[]).map((entry,idx)=>'<div class="bc-log-row"><span class="bc-log-marker '+(idx===0?(complete?'success':'partial'):'neutral')+'"></span>'+ 
-    '<div><div class="bc-log-result">'+esc(entry.result)+'</div><div class="bc-log-detail">'+esc(entry.detail)+'</div>'+ 
+  const log=(bi.log||[]).map((entry,idx)=>'<div class="bc-log-row"><span class="bc-log-marker '+(idx===0?(complete?'success':'partial'):'neutral')+'"></span>'+
+    '<div><div class="bc-log-result">'+esc(entry.result)+'</div><div class="bc-log-detail">'+esc(entry.detail)+'</div>'+
     '<div class="bc-log-meta">'+esc(entry.time)+' · '+esc(entry.actor)+'</div></div></div>').join('');
 
   return block('Business Central integration','send',
-    '<div class="bc-int-summary '+stateClass+'" role="status"><span class="bc-summary-icon">'+ic(stateIcon,20)+'</span><div>'+ 
-      '<div class="bc-summary-title">'+summaryTitle+'</div><div class="bc-summary-text">'+summaryText+'</div></div></div>'+ 
-    '<div class="bc-int-counts" aria-label="Integration result summary">'+
-      '<div><span>'+rows.length+'</span>Total items</div><div class="success"><span>'+success+'</span>Created</div><div class="failed"><span>'+failed+'</span>Failed</div></div>'+ 
-    '<div class="bc-result-list">'+itemRows+'</div>'+ 
-    (!complete?'<div class="bc-int-actions"><div class="bc-int-action-note">Items already created in BC will be skipped.</div>'+ 
-      '<button type="button" class="btn btn-primary" onclick="bcRetryConfirm('+qi+')">'+ic('rotate',15)+' Retry '+bcPlural(failed,'failed line')+'</button></div>':'')+
-    '<details class="bc-log"><summary>'+ic('clipboard',16)+' View attempt history <span>'+((bi.log||[]).length)+' events</span></summary><div class="bc-log-list">'+log+'</div></details>',
+    bannerHTML(complete?'ok':'warn',summaryText,{title:summaryTitle,cls:'flush'})+
+    bcKpiHTML([[rows.length,'Total items'],[success,'Created','ok'],[failed,'Failed','error']])+
+    '<div class="bc-result-list">'+itemRows+'</div>'+
+    (!complete?'<div class="bc-int-actions"><div class="t-sub">Items already created in BC will be skipped.</div>'+
+      '<button type="button" class="btn btn-success" onclick="bcRetryConfirm('+qi+')">'+ic('rotate',15)+' Retry '+bcPlural(failed,'failed line')+'</button></div>':'')+
+    '<details class="bc-log"><summary>'+ic('clipboard',16)+' View attempt history '+countHTML((bi.log||[]).length+' events')+'</summary><div class="bc-log-list">'+log+'</div></details>',
     {cls:'bc-integration',labelId:'bcIntegrationTitle',sub:'Read-only compatibility check and BC creation status for each item',
-     actions:'<span class="bc-int-state '+stateClass+'">'+ic(stateIcon,15)+' '+stateLabel+'</span>'});
+     actions:'<span class="badge '+(complete?'b-approved':'b-rev')+'">'+stateLabel+'</span>'});
 }
 
 function bcRetryConfirm(qi){
   const q=QUEUE[qi], bi=q&&q.bcIntegration; if(!bi) return;
   const failed=bi.lines.filter(x=>x.status==='failed');
-  openModal('<div class="modal bc-retry-modal" role="dialog" aria-modal="true" aria-labelledby="bcRetryTitle">'+
-    '<div class="modal-head">'+mhIc('refresh', 'warn')+'<div><div class="mt" id="bcRetryTitle">Retry failed '+(failed.length===1?'line':'lines')+' in Business Central</div>'+ 
-      '<div class="ms">'+esc(q.no)+' · only failed lines will be sent</div></div><button type="button" class="x-btn" onclick="closeModal()" aria-label="Close retry dialog">'+ic('x',18)+'</button></div>'+ 
-    '<div class="modal-body"><div class="bc-retry-note">'+ic('info',18)+'<div><b>'+bcPlural(failed.length,'failed line')+' will be retried.</b>'+ 
-      '<span>Make sure the incompatible values have been revised in Business Central. '+bcPlural(bi.lines.length-failed.length,'line')+' already created will be skipped.</span></div></div>'+ 
-      failed.map(x=>{const l=q.lines[x.lineIndex]||{};return '<div class="bc-retry-item"><span>'+ic('rotate',16)+'</span><div><b>'+esc(l.title||'Item')+'</b><small>'+esc(l.code||'—')+'</small></div></div>';}).join('')+
-    '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button>'+ 
-      '<button type="button" class="btn btn-primary" onclick="bcRetryFailed('+qi+')">Retry '+bcPlural(failed.length,'failed line')+'</button></div></div>');
+  openModal('<div class="modal md" role="dialog" aria-modal="true" aria-labelledby="bcRetryTitle">'+
+    modalHeadHTML('Retry failed '+(failed.length===1?'line':'lines')+' in Business Central',{icon:'refresh',tone:'warn',titleId:'bcRetryTitle',sub:esc(q.no)+' · only failed lines will be sent'})+
+    '<div class="modal-body">'+
+      bannerHTML('','Make sure the incompatible values have been revised in Business Central. '+bcPlural(bi.lines.length-failed.length,'line')+' already created will be skipped.',{title:bcPlural(failed.length,'failed line')+' will be retried.',cls:'flush'})+
+      failed.map(x=>{const l=q.lines[x.lineIndex]||{};return '<div class="bc-retry-item"><span class="ic-tile sm">'+ic('rotate',14)+'</span><div><div class="bc-name">'+esc(l.title||'Item')+'</div><div class="bc-sub"><span class="bc-code">'+esc(l.code||'—')+'</span></div></div></div>';}).join('')+
+    '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button>'+
+      '<button type="button" class="btn btn-success" onclick="bcRetryFailed('+qi+')">Retry '+bcPlural(failed.length,'failed line')+'</button></div></div>');
 }
 
 function bcRetryFailed(qi){

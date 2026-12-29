@@ -82,11 +82,6 @@
   box-shadow: var(--shadow);
 }
 
-.dash-step.is-own.is-link:hover {
-  background: var(--primary-700);
-  border-color: var(--primary-700);
-}
-
 .dash-hit {
   position: static;
   border: 0;
@@ -177,11 +172,6 @@
 .dash-sub:hover {
   color: var(--primary);
   text-decoration-color: var(--primary);
-}
-
-.dash-step.is-own .dash-sub:hover {
-  color: var(--bg);
-  text-decoration-color: var(--bg);
 }
 
 .dash-grid {
@@ -324,70 +314,61 @@
 }
 
 /* ── Tabs (BC Admin Fill in and create in BC) ── */
-.dash-tabs {
+.dash-fils {
   display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: 0 var(--sp-4);
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid var(--border);
-  overflow-x: auto;
 }
 
-.dash-tab {
-  position: relative;
+.dash-fil {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  height: var(--h-xl);
+  height: var(--h-sm);
   padding: 0 var(--sp-3);
-  border: 0;
-  background: none;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-full);
+  background: var(--bg);
   font: inherit;
   font-size: var(--fs-sub);
   font-weight: 500;
-  color: var(--fg-3);
+  color: var(--fg-2);
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease;
 }
 
-.dash-tab:hover {
-  color: var(--fg);
+.dash-fil:hover {
+  background: var(--row-hover);
 }
 
-.dash-tab.on {
+.dash-fil.on {
+  background: var(--primary-50);
+  border-color: var(--primary);
   color: var(--primary);
   font-weight: 600;
 }
 
-.dash-tab.on::after {
-  content: "";
-  position: absolute;
-  left: var(--sp-2);
-  right: var(--sp-2);
-  bottom: 0;
-  height: 2px;
-  background: var(--primary);
-  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-}
-
-.dash-tab-n {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: var(--flag-h);
-  padding: 0 var(--sp-1);
-  border-radius: var(--radius-full);
-  background: var(--muted-2);
-  color: var(--fg-2);
-  font-size: var(--fs-micro);
+.dash-fil-n {
+  font-size: var(--fs-help);
   font-weight: 600;
+  color: var(--fg-3);
   font-variant-numeric: tabular-nums;
 }
 
-.dash-tab.on .dash-tab-n {
-  background: var(--primary-50);
-  color: var(--primary);
+.dash-fil.on .dash-fil-n {
+  color: inherit;
+}
+
+/* flush bodies clip to the card's inner corner so the bottom stays rounded */
+.dash .block-b.flush {
+  border-radius: 0 0 calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px);
+}
+
+.dash .block-b.flush .dash-t tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 /* ── Lists, Bars, Legends ── */
@@ -635,48 +616,79 @@
   background: var(--success);
 }
 
-/* ── BC Admin pipeline ── */
+/* ── BC Admin pipeline: one calm strip; colour only in the step icon ── */
 .dash-pipe {
   display: flex;
   align-items: stretch;
-  gap: var(--sp-2);
 }
 
 .dash-step {
   flex: 1;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface-2);
-  padding: var(--sp-3) var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  box-shadow: var(--shadow-sm);
+}
+
+.dash-step.is-link:hover {
+  box-shadow: none;
+}
+
+.dash-step .dash-hit::after {
+  border-radius: 0;
+}
+
+.dash-step:first-child,
+.dash-step:first-child .dash-hit::after {
+  border-bottom-left-radius: var(--radius-card);
+}
+
+.dash-step:last-child,
+.dash-step:last-child .dash-hit::after {
+  border-bottom-right-radius: var(--radius-card);
+}
+
+.dash-step .dash-hit:focus-visible::after {
+  outline-offset: -2px;
 }
 
 .dash-step-t {
-  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-2);
   font-size: var(--fs-sub);
   font-weight: 600;
-  min-height: var(--pill-h);
 }
 
-.dash-step-t em {
+.dash-step-v em {
   font-style: normal;
-  font-size: var(--fs-micro);
-  padding: 2px var(--sp-2);
+  font-size: var(--fs-help);
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 1px var(--sp-2);
   border-radius: var(--radius-pill);
-  background: var(--navy-active);
-  color: var(--bg);
+  background: var(--issued-bg);
+  color: var(--issued-fg);
   white-space: nowrap;
 }
 
+.dash-step-ic {
+  display: grid;
+  place-items: center;
+  width: var(--h-xs);
+  height: var(--h-xs);
+  border-radius: var(--radius-control);
+  background: var(--neutral-bg);
+  color: var(--neutral);
+  flex-shrink: 0;
+}
+
 .dash-step-v {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0 var(--sp-1);
   font-size: 34px;
   font-weight: 300;
   line-height: 1.25;
@@ -694,36 +706,46 @@
 }
 
 .dash-step.is-own {
-  flex: 1.5;
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--bg);
+  flex: 1.35;
 }
 
-.dash-step.is-own .dash-step-q {
-  color: var(--primary-100);
+.dash-step.is-own .dash-step-ic {
+  background: var(--issued-bg);
+  color: var(--issued-fg);
 }
 
-.dash-step.is-own .btn {
-  border-color: var(--bg);
-  color: var(--primary);
-  background: var(--bg);
-}
-
-.dash-step.is-bad {
+.dash-step.is-bad .dash-step-ic {
   background: var(--error-bg);
-  border-color: var(--error-line);
+  color: var(--error);
 }
 
-.dash-step.is-ok {
+.dash-step.is-bad .dash-step-v {
+  color: var(--error);
+}
+
+.dash-step.is-ok .dash-step-ic {
   background: var(--success-bg);
-  border-color: var(--success-line);
+  color: var(--success);
 }
 
+/* hairline between two steps with the flow arrow sitting on it */
 .dash-arrow {
-  align-self: center;
-  color: var(--icon-quiet);
-  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  flex: 0 0 1px;
+  display: grid;
+  place-items: center;
+  background: var(--border);
+  color: var(--fg-3);
+}
+
+.dash-arrow .ic {
+  position: absolute;
+  box-sizing: content-box;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--bg);
 }
 
 /* ── Line chart ── */
@@ -821,7 +843,7 @@
 }
 
 .dash-tip b {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--primary);
 }
 
@@ -969,7 +991,7 @@
 .dash-cal button.end:hover:not(:disabled) {
   background: var(--primary);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: 600;
   border-radius: var(--radius-control);
 }
 
@@ -1012,7 +1034,21 @@
     flex-direction: column;
   }
 
-  .dash-arrow {
+  .dash-step.is-own {
+    flex: 1;
+  }
+
+  .dash-step:first-child,
+  .dash-step:first-child .dash-hit::after {
+    border-bottom-left-radius: 0;
+  }
+
+  .dash-step:last-child,
+  .dash-step:last-child .dash-hit::after {
+    border-bottom-left-radius: var(--radius-card);
+  }
+
+  .dash-arrow .ic {
     transform: rotate(90deg);
   }
 }

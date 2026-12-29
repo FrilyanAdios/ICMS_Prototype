@@ -3,8 +3,8 @@
 let CUR_REQ = null, detailTab = null, ITEM_VIEW_TAB = 'item', ITEM_VIEW_QI = null;
 /* Status + request-kind badges; shown beside the request number in the detail topbar. */
 function detailBadgesHTML(r) {
-  const bulkBadge = r.bulk ? ' <span class="badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe">Bulk Request — approved offline</span>' : '';
-  const sellBadge = (r.types || []).some(g => groupEditor(g)) ? ' <span class="badge" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1">' + (r.sellable ? 'Sellable' : 'Non-Sellable') + '</span>' : '';
+  const bulkBadge = r.bulk ? '<span class="b-bulk" title="Bulk request: approved offline">Bulk request · approved offline</span>' : '';
+  const sellBadge = (r.types || []).some(g => groupEditor(g)) ? '<span class="b-sell">' + (r.sellable ? 'Sellable' : 'Non-sellable') + '</span>' : '';
   return statusBadge(r.status) + bulkBadge + sellBadge;
 }
 /* Detail topbar: Back · request number · badges. Page-level actions (Report / Suggest / New) are hidden on
@@ -66,7 +66,7 @@ function detailHeaderHTML(r) {
     kv('Request date', r.requested || '—') +
     kv('ESCO entity', (r.entity || reqEntities(r.types))) +
     kv('Site', esc(siteName)) +
-    kv('Request type', '<div style="display:flex;gap:6px;flex-wrap:wrap">' + typeChips(r.types) + '</div>') +
+    kv('Request type', '<div class="tag-row">' + typeChips(r.types) + '</div>') +
     kv('Items', r.lines.length + ' lines') +
     kv('General remarks', esc(hdr.remarks || 'No supplementary remarks provided.'), 'long') +
     '</div>', { cls: 'req-block' });
@@ -78,19 +78,15 @@ function itemDetailCard(opts) {
   ITEM_VIEW_QI = hasBC ? opts.qi : null;
   const issued = CUR_REQ && CUR_REQ.status === 'issued';
   const logCnt = (CUR_REQ && CUR_REQ.bcIntegration && CUR_REQ.bcIntegration.log) ? CUR_REQ.bcIntegration.log.length : (issued ? 1 : 0);
-  const bcBtns = hasBC
-    ? '<div class="viewsw" style="margin-right:4px">' +
-    '<button type="button" class="' + (ITEM_VIEW_TAB === 'item' ? 'active' : '') + '" style="' + (ITEM_VIEW_TAB === 'item' ? 'background:var(--bg);color:var(--primary);box-shadow:var(--shadow-sm)' : '') + '" onclick="setItemViewTab(\'item\')">Item</button>' +
-    '<button type="button" class="' + (ITEM_VIEW_TAB === 'log' ? 'active' : '') + '" style="' + (ITEM_VIEW_TAB === 'log' ? 'background:var(--bg);color:var(--primary);box-shadow:var(--shadow-sm)' : '') + '" onclick="setItemViewTab(\'log\')">BC log (' + logCnt + ')</button>' +
-    '</div>'
-    : '';
+  const vbtn = (tab, label) => '<button type="button" class="' + (ITEM_VIEW_TAB === tab ? 'on' : '') + '" aria-pressed="' + (ITEM_VIEW_TAB === tab) + '" onclick="setItemViewTab(\'' + tab + '\')">' + label + '</button>';
+  const bcBtns = hasBC ? '<div class="viewsw sm" role="group" aria-label="Item view">' + vbtn('item', 'Item') + vbtn('log', 'BC log ' + countHTML(logCnt)) + '</div>' : '';
   const cardTitle = ITEM_VIEW_TAB === 'log' ? 'BC log' : 'Item';
   const canCoEd = typeof hasPerm !== 'function' || hasPerm('assignCoEditor');
   const coEdBtn = canCoEd ? '<button type="button" class="btn btn-sm" onclick="openAssignCoEditors()">' + ic('users', 14) + ' Assign editor</button>' : '';
-  return block(cardTitle, 'list', '<div id="itemDetailBox" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>', {
+  return block(cardTitle, 'list', '<div id="itemDetailBox" class="rd-item-box"></div>', {
     id: 'unifiedItemCard',
-    style: 'width:100%;display:flex;flex-direction:column',
-    actions: (bcBtns || coEdBtn) ? '<div style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">' + bcBtns + coEdBtn + '</div>' : ''
+    cls: 'rd-item-card',
+    actions: bcBtns + coEdBtn
   });
 }
 function setItemViewTab(tab) {
@@ -117,19 +113,19 @@ function renderCoEditorModal() {
   const r = CUR_REQ; if (!r) return;
   const list = r.coEditors || [];
   const rows = list.map((val, idx) =>
-    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">' +
-    '<select class="select" style="flex:1" onchange="CUR_REQ.coEditors[' + idx + ']=this.value">' +
-    '<option value="">— Select an editor —</option>' +
+    '<div class="coed-row">' +
+    '<select class="select" aria-label="Co-editor ' + (idx + 1) + '" onchange="CUR_REQ.coEditors[' + idx + ']=this.value">' +
+    '<option value="">Select an editor</option>' +
     CO_EDITOR_OPTS.map(o => '<option value="' + esc(o) + '"' + (val === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
     '</select>' +
-    '<button type="button" class="x-btn" title="Remove" onclick="CUR_REQ.coEditors.splice(' + idx + ',1);renderCoEditorModal()">' + ic('x', 16) + '</button>' +
+    '<button type="button" class="icon-btn ghost" title="Remove" aria-label="Remove co-editor ' + (idx + 1) + '" onclick="CUR_REQ.coEditors.splice(' + idx + ',1);renderCoEditorModal()">' + ic('x', 16) + '</button>' +
     '</div>'
   ).join('');
-  openModal('<div class="modal" style="max-width:480px"><div class="modal-head">' + mhIc('users') + '<div><div class="mt">Assign co-editors</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body"><div style="font-size:13px;font-weight:600;margin-bottom:8px">Co-editors</div>' +
+  openModal('<div class="modal sm">' + modalHeadHTML('Assign co-editors', { icon: 'users' }) +
+    '<div class="modal-body"><div class="line-sec">Co-editors</div>' +
     rows +
-    '<button type="button" class="btn btn-sm" style="border:1px dashed var(--border-input);color:var(--primary);background:var(--bg);margin-bottom:8px" onclick="CUR_REQ.coEditors.push(\'\');renderCoEditorModal()">+ Add editor</button>' +
-    (!list.length ? '<div style="font-size:12.5px;color:var(--fg-2)">No co-editors yet — only you and the primary editor can edit.</div>' : '') +
+    (!list.length ? emptyHTML('No co-editors yet. Only you and the primary editor can edit.', { sm: true, left: true }) : '') +
+    '<button type="button" class="btn btn-sm" onclick="CUR_REQ.coEditors.push(\'\');renderCoEditorModal()">' + ic('plus', 14) + ' Add editor</button>' +
     '</div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="CUR_REQ.coEditors=CUR_REQ.coEditors.filter(Boolean);closeModal();toast(\'Co-editors updated\')">Save changes</button></div></div>');
 }
@@ -144,11 +140,10 @@ function renderItemDetail() {
   /* Create in BC is merged into the Item tab: BC status header (desc, banner, stats, issues) above the lines, push action below. */
   const withBC = ITEM_VIEW_QI != null && typeof bcpUnifiedHeaderHTML === 'function';
   let html = withBC ? bcpUnifiedHeaderHTML(r, ITEM_VIEW_QI) : '';
-  if (types.length > 1) html += '<div class="tabs">' + types.map(t => { const n = r.lines.filter(l => l.type === t).length; return '<div class="tab ' + (t === detailTab ? 'active' : '') + '" onclick="setDetailTab(\'' + t + '\')">' + typeShort(t) + (n ? ' (' + n + ')' : '') + '</div>'; }).join('') + '</div>';
+  if (types.length > 1) html += '<div class="tabs" role="tablist">' + types.map(t => { const n = r.lines.filter(l => l.type === t).length, on = t === detailTab; return '<button type="button" class="tab' + (on ? ' active' : '') + '" role="tab" aria-selected="' + on + '" onclick="setDetailTab(\'' + t + '\')">' + typeShort(t) + (n ? countHTML(n) : '') + '</button>'; }).join('') + '</div>';
   let num = 0, rows = '';
   r.lines.forEach((l, j) => { if (l.type === detailTab) { num++; rows += lineCard(l, j, num, true); } });
-  const body = rows || '<div class="empty">No item lines for this type.</div>';
-  html += rows ? '<div class="lines-scroll" style="max-height:655px;overflow-y:auto;padding:0 6px 0 0;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;gap:8px">' + body + '</div>' : body;
+  html += rows ? '<div class="lines-scroll rd-lines">' + rows + '</div>' : emptyHTML('No item lines for this type.');
   if (withBC) html += bcpUnifiedFooterHTML(r, ITEM_VIEW_QI);
   box.innerHTML = html;
 }

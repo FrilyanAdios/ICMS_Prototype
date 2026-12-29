@@ -84,7 +84,7 @@ function ntfFilterOpts(cat) {
       .map(s => [s.name, s.name]);
   }
   if (cat === 'Request type') {
-    const out = (typeof SERIES !== 'undefined' ? SERIES : []).map(s => [s.group, s.prefix + ' Series — ' + s.name]);
+    const out = (typeof SERIES !== 'undefined' ? SERIES : []).map(s => [s.group, s.prefix + ' Series: ' + s.name]);
     out.push(['Force Approve Bulk', 'Force Approve Bulk']);
     return out;
   }
@@ -181,27 +181,25 @@ function ntfFiltered() {
   });
 }
 
+/* Notification type → shared status badge tone (badge text carries the meaning; tone only supports it) */
+const NTF_TONE = { restored: 'b-issued', archived: 'b-draft', override: 'b-rev', email: 'b-approved', inapp: 'b-approved', approved: 'b-approved', created: 'b-issued', duplicated: 'b-draft' };
 function ntfFeedHTML() {
-  const all = NOTIFS[ROLE] || [];
   const shown = ntfFiltered();
-  if (!shown.length) return '<div class="notif-empty">No matching notifications.</div>';
+  if (!shown.length) return emptyHTML('No matching notifications.');
   const groups = {};
   shown.forEach(n => { const g = n.group || 'OLDER'; (groups[g] || (groups[g] = [])).push(n); });
   return Object.keys(groups).map(g =>
-    '<div class="ntf-grp">' + esc(g) + '</div>' +
+    '<div class="line-sec">' + esc(g) + '</div>' +
     groups[g].map(n => {
-      const pillCls = n.kind === 'restored' ? 'ntf-pill-restored'
-        : (n.kind === 'archived' ? 'ntf-pill-archived'
-          : (n.kind === 'override' ? 'ntf-pill-override'
-            : (n.kind === 'inapp' ? 'ntf-pill-inapp' : 'ntf-pill-email')));
-      return '<div class="ntf-card" onclick="closeNotif();go(\'my\')">' +
+      const kind = /^\s*2\s*Series/i.test(n.series || '') ? 'b-fg' : 'b-rm';
+      return '<div class="ntf-card" role="button" tabindex="0" onclick="closeNotif();go(\'my\')" onkeydown="if(event.key===\'Enter\'){closeNotif();go(\'my\')}">' +
         '<div class="ntf-card-top">' +
-          '<span class="badge ' + pillCls + '">' + esc(n.pill) + '</span>' +
+          '<span class="badge no-dot ' + (NTF_TONE[n.kind] || 'b-approved') + '">' + esc(n.pill) + '</span>' +
           '<span class="ntf-date">' + esc(n.date) + '</span>' +
         '</div>' +
         '<div class="ntf-req">' + esc(n.reqNo) + '</div>' +
         '<div class="ntf-site">' + ic('mappin', 12) + '<span>' + esc(n.site) + '</span></div>' +
-        '<div class="ntf-series">' + esc(n.series) + '</div>' +
+        (n.series ? '<span class="b-type ' + kind + ' ntf-series">' + esc(n.series) + '</span>' : '') +
         '<div class="ntf-meta">' +
           '<div>Requestor: ' + esc(n.requestor) + '</div>' +
           (n.restoredBy ? '<div>Restored by: ' + esc(n.restoredBy) + '</div>' : '') +
@@ -224,13 +222,7 @@ function renderNotifFeed() {
   const cnt = document.getElementById('ntfCount');
   if (cnt) cnt.textContent = shown.length + ' of ' + all.length;
   const fBtn = document.getElementById('ntfFilterBtn');
-  if (fBtn) {
-    const fc = ntfFilterCount(ntfApplied);
-    fBtn.classList.toggle('on', fc > 0);
-    let b = fBtn.querySelector('.fp-btn-cnt');
-    if (fc && !b) { b = document.createElement('span'); b.className = 'fp-btn-cnt'; fBtn.appendChild(b); }
-    if (b) { if (fc) b.textContent = fc; else b.remove(); }
-  }
+  if (fBtn) { const fc = ntfFilterCount(ntfApplied); fBtn.classList.toggle('on', fc > 0); fpSetCount(fBtn, 'fp-btn-cnt', fc); }
 }
 
 function renderNotif() {
@@ -240,13 +232,13 @@ function renderNotif() {
   const shown = ntfFiltered();
   p.innerHTML =
     '<div class="ntf-head">' +
-      '<div><div class="ntf-title">Notifications</div><div class="ntf-sub">Activity on requests relevant to you — most recent first.</div></div>' +
-      '<button type="button" class="icon-btn ntf-close-btn" title="Close" aria-label="Close notifications" onclick="closeNotif()">' + ic('x', 15) + '</button>' +
+      '<div><div class="ntf-title">Notifications</div><div class="ntf-sub">Activity on requests relevant to you, most recent first.</div></div>' +
+      '<button type="button" class="icon-btn ghost sm ntf-close-btn" title="Close" aria-label="Close notifications" onclick="closeNotif()">' + ic('x', 16) + '</button>' +
     '</div>' +
     '<div class="ntf-tools">' +
       '<div class="ntf-search-row">' +
         '<div class="fb-search ntf-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search request no, requestor, site, series…" value="' + esc(ntfQ) + '" aria-label="Search notifications" oninput="ntfQ=this.value;renderNotifFeed()"></div>' +
-        '<div style="position:relative;flex-shrink:0">' +
+        '<div class="fp-anchor">' +
           fpBtnHTML({ id: 'ntfFilterBtn', count: ntfFilterCount(ntfApplied), onclick: 'toggleNtfFilter(event)', label: 'Filter notifications' }) +
           '<div class="fp-pop ntf-fp-pop" id="ntfFilterPop" role="dialog" onclick="event.stopPropagation()" aria-label="Filter notifications"></div>' +
         '</div>' +
@@ -268,5 +260,4 @@ document.addEventListener('click', function (e) {
   if (p && p.classList.contains('open') && !p.contains(e.target) && !(b && b.contains(e.target)) && !navN) {
     closeNotif();
   }
-  if (!e.target.closest('.hmenu-wrap') && typeof closeHMenus === 'function') closeHMenus();
 });

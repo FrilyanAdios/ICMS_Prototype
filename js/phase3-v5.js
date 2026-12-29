@@ -64,8 +64,8 @@ function p3SumTabsHTML(active) {
   const canChk = hasPerm('icmsBcCheck');
   const bcCnt = p3BcTotal(p3ShowSet()).toLocaleString('en-US');
   const chkCnt = p3ChkData(p3chk.bc).length.toLocaleString('en-US');
-  const tab = (k, t, n, tip) => '<button type="button" role="radio" data-p3view="' + k + '" title="' + esc(tip) + '" aria-checked="' + (active === k) + '"' + (active === k ? ' class="on"' : '') + '>' + t + (active === k ? ' <span class="tn">' + esc(n) + '</span>' : '') + '</button>';
-  return '<div class="p3-viewsw p3-sumtabs" role="radiogroup" aria-label="Item codes view">' +
+  const tab = (k, t, n, tip) => '<button type="button" role="radio" data-p3view="' + k + '" title="' + esc(tip) + '" aria-checked="' + (active === k) + '"' + (active === k ? ' class="on"' : '') + '>' + t + (active === k ? countHTML(esc(n), 'on') : '') + '</button>';
+  return '<div class="viewsw p3-sumtabs" role="radiogroup" aria-label="Item codes view">' +
     tab('icms', 'ICMS', '5,245', 'Item codes created in ICMS') +
     tab('bc', 'BC', bcCnt, 'Item codes as they are in the BCs you pick') +
     (canChk ? tab('check', 'ICMS ↔ BC', chkCnt, 'Compare ICMS with one BC and find differences') : '') +
@@ -98,7 +98,7 @@ function p3BindSumTabs() {
       } else place(to);
     }
   }
-  document.querySelectorAll('[data-p3view]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.p3-sumtabs [data-p3view]').forEach(b => b.onclick = () => {
     if (p3v5.tab === b.dataset.p3view) return;
     const cur = sw && sw.querySelector('button.on');
     p3TabSwitch = { from: cur ? { left: cur.offsetLeft, width: cur.offsetWidth } : null };
@@ -173,8 +173,8 @@ function p3ShowBcsHTML() {
         '<span class="p3-dmeta">' + esc(isSiteGrp ? (P3_SITE_ENTITY_ID[x.code] || 'Site') : x.bc) + '</span>' +
         '<button type="button" class="p3-donly" data-p3only="' + esc(x.code) + '" aria-label="Show only ' + esc(x.code) + '">Only</button></div>').join('');
   };
-  const presets = q ? '' : '<div class="p3-dpre" role="group" aria-label="Quick pick"><div class="p3-viewsw">' +
-    p3ShowPresets().map(p => '<button type="button" data-p3pre="' + p.k + '"' + (p3SameSet(sel, p.set) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(p.t) + ' <span class="tn">' + p.set.length + '</span></button>').join('') +
+  const presets = q ? '' : '<div class="p3-dpre" role="group" aria-label="Quick pick"><div class="viewsw sm">' +
+    p3ShowPresets().map(p => { const on = p3SameSet(sel, p.set); return '<button type="button" data-p3pre="' + p.k + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(p.t) + countHTML(p.set.length, on ? 'on' : '') + '</button>'; }).join('') +
     '</div></div>';
   return '<div class="p3-bcf">' +
     '<span class="p3-bcf-l" id="p3ShowBcL">Show BCs</span>' +
@@ -190,11 +190,7 @@ function p3ShowBcsHTML() {
 }
 
 function p3V5NoteHTML(icon, title, text, right) {
-  return '<section class="p3-v5-note" aria-label="' + esc(title) + '">' +
-    '<span class="p3-v5-tile">' + ic(icon, 16) + '</span>' +
-    '<div class="p3-v5-note-t"><b>' + esc(title) + '</b><span>' + text + '</span></div>' +
-    (right ? '<div class="p3-v5-note-r">' + right + '</div>' : '') +
-    '</section>';
+  return bannerHTML('', text, { title: esc(title), icon, action: right ? '<div class="p3-v5-note-r">' + right + '</div>' : '', cls: 'reg-banner p3-v5-note' });
 }
 
 function p3RefreshShowBcs() {
@@ -263,7 +259,7 @@ function renderSummaryBC() {
       ? '<button type="button" class="p3-code-link" data-p3bcview="' + esc(r.code) + '" onclick="event.stopPropagation()">' + esc(r.code) + '</button>'
       : esc(r.code), r.code, 'item code');
     const inBcHtml = '<div class="p3-flags"><span class="p3-flag' + (p3IsSite(inSel[0]) ? ' owner' : '') + '">' + esc(inSel[0]) + '</span>' +
-      (n > 0 ? '<button type="button" class="p3-flag p3-more-btn" data-p3inbc="' + esc(r.code) + '" onclick="event.stopPropagation()">' + ic('database', 12) + ' +' + n + ' more</button>' : '') +
+      (n > 0 ? '<button type="button" class="btn-link p3-more-btn" data-p3inbc="' + esc(r.code) + '" onclick="event.stopPropagation()">' + ic('database', 12) + ' +' + n + ' more</button>' : '') +
       '</div>';
     return '<tr' + (canView ? ' class="clickable" data-p3bcrow="' + esc(r.code) + '" title="View ' + esc(r.code) + ' in BC"' : '') + '>' +
       '<td class="mono p3-col-code" data-label="Item code">' + codeHtml + '</td>' +
@@ -276,7 +272,7 @@ function renderSummaryBC() {
   }).join('');
 
   const sync = '<span>Synced from <b>' + (sel.size === p3AllBCs().length ? 'all ' : '') + sel.size + ' BC' + (sel.size === 1 ? '' : 's') + '</b> · last sync ' + esc(p3v5.synced) + '</span>' +
-    '<button type="button" class="p3-lnk" id="p3BcSync">' + ic('refresh', 13) + ' Sync now</button>';
+    '<button type="button" class="btn-link" id="p3BcSync">' + ic('refresh', 14) + 'Sync now</button>';
 
   p3SyncRegisterCTA(false);
 
@@ -289,7 +285,7 @@ function renderSummaryBC() {
     p3V5NoteHTML('database', 'Item codes as they are in BC',
       'Every item code in the BCs you pick. Read only, no BC licence needed.' + (canView ? '' : ' Opening an item\'s BC details needs the View BC item code details permission.'),
       sync) +
-    '<div class="p3-sum-card"><div class="reg-frame"><div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl">' +
+    '<div class="p3-sum-card"><div class="reg-frame"><div class="p3-sum-body"><table class="reg-table p3-sum-tbl">' +
     '<colgroup><col style="width:155px"><col style="width:11%"><col><col style="width:11%"><col style="width:8%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:120px"></colgroup>' +
     '<thead><tr><th class="p3-col-code">Item code</th><th>Item category code</th><th>SKU description 1</th><th>Description 2</th><th>Base UOM</th><th>Purchase UOM</th><th>Sales UOM</th><th>Requestor</th><th>In BC</th></tr></thead>' +
     '<tbody>' + (rows || '<tr><td colspan="9"><div class="empty">No BC item code matches. Clear the search or show more BCs.</div></td></tr>') + '</tbody>' +
@@ -314,11 +310,11 @@ function p3OpenInBC(code) {
   const r = p3BcItems().find(x => x.code === code); if (!r) return;
   const tiles = r.inBC.map(c => ({ c, site: p3IsSite(c), co: p3BcCompany(c), env: p3BcEnv(c) }));
   const canView = hasPerm('viewBcItemDetails');
-  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('database') + '<div><div class="mt">In ' + tiles.length + ' BCs</div><div class="ms"><span class="p3-mono">' + esc(code) + '</span> · ' + esc(r.d1) + '</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide">' + modalHeadHTML('In ' + tiles.length + ' BCs', { icon: 'database', sub: '<span class="p3-mono">' + esc(code) + '</span> · ' + esc(r.d1) }) +
     '<div class="modal-body p3-msecs"><ul class="p3-reg-rows">' +
     tiles.map(t => '<li><div><b>' + esc(t.c) + (t.site ? ' <span class="p3-flag owner">Site</span>' : '') + '</b><span class="lg">' + esc(t.env) + '</span></div></li>').join('') +
     '</ul></div>' +
-    '<div class="modal-foot">' + (canView ? '<button type="button" class="btn btn-sm" id="p3InBcView">View BC details</button>' : '') + '<button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
+    '<div class="modal-foot">' + (canView ? '<button type="button" class="btn" id="p3InBcView">View BC details</button>' : '') + '<button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
   const vb = document.getElementById('p3InBcView');
   if (vb) vb.onclick = () => p3OpenBcItem(code);
 }
@@ -418,15 +414,15 @@ function p3RenderBcItem() {
 
   const dims = !dimsOk ? '' :
     '<section class="p3-bci-sec" id="p3bci-sd" data-p3bcisec="d"><h3>Dimensions<small>Default Dimensions · ' + P3_BC_DIMS.length + '</small></h3>' +
-    '<div class="p3-bci-hx" tabindex="0"><table class="p3-bci-tbl"><thead><tr><th>Table ID</th><th>No.</th><th>Dimension Code</th><th>Dimension Value Code</th><th>Dimension Value Name</th><th>Value Posting</th><th>Allowed Values Filter</th></tr></thead><tbody>' +
+    '<div class="p3-tframe p3-bci-hx" tabindex="0"><table class="reg-table compact p3-bci-tbl"><thead><tr><th>Table ID</th><th>No.</th><th>Dimension Code</th><th>Dimension Value Code</th><th>Dimension Value Name</th><th>Value Posting</th><th>Allowed Values Filter</th></tr></thead><tbody>' +
     P3_BC_DIMS.map(([c, v, n, icField]) => '<tr><td>27</td><td>' + esc(r.code) + '</td><td><span class="p3-bci-dc">' + hiQ(c) + '<span class="p3-icms-tag" title="ICMS field: ' + esc(icField) + '">ICMS</span></span></td><td>' + esc(v) + '</td><td>' + esc(n) + '</td><td class="p3-null">—</td><td class="p3-null">—</td></tr>').join('') +
-    '</tbody></table></div><p class="p3-help">Scroll sideways to see every column, like in BC.</p></section>';
+    '</tbody></table></div><p class="t-sub p3-bci-note">Scroll sideways to see every column, like in BC.</p></section>';
 
   const cmt = !cmtOk ? '' :
     '<section class="p3-bci-sec" id="p3bci-sc" data-p3bcisec="c"><h3>Comments<small>Comment Sheet · ' + cmts.length + '</small></h3>' +
-    (cmts.length ? '<table class="p3-bci-tbl p3-bci-cmt"><thead><tr><th>Date</th><th>Comment</th></tr></thead><tbody>' +
+    (cmts.length ? '<div class="p3-tframe"><table class="reg-table compact p3-bci-tbl p3-bci-cmt"><thead><tr><th>Date</th><th>Comment</th></tr></thead><tbody>' +
       cmts.map(([d, c]) => '<tr><td>' + esc(d) + '</td><td>' + esc(c) + '</td></tr>').join('') +
-      '</tbody></table>' : '<p class="p3-help">No comments in this BC.</p>') + '</section>';
+      '</tbody></table></div>' : emptyHTML('No comments in this BC.', { sm: true, left: true })) + '</section>';
 
   const nav = '<nav class="p3-bci-nav" aria-label="BC item card sections">' +
     shown.map((s, i) => {
@@ -436,34 +432,32 @@ function p3RenderBcItem() {
     '<hr><button type="button" data-p3bcij="d"' + (dimsOk ? '' : ' disabled') + '>Dimensions<span>' + (dimsOk ? P3_BC_DIMS.length : '—') + '</span></button>' +
     '<button type="button" data-p3bcij="c"' + (cmtOk ? '' : ' disabled') + '>Comments<span>' + (cmtOk ? cmts.length : '—') + '</span></button></nav>';
 
-  const src = icms ? '<div class="p3-bci-src">' + ic('info', 14) + '<span>' +
+  const src = icms ? bannerHTML('',
     (site ? 'Fields in ICMS come from <b>BC Fields Link · Sites · ' + esc(bc) + '</b> (series ' + (r.series || 1) + '): the ICMS form fields linked to a BC field.'
-      : 'Fields in ICMS come from <b>BC Fields Link · Entities · ' + esc(from) + ' → ' + esc(bc) + '</b>: the fields ticked to send, matched to ' + esc(bc) + '\'s own BC field names.') +
-    '</span>' + (hasPerm('manageBcFieldLinks') ? '<button type="button" class="p3-lnk" id="p3BciLink">Open BC Fields Link</button>' : '') + '</div>' : '';
+      : 'Fields in ICMS come from <b>BC Fields Link · Entities · ' + esc(from) + ' to ' + esc(bc) + '</b>: the fields ticked to send, matched to ' + esc(bc) + '\'s own BC field names.'),
+    { action: hasPerm('manageBcFieldLinks') ? '<button type="button" class="btn-link" id="p3BciLink">Open BC Fields Link</button>' : '', cls: 'sm flush p3-bci-src' }) : '';
 
   const res = q ? '<p class="p3-bci-res">' + fieldsShown + ' field' + (fieldsShown === 1 ? '' : 's') + ' match “' + esc(p3bci.q.trim()) + '” · other sections are hidden while you search</p>' : '';
   const inIcms = r.req ? 'Yes · ' + esc(r.reqNo || '—') + ' · ' + esc(r.req) : 'No · not requested in ICMS';
   const canCmp = hasPerm('icmsBcCheck');
 
-  openModal('<div class="modal p3-bci-dlg"><div class="modal-head">' + mhIc('database') +
-    '<div class="p3-icd-title"><div class="mt">BC Item Details</div><div class="p3-icd-tags"><span class="p3-flag code">' + copyableHTML(esc(r.code), r.code, 'item code') + '</span><span class="p3-flag">' + esc(r.d1) + '</span></div></div>' +
-    '<button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal xl p3-bci-dlg">' + modalHeadHTML('BC Item Details', { icon: 'database', sub: '<span class="p3-icd-tags"><span class="p3-flag code">' + copyableHTML(esc(r.code), r.code, 'item code') + '</span><span class="p3-flag">' + esc(r.d1) + '</span></span>' }) +
     '<div class="modal-body p3-bci-mb">' +
     '<div class="p3-bci-topcard">' +
     '<div class="p3-bci-tophead"><label for="p3BciBc" class="p3-bci-lbl">BC company</label>' +
-    '<div class="p3-v5-sync"><span class="p3-v5-sync-t">Fetched <b>' + esc(p3bci.fetched) + '</b></span><button type="button" class="p3-lnk" id="p3BciFetch">' + ic('refresh', 13) + ' Fetch latest</button></div></div>' +
+    '<div class="p3-v5-sync"><span class="p3-v5-sync-t">Fetched <b>' + esc(p3bci.fetched) + '</b></span><button type="button" class="btn-link" id="p3BciFetch">' + ic('refresh', 14) + 'Fetch latest</button></div></div>' +
     '<div class="p3-bci-co"><select class="fb-sel p3-bci-sel" id="p3BciBc">' +
     r.inBC.map((c, i) => '<option value="' + esc(c) + '"' + (c === bc ? ' selected' : '') + '>' + esc(c) + ' · ' + esc(p3BcCompany(c)) + (i === 0 ? ' (first created)' : '') + '</option>').join('') +
     '</select>' +
     '<dl class="p3-bci-card"><div><dt>Fields in this BC</dt><dd>' + total + ' fields · ' + P3_BC_CARD.length + ' sections</dd></div><div><dt>In ICMS</dt><dd>' + inIcms + '</dd></div><div><dt>Blocked in BC</dt><dd>' + (r.code === '22190000010' ? 'Yes' : 'No') + '</dd></div></dl></div>' +
     '<div class="p3-bci-tools"><div class="fb-search p3-bci-q"><span class="fb-ic">' + ic('search', 15) + '</span><input id="p3BciQ" type="search" placeholder="Find a field…" value="' + esc(p3bci.q) + '"></div>' +
-    '<div class="p3-viewsw" role="radiogroup" aria-label="Fields shown"><button type="button" role="radio" data-p3bcim="all" class="' + (icms ? '' : 'on') + '" aria-checked="' + (!icms) + '">All fields <span class="tn">' + total + '</span></button><button type="button" role="radio" data-p3bcim="icms" class="' + (icms ? 'on' : '') + '" aria-checked="' + icms + '">Fields in ICMS <span class="tn">' + nIc + '</span></button></div>' +
+    '<div class="viewsw" role="radiogroup" aria-label="Fields shown"><button type="button" role="radio" data-p3bcim="all" class="' + (icms ? '' : 'on') + '" aria-checked="' + (!icms) + '">All fields' + countHTML(total, icms ? '' : 'on') + '</button><button type="button" role="radio" data-p3bcim="icms" class="' + (icms ? 'on' : '') + '" aria-checked="' + icms + '">Fields in ICMS' + countHTML(nIc, icms ? 'on' : '') + '</button></div>' +
     '<div class="sp"></div>' +
     (canCmp ? (r.req ? '<button type="button" class="btn btn-md" id="p3BciCmp" onclick="p3cmp.back=true;p3OpenCompare(p3bci.code,p3bci.bc)">' + ic('compare', 15) + ' Compare to ICMS</button>' : '<button type="button" class="btn btn-md" disabled title="This code isn\'t in ICMS, so there is nothing to compare">' + ic('compare', 15) + ' Compare to ICMS</button>') : '') +
     '</div></div>' + src + res +
-    '<div class="p3-bci-wrap">' + nav + '<div class="p3-bci-pane" id="p3BciPane" tabindex="0">' + (secs + dims + cmt || '<div class="empty">No field matches. Clear the search to see every field.</div>') + '</div></div>' +
+    '<div class="p3-bci-wrap">' + nav + '<div class="p3-bci-pane" id="p3BciPane" tabindex="0">' + (secs + dims + cmt || emptyHTML('No field matches. Clear the search to see every field.')) + '</div></div>' +
     '</div>' +
-    '<div class="modal-foot"><span class="p3-icd-src">Field names and order come from ' + esc(bc) + '\'s BC item card. Read only.</span><div class="sp"></div><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
+    '<div class="modal-foot"><span class="mf-note">Field names and order come from ' + esc(bc) + '\'s BC item card. Read only.</span><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
 
   const pane = document.getElementById('p3BciPane');
   let lock = null, lockT = 0;
@@ -509,7 +503,7 @@ const P3_ST5 = {
 };
 const p3Pill5 = (k, extra) => {
   const s = P3_ST5[k] || ['b-wait', k];
-  return '<span class="badge ' + s[0] + '"><span class="b-dot"></span>' + esc(String(s[1])) + (extra != null && extra !== '' ? ' · ' + esc(String(extra)) : '') + '</span>';
+  return '<span class="badge ' + s[0] + '">' + esc(String(s[1])) + (extra != null && extra !== '' ? ' · ' + esc(String(extra)) : '') + '</span>';
 };
 const P3_CHK_ROWS = {
   Bintan: [
@@ -697,11 +691,11 @@ function p3ChkStripHTML(sync) {
   const cnt = p3ChkCounts(p3chk.bc);
   const st = p3ChkApplied.Status || [];
   const cur = !st.length ? 'all' : st.length === 1 ? st[0] : '';
+  const tone = { same: 'ok', empty: 'warn', diff: 'error' };
   return '<section class="p3-chk-st" aria-label="Match status">' +
-    '<div class="p3-chk-st-row" role="radiogroup" aria-label="Show item codes by status">' +
-    P3_CHK_ST.map(([k, t]) => '<button type="button" role="radio" class="p3-chk-st-b' + (cur === k ? ' on' : '') + '" data-p3chkst="' + k + '" aria-checked="' + (cur === k) + '">' +
-      '<span class="p3-chk-st-l">' + (k === 'all' ? '' : '<span class="p3-chk-dot d-' + k + '"></span>') + esc(t) + '</span>' +
-      '<b>' + esc(cnt[k]) + '</b></button>').join('') +
+    '<div class="kpi-strip p3-chk-kpis" role="radiogroup" aria-label="Show item codes by status">' +
+    P3_CHK_ST.map(([k, t]) => '<button type="button" role="radio" class="kpi' + (tone[k] && +cnt[k] ? ' ' + tone[k] : '') + (cur === k ? ' on' : '') + '" data-p3chkst="' + k + '" aria-checked="' + (cur === k) + '">' +
+      '<span class="kpi-n">' + esc(cnt[k]) + '</span><span class="kpi-l">' + esc(t) + '</span></button>').join('') +
     '</div>' +
     '<div class="p3-chk-st-sync">' + sync + '</div>' +
     p3ChkByFieldHTML() +
@@ -720,9 +714,9 @@ function p3ChkByFieldHTML() {
     '<button type="button" class="p3-chk-byf-t" id="p3ChkByfT" aria-expanded="' + !!p3chk.byf + '" aria-controls="p3ChkByfP">' +
     '<span class="p3-chk-byf-chev">' + ic('chev', 15) + '</span>By field <span class="p3-chk-byf-c">' + list.length + ' fields with issues</span></button>' +
     /* Always in the page; opening animates its height (grid rows 0fr → 1fr) instead of re-rendering */
-    '<div class="p3-byf-panel"' + (p3chk.byf ? '' : ' inert') + '><div id="p3ChkByfP"><div class="p3-cmp-wrap p3-byf-card"><table class="p3-cmp-t p3-byf-t"><colgroup><col><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>ICMS field → BC field</th><th>Field empty in BC</th><th>Field different</th></tr></thead><tbody>' +
+    '<div class="p3-byf-panel"' + (p3chk.byf ? '' : ' inert') + '><div id="p3ChkByfP"><div class="p3-tframe p3-byf-card"><table class="reg-table compact p3-byf-t"><colgroup><col><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th><span class="p3-route">ICMS field' + ic('aright', 12) + 'BC field</span></th><th>Field empty in BC</th><th>Field different</th></tr></thead><tbody>' +
       list.map(([l, bf, e, d]) => '<tr><td><b>' + esc(l) + '</b><span class="k">BC: ' + esc(bf) + '</span></td><td>' + cell('empty', l, e) + '</td><td>' + cell('diff', l, d) + '</td></tr>').join('') +
-      '</tbody></table></div><p class="p3-help">Counts item codes per field, so one item code with two fields shows in both rows. Only fields linked in BC Fields Link are compared.</p></div></div>' +
+      '</tbody></table></div><p class="t-sub p3-byf-note">Counts item codes per field, so one item code with two fields shows in both rows. Only fields linked in BC Fields Link are compared.</p></div></div>' +
     '</div>';
 }
 
@@ -747,19 +741,19 @@ function renderSummaryCheck() {
     const st = !r.code5 && !Object.keys(r.iss).length
       ? p3Pill5('same')
       : r.code5
-        ? p3Pill5(r.code5) + '<span class="p3-help">' + (r.code5 === 'miss' ? 'Registered to ' + esc(p3chk.bc) + ' in ICMS, not found in BC' : 'Maybe an old code made in BC before ICMS') + '</span>'
+        ? p3Pill5(r.code5) + '<span class="t-sub">' + (r.code5 === 'miss' ? 'Registered to ' + esc(p3chk.bc) + ' in ICMS, not found in BC' : 'Maybe an old code made in BC before ICMS') + '</span>'
         : Object.entries(r.iss).map(([k, fs]) => p3Pill5(k, nF(fs.length))).join('');
     return '<tr class="clickable' + (r.code5 === 'onlybc' ? ' p3-onlybc' : '') + '" data-p3chkrow="' + esc(r.code) + '" onclick="if(!event.target.closest(\'button,a,input,label,select\'))p3OpenCompare(this.dataset.p3chkrow)">' +
       '<td class="mono p3-col-code">' + copyableHTML('<button type="button" class="p3-code-link" data-p3cmplink="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmplink)">' + esc(r.code) + '</button>', r.code, 'item code') + '</td>' +
       '<td class="wrap-cell">' + esc(r.d1) + '</td>' +
       '<td>' + (r.first ? '<span class="p3-flag' + (p3IsSite(r.first) ? ' owner' : '') + '">' + esc(r.first) + '</span>' : '<span class="p3-null">—</span>') + '</td>' +
       '<td><div class="p3-stc">' + st + '</div></td>' +
-      '<td style="text-align:right"><button type="button" class="btn btn-sm" data-p3cmp="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmp)" aria-label="Details of ' + esc(r.code) + '">Details' + ic('chevright', 14) + '</button></td>' +
+      '<td class="ta-r"><button type="button" class="btn btn-sm" data-p3cmp="' + esc(r.code) + '" onclick="event.stopPropagation();p3OpenCompare(this.dataset.p3cmp)" aria-label="Details of ' + esc(r.code) + '">Details' + ic('chevright', 14) + '</button></td>' +
       '</tr>';
   }).join('');
 
   const sync = '<span><b>' + esc(p3chk.bc) + ' BC</b> · synced ' + esc(p3chk.synced) + '</span>' +
-    '<button type="button" class="p3-lnk" id="p3ChkSync">' + ic('refresh', 13) + ' Sync now</button>';
+    '<button type="button" class="btn-link" id="p3ChkSync">' + ic('refresh', 14) + 'Sync now</button>';
 
   p3SyncRegisterCTA(false);
   p3SyncChkExportCTA(true);
@@ -771,7 +765,7 @@ function renderSummaryCheck() {
     '<input type="text" id="p3ChkQ" aria-label="Search item code" placeholder="Search item code…" value="' + esc(p3chk.q) + '">' +
     (p3chk.q ? '<button type="button" class="fb-clear-x" id="p3ChkQX" aria-label="Clear search">' + ic('x', 14) + '</button>' : '') + '</div>' +
     p3SumTabsHTML('check') +
-    '<div style="position:relative">' +
+    '<div class="fp-anchor">' +
     fpBtnHTML({ id: 'p3ChkFilterBtn', count: fCount, onclick: 'toggleP3ChkFilter()', label: 'Filter ICMS BC check' }) +
     '<div id="p3ChkFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
     '</div>' +
@@ -779,10 +773,10 @@ function renderSummaryCheck() {
     '<div id="p3ChkChips" class="fp-chips-slot">' + p3ChkChipsHTML() + '</div>' +
     p3ChkStripHTML(sync) +
     '<div class="p3-sum-card"><div class="reg-frame">' +
-    '<div class="p3-sum-body" style="max-height:none"><table class="reg-table p3-sum-tbl p3-chk-tbl">' +
+    '<div class="p3-sum-body"><table class="reg-table p3-sum-tbl p3-chk-tbl">' +
     '<colgroup><col style="width:155px"><col><col style="width:14%"><col style="width:26%"><col style="width:120px"></colgroup>' +
     '<thead><tr><th class="p3-col-code">Item code</th><th>SKU description 1</th><th>First created</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>' +
-    '<tbody>' + (rows || '<tr><td colspan="5"><div class="empty">No item code matches. Clear the search or pick another status or field.</div></td></tr>') + '</tbody>' +
+    '<tbody>' + (rows || '<tr><td colspan="5">' + emptyHTML('No item code matches. Clear the search or pick another status or field.') + '</td></tr>') + '</tbody>' +
     '</table></div></div>' +
     '<div class="reg-foot">' + regFootHTML({ total: p3chk.total, page: p3chk.page, per: p3chk.per, sizes: [10, 20, 50], unit: 'item code', pageVar: 'p3chk.page', perVar: 'p3chk.per', render: 'renderSummary()' }) + '</div>' + '</div>' +
     '</div>', true);
@@ -870,35 +864,31 @@ function p3RenderCompare() {
   const caps = '<span class="p3-cmp-n">' + (mode ? '<b>' + all.length + '</b> linked fields' : '<b>' + all.length + '</b> fields in both ICMS and ' + esc(p3cmp.bc) + ' BC') + '</span>' +
     (mode ? p3Pill5(mode) : ['same', 'empty', 'diff', 'notfound'].filter(k => cnt(k)).map(k => p3Pill5(k, cnt(k))).join(''));
   const note = mode === 'miss'
-    ? '<div class="p3-v5-banner">' + ic('info', 16) + '<div>ICMS shows this code as registered to <b>' + esc(p3cmp.bc) + '</b>' + (r.at ? ' on ' + esc(r.at) : '') + ', but ' + esc(p3cmp.bc) + ' BC doesn\'t have it. It may have been deleted or blocked in BC, or the registration didn\'t finish.</div></div>'
+    ? bannerHTML('', 'ICMS shows this code as registered to <b>' + esc(p3cmp.bc) + '</b>' + (r.at ? ' on ' + esc(r.at) : '') + ', but ' + esc(p3cmp.bc) + ' BC doesn\'t have it. It may have been deleted or blocked in BC, or the registration didn\'t finish.', { cls: 'sm flush' })
     : mode === 'onlybc'
-      ? '<div class="p3-v5-banner">' + ic('info', 16) + '<div>This code is in ' + esc(p3cmp.bc) + ' BC but not in ICMS. It may be an old code made in BC before ICMS.</div></div>' : '';
+      ? bannerHTML('', 'This code is in ' + esc(p3cmp.bc) + ' BC but not in ICMS. It may be an old code made in BC before ICMS.', { cls: 'sm flush' }) : '';
   const shown = secs.map(([s, fs]) => [s, p3cmp.only ? fs.filter(f => f.res !== 'same') : fs]).filter(([, fs]) => fs.length);
   const cls = { empty: 'e', diff: 'd', notfound: 'n', notin: 'n', noticms: 'n', same: '' };
 
-  openModal('<div class="modal p3-xl-dlg"><div class="modal-head">' +
-    mhIc('compare') +
-    '<div class="p3-icd-title"><div class="mt">Compare</div><div class="p3-icd-tags"><span class="p3-flag code">' + copyableHTML(esc(p3cmp.code), p3cmp.code, 'item code') + '</span><span class="p3-flag owner">ICMS ↔ ' + esc(p3cmp.bc) + ' BC</span></div></div>' +
-    '<span class="p3-cmp-hacts">' +
-    (p3cmp.back ? '<button type="button" class="btn btn-sm p3-cmp-hback" id="p3CmpBack" onclick="p3cmp.back=false;p3OpenBcItem(p3cmp.code,p3cmp.bc)">' + ic('chevleft', 15) + ' Back</button>' : '') +
-    '<button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button>' +
-    '</span></div>' +
+  const head = modalHeadHTML('Compare', { icon: 'compare', sub: '<span class="p3-icd-tags"><span class="p3-flag code">' + copyableHTML(esc(p3cmp.code), p3cmp.code, 'item code') + '</span><span class="p3-flag owner">ICMS ↔ ' + esc(p3cmp.bc) + ' BC</span></span>' });
+  const back = p3cmp.back ? '<button type="button" class="btn btn-sm btn-ghost p3-cmp-hback" id="p3CmpBack" onclick="p3cmp.back=false;p3OpenBcItem(p3cmp.code,p3cmp.bc)">' + ic('chevleft', 15) + ' Back</button>' : '';
+  openModal('<div class="modal xl p3-xl-dlg">' + (back ? head.replace('<button type="button" class="x-btn"', back + '<button type="button" class="x-btn"') : head) +
     '<div class="modal-body p3-cmp-mb">' +
     '<div class="p3-cmp-topcard">' +
     '<div class="p3-cmp-top"><label class="p3-chk-sel"><span>Compare with</span><select class="fb-sel" id="p3CmpBc">' + bcOpts.map(c => '<option value="' + esc(c) + '"' + (c === p3cmp.bc ? ' selected' : '') + '>' + esc(c) + ' BC</option>').join('') + '</select></label>' +
-    '<div class="p3-viewsw" role="radiogroup" aria-label="Rows shown"><button type="button" role="radio" data-p3cmpo="0" class="' + (p3cmp.only ? '' : 'on') + '" aria-checked="' + (!p3cmp.only) + '">All fields</button><button type="button" role="radio" data-p3cmpo="1" class="' + (p3cmp.only ? 'on' : '') + '" aria-checked="' + p3cmp.only + '">Only issues</button></div>' +
-    '<div class="sp"></div><p class="p3-v5-sync"><span>Fetched <b>' + esc(p3cmp.fetched) + '</b></span><button type="button" class="p3-lnk" id="p3CmpFetch">' + ic('refresh', 13) + ' Fetch latest</button></p></div>' +
+    '<div class="viewsw" role="radiogroup" aria-label="Rows shown"><button type="button" role="radio" data-p3cmpo="0" class="' + (p3cmp.only ? '' : 'on') + '" aria-checked="' + (!p3cmp.only) + '">All fields</button><button type="button" role="radio" data-p3cmpo="1" class="' + (p3cmp.only ? 'on' : '') + '" aria-checked="' + p3cmp.only + '">Only issues</button></div>' +
+    '<div class="sp"></div><p class="p3-v5-sync"><span>Fetched <b>' + esc(p3cmp.fetched) + '</b></span><button type="button" class="btn-link" id="p3CmpFetch">' + ic('refresh', 14) + 'Fetch latest</button></p></div>' +
     '<div class="p3-cmp-caps">' + caps + '</div>' +
     '</div>' +
     '<div class="p3-cmp-secs">' + note +
-    (shown.map(([s, fs]) => '<section class="p3-cmp-card"><div class="p3-cmp-card-h"><span>' + esc(s) + '</span><small>' + fs.length + ' field' + (fs.length === 1 ? '' : 's') + '</small></div><div class="p3-cmp-wrap"><table class="p3-cmp-t"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:28%"><col></colgroup><thead><tr><th>ICMS field</th><th>ICMS value</th><th>BC value</th><th>Result</th></tr></thead><tbody>' +
+    (shown.map(([s, fs]) => '<section class="p3-cmp-card"><div class="p3-cmp-card-h"><span>' + esc(s) + '</span><small>' + fs.length + ' field' + (fs.length === 1 ? '' : 's') + '</small></div><div class="p3-cmp-wrap"><table class="reg-table compact p3-cmp-t"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:28%"><col></colgroup><thead><tr><th>ICMS field</th><th>ICMS value</th><th>BC value</th><th>Result</th></tr></thead><tbody>' +
       fs.map(f => '<tr class="' + (cls[f.res] || '') + '"><td><b>' + esc(f.l) + '</b><span class="k">' + esc(f.k) + '</span></td><td>' + (f.iv ? esc(f.iv) : '<span class="emp">' + (f.res === 'noticms' ? 'Not in ICMS' : '—') + '</span>') + '</td>' +
         '<td>' + (f.bv ? esc(f.bv) : '<span class="emp">' + (f.res === 'empty' ? 'Empty' : f.res === 'notin' ? 'Not in BC' : f.res === 'notfound' ? 'Not found in this BC' : '—') + '</span>') + '<span class="k">' + (f.b ? 'BC: ' + esc(f.b) : 'Pick a field in BC Fields Link') + '</span></td><td>' + p3Pill5(f.res) + '</td></tr>').join('') +
-      '</tbody></table></div></section>').join('') || '<div class="empty">No issues. Every linked field is the same in ICMS and this BC.</div>') +
+      '</tbody></table></div></section>').join('') || emptyHTML('No issues. Every linked field is the same in ICMS and this BC.', { icon: 'checkc' })) +
     '</div></div>' +
     '<div class="modal-foot">' +
-    (mode === 'miss' && canAccessPage('registrations') ? '<button type="button" class="btn" onclick="closeModal();go(\'registrations\')">Open Entity registrations</button>' : '<span class="p3-help">Rows are the fields in both ICMS and ' + esc(p3cmp.bc) + ' BC, as in BC Item Details → Fields in ICMS. Read only.</span>') +
-    '<div class="sp"></div><button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
+    (mode === 'miss' && canAccessPage('registrations') ? '<button type="button" class="btn p3-foot-l" onclick="closeModal();go(\'registrations\')">Open Entity registrations</button>' : '<span class="mf-note">Rows are the fields in both ICMS and ' + esc(p3cmp.bc) + ' BC, as in BC Item Details, Fields in ICMS. Read only.</span>') +
+    '<button type="button" class="btn" onclick="closeModal()">Close</button></div></div>');
 
   const bcSel = document.getElementById('p3CmpBc');
   if (bcSel) bcSel.onchange = e => { p3cmp.bc = e.target.value; p3RenderCompare(); };

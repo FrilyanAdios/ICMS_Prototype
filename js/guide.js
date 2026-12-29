@@ -1,6 +1,7 @@
 /* Interactive Guide page — How ICMS works */
 let guideStep = 1;
 let guideLastRole = null;
+let guideFootRO = null;
 const guideOpen = new Set();
 const guideSubOpen = new Set(['s2-bulk', 's2-nonbulk', 's2-approval']);
 const guideReviewOpen = new Set();
@@ -66,21 +67,24 @@ function guideIsStepDone(n, st) {
   return p.total > 0 && p.done >= p.total;
 }
 
-function guideBadge(fam, text, dot) {
-  return '<span class="badge b-' + fam + (dot ? '' : ' no-dot') + '">' + (dot ? '<span class="d"></span>' : '') + esc(text) + '</span>';
+/* series tag, same as the Type column in the registers: kind 'rm' = 1-series, 'fg' = 2-series */
+function guideSeriesTag(label, kind) {
+  return '<span class="b-type b-' + (kind === 'fg' ? 'fg' : 'rm') + '">' + esc(label) + '</span>';
 }
 
 function guideList(items) {
   return '<ol class="guide-ol">' + items.map((t, i) => '<li><span class="guide-num">' + (i + 1) + '</span><div class="guide-li-txt">' + t + '</div></li>').join('') + '</ol>';
 }
 
+/* a tip in the shared warning banner (static text, so no role="alert") */
 function guideCallout(html) {
-  return '<div class="guide-callout">' + ic('bulb', 16) + '<div>' + html + '</div></div>';
+  return '<div class="banner warn sm flush guide-callout">' + ic('bulb', 16) + '<div>' + html + '</div></div>';
 }
 
 function guideActionBtn(page, label, iconName, taskId) {
   if (typeof canAccessPage === 'function' && !canAccessPage(page)) return '';
-  return '<button type="button" class="btn btn-sm btn-primary" onclick="guideExplore(\'' + esc(page) + '\',\'' + esc(taskId || '') + '\')">' +
+  /* outlined, not filled: the step's sticky "Next" is the one filled primary on screen */
+  return '<button type="button" class="btn btn-sm" onclick="guideExplore(\'' + esc(page) + '\',\'' + esc(taskId || '') + '\')">' +
     ic(iconName || 'aright', 14) + '<span>' + esc(label) + '</span>' +
     '</button>';
 }
@@ -95,11 +99,69 @@ let guideTourTarget = null;
 let guideTourExtra = null;
 let guideTourRaf = null;
 let guideTourRO = null;
+let guidePopLock = null;
+
+/* Tutorial pacing. People read a tip first, then watch it happen, so:
+   - every simulated step waits GUIDE_SIM_PACE times longer (short typing ticks under 400ms keep their speed);
+   - whatever a stop schedules as it opens (its onEnter) starts GUIDE_SIM_LEAD later, the reading time, so
+     nothing opens or moves before the tip has been read. */
+const GUIDE_SIM_PACE = 1.4;
+const GUIDE_SIM_LEAD = 1500;
+let guideSimLead = 0;
 
 function guideTourAddTimer(fn, ms, isInterval) {
-  const id = isInterval ? setInterval(fn, ms) : setTimeout(fn, ms);
+  const wait = ms >= 400 ? Math.round(ms * GUIDE_SIM_PACE) : ms;
+  const lead = guideSimLead;
+  if (isInterval && lead) {
+    const t = setTimeout(() => {
+      const iv = setInterval(fn, wait);
+      guideTourTimers.push({ id: iv, isInterval: true });
+    }, lead);
+    guideTourTimers.push({ id: t, isInterval: false });
+    return t;
+  }
+  const id = isInterval ? setInterval(fn, wait) : setTimeout(fn, wait + lead);
   guideTourTimers.push({ id, isInterval: !!isInterval });
   return id;
+}
+
+/* Select to register stops (Item Code Summary tour) */
+function guideP3RegStart() {
+  if (typeof p3SumSelMode !== 'undefined' && !p3SumSelMode && typeof p3SumStartSelect === 'function') p3SumStartSelect();
+}
+
+function guideP3RegRows() {
+  return [...document.querySelectorAll('#view .p3-sum-tbl tbody input[type="checkbox"]:not(:disabled)')].slice(0, 2);
+}
+
+/* keep the selection while moving between the three register stops; drop it anywhere else (or on exit) */
+function guideP3RegLeave() {
+  const next = guideTourStops[guideTourIdx];
+  if (next && next.p3Reg) return;
+  if (typeof p3SumCancelSelect === 'function' && typeof p3SumSelMode !== 'undefined' && p3SumSelMode) p3SumCancelSelect();
+}
+
+/* filter stops: the panel opens with the stop, so the tip is placed clear of it from the start and never has to
+   move; the categories only start cycling after the reading time (guideTourAddTimer lead) */
+function guideSimOpenFilter(popId, openFn) {
+  const pop = document.getElementById(popId);
+  if (pop && !pop.classList.contains('open')) openFn();
+  guideSimFilterCats(popId);
+}
+
+/* where a dropdown (dsel) in this block will reach once it opens, in viewport y; a stop's reserve(), so the tip
+   is placed clear of the list before it opens instead of jumping when it does */
+function guideDselReserve(blockSel) {
+  const blk = document.querySelector(blockSel);
+  const btn = blk && blk.querySelector('.dsel-btn');
+  const sel = blk && blk.querySelector('select');
+  if (!btn || !sel) return 0;
+  /* options wrap: about 7px a character across the list width, 19px a line, 18px padding per option */
+  const br = btn.getBoundingClientRect();
+  const perLine = Math.max(10, Math.floor((br.width - 48) / 7));
+  const listH = [...sel.options].filter(o => o.value !== '')
+    .reduce((h, o) => h + 18 + 19 * Math.max(1, Math.ceil(o.text.length / perLine)), 0);
+  return br.bottom + 4 + Math.min(310, listH + 24);
 }
 
 function guideStopSim() {
@@ -452,10 +514,54 @@ function guidePositionSpotAndPop(target, extraEl) {
   const topSafe = 16;
   const bottomSafe = 78;
   const maxBottom = window.innerHeight - bottomSafe;
-  const sr = { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h };
-  let top = 0, left = 0, pos = 'top';
+  const spot = { left: x, top: y, right: x + w, bottom: y + h };
 
-  if (sr.bottom + gap + ph <= maxBottom) {
+  /* The tip holds still while it is read: once a stop has settled, it keeps its place relative to the target
+     (so it still follows scrolling) and only moves if the spotlight would now cover it or it left the screen. */
+  const now = performance.now();
+  const lock = guidePopLock;
+  /* the same target, or one re-rendered in the same place (a pick re-renders the block) */
+  const sameTarget = !!lock && (lock.target === target ||
+    (Math.abs(rect.left - lock.rx) < 8 && Math.abs(rect.top - lock.ry) < 8));
+  if (lock && sameTarget && now > lock.settle) {
+    const lt = rect.top + lock.dy;
+    const ll = rect.left + lock.dx;
+    const fits = lt >= topSafe && lt + ph <= maxBottom && ll >= 4 && ll + pw <= window.innerWidth - 4;
+    const hits = ll < spot.right && ll + pw > spot.left && lt < spot.bottom && lt + ph > spot.top;
+    if (fits && !hits) {
+      pop.style.top = Math.round(lt) + 'px';
+      pop.style.left = Math.round(ll) + 'px';
+      lock.target = target;
+      lock.rx = rect.left;
+      lock.ry = rect.top;
+      return;
+    }
+  }
+
+  /* placement area: the spotlight plus room the stop says it is about to need (a dropdown opening below it) */
+  const sr = { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h };
+  if (!(extraEl && extraEl.isConnected) && guideActiveStop && typeof guideActiveStop.reserve === 'function') {
+    const rb = guideActiveStop.reserve();
+    if (rb && rb + padSpot > sr.bottom) {
+      sr.bottom = Math.round(rb + padSpot);
+      sr.height = sr.bottom - sr.top;
+    }
+  }
+  let top = 0, left = 0, pos = 'top';
+  /* a stop that opens something below its target (reserve) puts the tip beside it instead: the list never
+     reaches it there, and there is no empty gap left under the target once the list closes */
+  const preferSide = !!(guideActiveStop && typeof guideActiveStop.reserve === 'function');
+  const sideTop = Math.max(topSafe, Math.min(maxBottom - ph, spot.top + 16));
+
+  if (preferSide && spot.right + gap + pw <= window.innerWidth - sideSafe) {
+    top = sideTop;
+    left = spot.right + gap;
+    pos = 'left';
+  } else if (preferSide && spot.left - gap - pw >= sideSafe) {
+    top = sideTop;
+    left = spot.left - gap - pw;
+    pos = 'right';
+  } else if (sr.bottom + gap + ph <= maxBottom) {
     top = sr.bottom + gap;
     left = Math.max(sideSafe, Math.min(window.innerWidth - pw - sideSafe, sr.left + sr.width / 2 - pw / 2));
     pos = 'top';
@@ -494,6 +600,15 @@ function guidePositionSpotAndPop(target, extraEl) {
   pop.style.top = Math.round(top) + 'px';
   pop.style.left = Math.round(left) + 'px';
   pop.dataset.pos = pos;
+  /* a new target gets ~650ms (the scroll into view) of free placement before the lock holds it */
+  guidePopLock = {
+    target,
+    rx: rect.left,
+    ry: rect.top,
+    dx: left - rect.left,
+    dy: top - rect.top,
+    settle: sameTarget ? lock.settle : now + 650
+  };
 }
 
 function guideRepositionActive() {
@@ -560,71 +675,78 @@ const GUIDE_FEATURE_TOURS = {
       softSpot: true,
       simLabel: 'Stepping through filter categories',
       title: 'Filter Items',
-      body: 'Watch the filter categories cycle automatically (Type → Series Category → Site → Sellable → Requestor) — click Apply when ready.',
+      body: 'Watch the filter categories cycle automatically (Type → Series Category → Site → Sellable → Requestor), then click Apply when ready.',
       onEnter: () => {
-        const p = document.getElementById('p3SumFilterPop');
-        if (p && !p.classList.contains('open') && typeof toggleP3SumFilter === 'function') toggleP3SumFilter();
-        guideSimFilterCats('p3SumFilterPop');
+        guideSimOpenFilter('p3SumFilterPop', () => { if (typeof toggleP3SumFilter === 'function') toggleP3SumFilter(); });
       },
       onLeave: () => {
         const p = document.getElementById('p3SumFilterPop');
         if (p && p.classList.contains('open') && typeof toggleP3SumFilter === 'function') toggleP3SumFilter();
       }
     },
+    /* Select to register is three stops, one tip each: the button, ticking rows, then the Register / Cancel
+       bar. They share one selection (p3Reg); it is cancelled only when the tour moves to another stop. */
     {
       sel: '#tbRegister',
-      softSpot: true,
-      simLabel: 'Simulating Select to register',
+      p3Reg: true,
+      simLabel: 'Highlighting Select to register',
       title: 'Select to Register',
-      body: '1) Click Select to register → 2) Check the item rows you want → 3) Click Register (or Cancel to exit).',
+      body: 'Click Select to register to start choosing the item codes you want to register into your Business Centrals.',
       onEnter: () => {
         if (typeof p3SumCancelSelect === 'function' && typeof p3SumSelMode !== 'undefined' && p3SumSelMode) p3SumCancelSelect();
         const btn = document.getElementById('tbRegister');
         if (btn) btn.classList.add('guide-sim-hl');
-
-        guideTourAddTimer(() => {
-          if (!document.body.classList.contains('is-guide-tour')) return;
-          if (btn) btn.classList.remove('guide-sim-hl');
-          if (typeof p3SumStartSelect === 'function') p3SumStartSelect();
-          const tbl = document.querySelector('#view .p3-sum-tbl, #view .reg-frame');
-          if (tbl) guideFocusAndTrack(tbl);
-
-          const cbs = [...document.querySelectorAll('#view .p3-sum-tbl tbody input[type="checkbox"]:not(:disabled)')].slice(0, 2);
-          cbs.forEach((cb, idx) => {
-            guideTourAddTimer(() => {
-              if (!document.body.classList.contains('is-guide-tour')) return;
-              cb.classList.add('guide-sim-hl');
-              if (!cb.checked) cb.click();
-            }, 550 + idx * 750);
-          });
-
-          guideTourAddTimer(() => {
-            if (!document.body.classList.contains('is-guide-tour')) return;
-            document.querySelectorAll('.guide-sim-hl').forEach(el => el.classList.remove('guide-sim-hl'));
-            const bar = document.querySelector('#p3SumSelBar .qsel-bar') || document.getElementById('p3SumSelBar');
-            if (bar && bar.getBoundingClientRect().height > 0) {
-              guideFocusAndTrack(bar);
-              const cancelBtn = document.getElementById('p3CancelSel');
-              const regBtn = document.getElementById('p3TakeGo');
-              if (cancelBtn) cancelBtn.classList.add('guide-sim-hl');
-              if (regBtn) guideTourAddTimer(() => {
-                if (!document.body.classList.contains('is-guide-tour')) return;
-                regBtn.classList.add('guide-sim-hl');
-              }, 700);
-            }
-          }, 2200);
-        }, 1000);
       },
-      onLeave: () => {
-        if (typeof p3SumCancelSelect === 'function' && typeof p3SumSelMode !== 'undefined' && p3SumSelMode) p3SumCancelSelect();
-      }
+      onLeave: () => guideP3RegLeave()
+    },
+    {
+      sel: '#view .reg-frame, #view table',
+      p3Reg: true,
+      softSpot: true,
+      simLabel: 'Ticking item rows',
+      title: 'Tick the Item Codes',
+      body: 'A checkbox appears on every row. Tick the item codes you want to register, or use the header checkbox to pick the whole page.',
+      onEnter: () => {
+        guideP3RegStart();
+        const tbl = document.querySelector('#view .p3-sum-tbl, #view .reg-frame');
+        if (tbl) guideFocusAndTrack(tbl);
+        guideP3RegRows().forEach((cb, idx) => {
+          guideTourAddTimer(() => {
+            if (!document.body.classList.contains('is-guide-tour') || !cb.isConnected) return;
+            cb.classList.add('guide-sim-hl');
+            if (!cb.checked) cb.click();
+          }, 600 + idx * 800);
+        });
+      },
+      onLeave: () => guideP3RegLeave()
+    },
+    {
+      resolveTarget: () => document.querySelector('#p3SumSelBar .qsel-bar') || document.getElementById('p3SumSelBar'),
+      always: true,
+      p3Reg: true,
+      softSpot: true,
+      simLabel: 'Highlighting Register and Cancel',
+      title: 'Register or Cancel',
+      body: 'This bar counts the item codes you picked. Click Register to register them into your Business Centrals, or Cancel to leave without registering.',
+      onEnter: () => {
+        guideP3RegStart();
+        guideP3RegRows().forEach(cb => { if (!cb.checked) cb.click(); });
+        const regBtn = document.getElementById('p3TakeGo');
+        const cancelBtn = document.getElementById('p3CancelSel');
+        if (regBtn) regBtn.classList.add('guide-sim-hl');
+        if (cancelBtn) guideTourAddTimer(() => {
+          if (!document.body.classList.contains('is-guide-tour') || !cancelBtn.isConnected) return;
+          cancelBtn.classList.add('guide-sim-hl');
+        }, 900);
+      },
+      onLeave: () => guideP3RegLeave()
     },
     {
       sel: '#view .reg-frame, #view table',
       softSpot: true,
       simLabel: 'Previewing item details',
       title: 'Item Code Table',
-      body: 'Each row is interactive — clicking an item code opens its full details modal.',
+      body: 'Each row is interactive. Click an item code to open its full details.',
       onEnter: () => {
         const rows = [...document.querySelectorAll('#view tbody tr[data-p3viewrow], #view tbody tr')];
         if (!rows.length) return;
@@ -680,7 +802,9 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       softSpot: true,
       simLabel: 'Opening Site dropdown',
-      title: '1. Choose Site (Mandatory)',
+      title: '1. Choose Site',
+      tag: 'Required',
+      reserve: () => guideDselReserve('#view .np-grid .block:nth-child(1)'),
       bodyHtml: 'Pick the requesting <b>Site</b> first. This unlocks Request Type and determines the approval, Editor, and BC PIC flow.',
       onEnter: () => {
         guideSimDropdown('#view .np-grid .block:nth-child(1)', 0);
@@ -691,9 +815,11 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       softSpot: true,
       simLabel: 'Animating Request Type dropdown',
-      title: '2. Request Type (Mandatory)',
+      title: '2. Request Type',
+      tag: 'Required',
+      reserve: () => guideDselReserve('#view .np-grid .block:nth-child(2)'),
       viz: '<div class="gtv"><div class="gtv-pill-bar gtv-pill-bar--2"><span class="gtv-pill-bg"></span><span>1-series (Auto / Bulk)</span><span>2-series (Approval)</span></div><div class="gtv-rows"><i class="gtv-r1 hit"></i><i class="gtv-r2"></i></div></div>',
-      bodyHtml: 'Choose <b>1-series</b> (auto-approved or Bulk) or <b>2-series</b> (requires PM &amp; Admin approval). Selecting one reveals Bulk Request, Header, and Item Lines below.',
+      bodyHtml: '<p>Your choice reveals Bulk request, Header, and Item lines below.</p><ul class="guide-tour-list"><li><b>1-series</b>: auto-approved, or Bulk</li><li><b>2-series</b>: needs PM &amp; Admin approval</li></ul>',
       onEnter: () => {
         if (typeof reqSite !== 'undefined' && !reqSite && typeof setSite === 'function' && typeof SITES !== 'undefined' && SITES.length) {
           setSite(SITES[0].id);
@@ -705,8 +831,9 @@ const GUIDE_FEATURE_TOURS = {
       resolveTarget: () => guideFindBlock('Bulk request'),
       always: true,
       simLabel: 'Highlighting Bulk request',
-      title: '3. Bulk Request (1-series Option)',
-      bodyHtml: 'Turn ON <b>Bulk request</b> only to reserve up to 100 codes without item details yet. If ON, mandatory fields are: <b>Offline approval screenshot <span class="req">*</span></b>, <b>Editor PIC</b>, and <b>Reserve a range</b>.',
+      title: '3. Bulk Request',
+      tag: '1-series only',
+      bodyHtml: '<p>Turn it ON only to reserve up to 100 codes before you know the item details.</p><p class="guide-tour-lead">Required when ON</p><ul class="guide-tour-list"><li>Offline approval screenshot</li><li>Editor PIC</li><li>Reserve a range</li></ul>',
       onEnter: () => {
         guideEnsureSiteAndType();
         if (typeof reqBulk !== 'undefined' && reqBulk && typeof setBulk === 'function') setBulk(false);
@@ -723,7 +850,7 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       simLabel: 'Highlighting Sellable classification',
       title: '4. Sellable Classification',
-      bodyHtml: 'Choose <b>Non-sellable</b> (Raw materials) or <b>Sellable</b> (Options, Accessories, Spareparts). This decides which site Editor handles the item after code generation.',
+      bodyHtml: '<p>Decides which site Editor handles the item after code generation.</p><ul class="guide-tour-list"><li><b>Non-sellable</b>: raw materials</li><li><b>Sellable</b>: options, accessories, spare parts</li></ul>',
       onEnter: () => {
         guideEnsureSiteAndType();
         if (typeof reqBulk !== 'undefined' && reqBulk && typeof setBulk === 'function') setBulk(false);
@@ -740,7 +867,7 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       simLabel: 'Highlighting Approval & Flow',
       title: '5. Approval Hierarchy & Flow',
-      bodyHtml: 'Shows your approval chain. For <b>2-series</b>, selecting a <b>Site manager <span class="req">*</span></b> is mandatory. For <b>1-series</b>, it is auto-approved and routed to Editor &amp; BC PIC.',
+      bodyHtml: '<p>Shows who approves your request.</p><ul class="guide-tour-list"><li><b>2-series</b>: pick a Site manager <span class="req">*</span></li><li><b>1-series</b>: auto-approved, sent to Editor &amp; BC PIC</li></ul>',
       onEnter: () => {
         guideEnsureSiteAndType();
         const blk = guideFindBlock('Approval hierarchy') || guideFindBlock('Auto-approved');
@@ -751,8 +878,8 @@ const GUIDE_FEATURE_TOURS = {
       resolveTarget: () => guideFindBlock('Request header'),
       always: true,
       simLabel: 'Highlighting Request header',
-      title: '6. Request Header (Mandatory Fields)',
-      bodyHtml: '<b>Requestor name <span class="req">*</span></b> and <b>Email <span class="req">*</span></b> are auto-filled. For 2-series, <b>Due date <span class="req">*</span></b> is mandatory. <b>General remarks</b> is optional.',
+      title: '6. Request Header',
+      bodyHtml: '<ul class="guide-tour-list"><li><b>Requestor name</b> and <b>Email</b>: filled in for you</li><li><b>Due date</b> <span class="req">*</span>: required for 2-series</li><li><b>General remarks</b>: optional</li></ul>',
       onEnter: () => {
         guideEnsureSiteAndType();
         const blk = guideFindBlock('Request header');
@@ -768,7 +895,7 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       simLabel: 'Highlighting Add item line',
       title: '7. Add Item Line',
-      bodyHtml: 'Click <b>Add 1-series line</b> to enter item specifications. At least <b>1 item line</b> is mandatory before you can Save as Draft or Submit Request.',
+      bodyHtml: 'Click <b>Add 1-series line</b> to enter item specifications. You need at least one item line before you can save a draft or submit.',
       onEnter: () => {
         guideEnsureSiteAndType();
         const wrap = document.getElementById('addLineWrap');
@@ -782,8 +909,8 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       softSpot: true,
       simLabel: 'Selecting Series category & sections',
-      title: '8. Series Category, Sections & See Reference',
-      bodyHtml: 'Pick <b>Series category <span class="req">*</span></b> first to reveal all item sections. Fill mandatory fields (<span class="req"><b>*</b></span>), then click <b>See Reference</b> to search valid codes, use <b>Expand</b> (top-right) to widen the table, or <b>◀</b> (left handle) to hide/show the form.',
+      title: '8. Fill in the Item Line',
+      bodyHtml: '<p>Pick <b>Series category</b> first to reveal the item sections, then fill the fields marked <span class="req">*</span>.</p><ul class="guide-tour-list"><li><b>See Reference</b>: search valid codes</li><li><b>Expand</b> (top right): widen the table</li><li><b>Left handle</b>: hide or show the form</li></ul>',
       onEnter: () => {
         guideEnsureSiteAndType();
         if (typeof openLineForm === 'function' && typeof reqTypes !== 'undefined' && reqTypes.length) {
@@ -833,7 +960,7 @@ const GUIDE_FEATURE_TOURS = {
       always: true,
       simLabel: 'Highlighting Submit request',
       title: '10. Submit Request',
-      bodyHtml: 'When all mandatory fields (<span class="req"><b>*</b></span>) and item lines are complete, click <b>Submit request</b> to send it into the approval &amp; Item Code generation workflow.',
+      bodyHtml: 'When every field marked <span class="req">*</span> and all item lines are complete, click <b>Submit request</b> to send it for approval and item code generation.',
       onEnter: () => {
         guideEnsureSiteAndType();
         const btn = document.getElementById('newSubmitBtn');
@@ -858,11 +985,9 @@ const GUIDE_FEATURE_TOURS = {
       popSel: '#myFilterPop',
       simLabel: 'Stepping through filter categories',
       title: '2. Filter Requests',
-      body: 'Watch the filter categories cycle automatically — narrow down by Status, Type, Series Category, Bulk, Sellable, or Site.',
+      body: 'Watch the filter categories cycle automatically. Narrow down by Status, Type, Series Category, Bulk, Sellable, or Site.',
       onEnter: () => {
-        const p = document.getElementById('myFilterPop');
-        if (p && !p.classList.contains('open') && typeof toggleMyFilter === 'function') toggleMyFilter();
-        guideSimFilterCats('myFilterPop');
+        guideSimOpenFilter('myFilterPop', () => { if (typeof toggleMyFilter === 'function') toggleMyFilter(); });
       },
       onLeave: () => {
         const p = document.getElementById('myFilterPop');
@@ -874,7 +999,7 @@ const GUIDE_FEATURE_TOURS = {
       softSpot: true,
       simLabel: 'Highlighting rows & opening detail',
       title: '3. My Requests Table & Detail',
-      bodyHtml: 'Each row shows request no., date, site, type, item count, and status. Clicking any row opens its full <b>Request Detail</b> (Item details, Comments, Approval, Activity log).',
+      bodyHtml: 'Each row shows request no., date, site, type, item count, and status. Click a row to open its <b>Request Detail</b> with item details, comments, approval, and activity log.',
       onEnter: () => {
         const rows = [...document.querySelectorAll('#myTableWrap tbody tr')];
         if (!rows.length) return;
@@ -934,7 +1059,7 @@ const GUIDE_FEATURE_TOURS = {
       softSpot: true,
       simLabel: 'Opening row actions menu',
       title: '4. Row Actions Menu',
-      bodyHtml: 'Click the <b>Actions (⋮)</b> button on any row to <b>View request</b> (or <b>Edit draft</b>), <b>Clone request</b>, or <b>Delete draft</b>.',
+      bodyHtml: '<p>Click <b>Actions (⋮)</b> on any row to:</p><ul class="guide-tour-list"><li>View the request, or edit a draft</li><li>Clone the request</li><li>Delete a draft</li></ul>',
       onEnter: () => {
         const btn = document.querySelector('#myTableWrap tbody tr:first-child button[aria-haspopup="menu"]');
         if (!btn) return;
@@ -995,11 +1120,9 @@ const GUIDE_FEATURE_TOURS = {
       popSel: '#qFilterPop',
       simLabel: 'Stepping through filter categories',
       title: 'Queue Filters',
-      body: 'Watch the filter categories cycle automatically — filter by waiting duration, site, entity, or request type.',
+      body: 'Watch the filter categories cycle automatically. Filter by waiting duration, site, entity, or request type.',
       onEnter: () => {
-        const p = document.getElementById('qFilterPop');
-        if (p && !p.classList.contains('open') && typeof toggleQFilter === 'function') toggleQFilter();
-        guideSimFilterCats('qFilterPop');
+        guideSimOpenFilter('qFilterPop', () => { if (typeof toggleQFilter === 'function') toggleQFilter(); });
       },
       onLeave: () => {
         const p = document.getElementById('qFilterPop');
@@ -1035,11 +1158,9 @@ const GUIDE_FEATURE_TOURS = {
       popSel: '#aFilterPop',
       simLabel: 'Stepping through filter categories',
       title: 'Archive Filters',
-      body: 'Watch the filter categories cycle automatically — filter archived records by date, site, or request type.',
+      body: 'Watch the filter categories cycle automatically. Filter archived records by date, site, or request type.',
       onEnter: () => {
-        const p = document.getElementById('aFilterPop');
-        if (p && !p.classList.contains('open') && typeof toggleAFilter === 'function') toggleAFilter();
-        guideSimFilterCats('aFilterPop');
+        guideSimOpenFilter('aFilterPop', () => { if (typeof toggleAFilter === 'function') toggleAFilter(); });
       },
       onLeave: () => {
         const p = document.getElementById('aFilterPop');
@@ -1084,13 +1205,11 @@ const GUIDE_FEATURE_TOURS = {
       softSpot: true,
       simLabel: 'Stepping through filter categories',
       title: '2. Filter Notifications',
-      body: 'Watch the filter categories cycle automatically — narrow down by Notification type, Site, Request type, or Series category.',
+      body: 'Watch the filter categories cycle automatically. Narrow down by Notification type, Site, Request type, or Series category.',
       onEnter: () => {
         const p = document.getElementById('notifPanel');
         if (p && !p.classList.contains('open') && typeof toggleNotif === 'function') toggleNotif();
-        const pop = document.getElementById('ntfFilterPop');
-        if (pop && !pop.classList.contains('open') && typeof toggleNtfFilter === 'function') toggleNtfFilter();
-        guideSimFilterCats('ntfFilterPop');
+        guideSimOpenFilter('ntfFilterPop', () => { if (typeof toggleNtfFilter === 'function') toggleNtfFilter(); });
       },
       onLeave: () => {
         const pop = document.getElementById('ntfFilterPop');
@@ -1125,10 +1244,11 @@ const GUIDE_FEATURE_TOURS = {
   ]
 };
 
+/* the task a running tutorial would complete; it counts only once the tutorial is finished (guideFinishTutorial) */
+let guideTourTaskId = null;
+
 function guideExplore(page, taskId) {
-  if (taskId && typeof guideMarkViewed === 'function') {
-    guideMarkViewed([taskId]);
-  }
+  guideTourTaskId = taskId || null;
   guideReturnStep = guideStep;
   go(page);
   requestAnimationFrame(() => setTimeout(() => guideStartTour(page), 140));
@@ -1146,7 +1266,7 @@ function guideTourKeydown(e) {
   if (tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
   if (e.key === '>' || e.key === 'ArrowRight') {
     e.preventDefault();
-    if (guideTourIdx >= guideTourStops.length - 1) guideReturnToGuide();
+    if (guideTourIdx >= guideTourStops.length - 1) guideFinishTutorial();
     else guideNextTourStep();
   } else if (e.key === '<' || e.key === 'ArrowLeft') {
     e.preventDefault();
@@ -1182,6 +1302,7 @@ function guideShowTourStep() {
   const stop = guideTourStops[guideTourIdx];
   if (!stop) return;
   guideActiveStop = stop;
+  guidePopLock = null;
 
   const spotBox = document.createElement('div');
   spotBox.id = 'guideTourSpotBox';
@@ -1194,31 +1315,39 @@ function guideShowTourStep() {
   pop.id = 'guideTourPop';
   pop.className = 'guide-tour-pop';
   pop.setAttribute('role', 'dialog');
-  pop.setAttribute('aria-label', stop.title);
+  pop.setAttribute('aria-labelledby', 'guideTourTitle');
   pop.setAttribute('onclick', 'event.stopPropagation()');
   const bodyMarkup = stop.bodyHtml ? stop.bodyHtml : esc(stop.body || '');
+  const stepNo = guideTourIdx + 1;
+  const stepTotal = guideTourStops.length;
+  // The step counter in the footer already numbers the stops, so a leading "3. " in a title is dropped.
+  const title = String(stop.title || '').replace(/^\d+\.\s*/, '');
   pop.innerHTML =
     '<span class="guide-tour-arrow" aria-hidden="true"></span>' +
     '<div class="guide-tour-hd">' +
-    '<span class="guide-tour-step">' + (guideTourIdx + 1) + ' / ' + guideTourStops.length + '</span>' +
-    (stop.simLabel ? '<span class="guide-tour-live"><i></i>' + esc(stop.simLabel) + '</span>' : '') +
-    '<button type="button" class="guide-tour-x" aria-label="Close tour" title="Close (Esc)" onclick="guideEndTour()">' + ic('x', 13) + '</button>' +
+    '<div class="guide-tour-t" id="guideTourTitle">' + esc(title) + (stop.tag ? ' <span class="badge no-dot guide-tour-tag">' + esc(stop.tag) + '</span>' : '') + '</div>' +
+    '<button type="button" class="icon-btn ghost sm guide-tour-x" aria-label="Close tour" title="Close (Esc)" onclick="guideEndTour()">' + ic('x', 14) + '</button>' +
     '</div>' +
-    '<div class="guide-tour-t">' + esc(stop.title) + '</div>' +
     (stop.viz ? '<div class="guide-tour-viz">' + stop.viz + '</div>' : '') +
     '<div class="guide-tour-b">' + bodyMarkup + '</div>' +
     '<div class="guide-tour-ft">' +
-    '<button type="button" class="guide-tour-skip" onclick="guideEndTour()">Skip tips</button>' +
+    '<div class="guide-tour-meta" aria-label="Step ' + stepNo + ' of ' + stepTotal + '">' +
+    '<span class="guide-tour-count" aria-hidden="true">' + stepNo + ' of ' + stepTotal + '</span>' +
+    '<span class="guide-tour-prog" aria-hidden="true"><i style="width:' + Math.round(stepNo / stepTotal * 100) + '%"></i></span>' +
+    '</div>' +
     '<div class="guide-tour-btns">' +
     (!isFirst ? '<button type="button" class="btn btn-sm" title="Prev (&lt;)" onclick="guidePrevTourStep()">' + ic('cleft', 13) + '<span>Prev</span></button>' : '') +
     (isLast
-      ? '<button type="button" class="btn btn-sm btn-primary" title="End Tutorial (&gt;)" onclick="guideReturnToGuide()">' + ic('check', 13) + '<span>End Tutorial</span></button>'
+      ? '<button type="button" class="btn btn-sm btn-primary" title="End Tutorial (&gt;)" onclick="guideFinishTutorial()">' + ic('check', 13) + '<span>End Tutorial</span></button>'
       : '<button type="button" class="btn btn-sm btn-primary" title="Next (&gt;)" onclick="guideNextTourStep()"><span>Next</span>' + ic('aright', 13) + '</button>') +
     '</div>' +
     '</div>';
   document.body.appendChild(pop);
 
-  if (typeof stop.onEnter === 'function') stop.onEnter();
+  if (typeof stop.onEnter === 'function') {
+    guideSimLead = GUIDE_SIM_LEAD;
+    try { stop.onEnter(); } finally { guideSimLead = 0; }
+  }
   const target = stop.resolveTarget ? stop.resolveTarget() : (stop.sel ? document.querySelector(stop.sel) : null);
   if (!target) return;
   const popEl = stop.popSel ? document.querySelector(stop.popSel) : null;
@@ -1241,9 +1370,10 @@ function guideNextTourStep() {
 }
 
 function guideEndTour() {
+  guideTourStops = [];
+  guidePopLock = null;
   guideStopSim();
   guideActiveStop = null;
-  guideTourStops = [];
   guideTourTarget = null;
   guideTourExtra = null;
   window.removeEventListener('resize', guideRepositionActive);
@@ -1255,6 +1385,13 @@ function guideEndTour() {
   if (pop) pop.remove();
   const spot = document.getElementById('guideTourSpotBox');
   if (spot) spot.remove();
+}
+
+function guideFinishTutorial() {
+  const id = guideTourTaskId;
+  guideTourTaskId = null;
+  if (id) guideMarkViewed([id]);
+  guideReturnToGuide();
 }
 
 function guideReturnToGuide() {
@@ -1296,16 +1433,106 @@ function guideSyncReturnBar(page) {
     '<span>End Tutorial</span>' +
     '<span class="guide-ret-step">' + esc(stepLabel) + '</span>' +
     '</button>' +
-    '<button type="button" class="guide-ret-close" aria-label="Dismiss" onclick="guideDismissReturn()">' + ic('x', 13) + '</button>';
+    '<button type="button" class="icon-btn on-dark sm guide-ret-close" aria-label="Dismiss" onclick="guideDismissReturn()">' + ic('x', 13) + '</button>';
   document.body.appendChild(bar);
 }
 
+/* Inline, a video is a still preview with a play button; playing happens in a centered modal (shared #overlay)
+   that holds only the player. That modal is also where watching is counted (guideOpenVideo). */
 function guideVideo(src, label) {
+  const name = label || 'Guide video';
   return '<div class="guide-vid-wrap">' +
-    '<video class="guide-vid" controls preload="metadata" playsinline aria-label="' + esc(label || 'Guide video') + '">' +
+    '<button type="button" class="guide-vid-thumb" data-gvid-src="' + esc(src) + '" data-gvid-label="' + esc(name) + '"' +
+    ' onclick="guideOpenVideo(this)" aria-label="Play video: ' + esc(name) + '">' +
+    '<video class="guide-vid" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true">' +
+    '<source src="' + esc(src) + '#t=0.1" type="video/mp4">' +
+    '</video>' +
+    '<span class="guide-vid-play">' + ic('play', 22) + '</span>' +
+    '<span class="guide-vid-dur" hidden></span>' +
+    '</button>' +
+    '</div>';
+}
+
+/* watch progress per video, kept while the page is open so closing the modal mid-way resumes where it stopped */
+const guideVidProg = {};
+let guideVidMO = null;
+
+function guideOpenVideo(thumb) {
+  if (!thumb || typeof openModal !== 'function') return;
+  const src = thumb.dataset.gvidSrc;
+  const label = thumb.dataset.gvidLabel || 'Guide video';
+  const sub = thumb.closest('.guide-sub[data-gsub]');
+  const acc = thumb.closest('.guide-acc[data-gacc]');
+  const targetId = sub ? sub.dataset.gsub : (acc ? acc.dataset.gacc : '');
+  const st0 = guideLoadState();
+  /* only a first, full watch unlocks; replays just play */
+  const counts = !!targetId && !st0.completed && !st0.viewed.includes(targetId);
+
+  openModal('<div class="gvm" onclick="if(event.target===this)closeModal()">' +
+    '<div class="gvm-box">' +
+    '<video class="gvm-vid" id="guideVidModal" controls autoplay playsinline preload="auto" aria-label="' + esc(label) + '">' +
     '<source src="' + esc(src) + '" type="video/mp4">' +
     '</video>' +
-    '</div>';
+    '<button type="button" class="icon-btn gvm-x" onclick="closeModal()" aria-label="Close video" title="Close (Esc)">' + ic('x', 16) + '</button>' +
+    '</div>' +
+    '</div>');
+
+  const v = document.getElementById('guideVidModal');
+  if (!v) return;
+  const key = src + '|' + targetId;
+  const prog = guideVidProg[key] || (guideVidProg[key] = { t: 0, watched: 0 });
+  let lastT = 0;
+  let finished = false;
+
+  v.addEventListener('loadedmetadata', () => {
+    if (prog.t > 1 && prog.t < (v.duration || 0) - 1) v.currentTime = prog.t;
+    lastT = v.currentTime;
+  });
+  v.addEventListener('seeked', () => { lastT = v.currentTime; });
+  /* only time actually played counts: a jump (seek) moves more than 1.5s in one tick and is skipped */
+  v.addEventListener('timeupdate', () => {
+    const dt = v.currentTime - lastT;
+    if (dt > 0 && dt < 1.5) prog.watched += dt;
+    lastT = v.currentTime;
+    prog.t = v.currentTime;
+  });
+  v.addEventListener('ended', () => {
+    prog.t = 0;
+    if (!counts || finished) return;
+    const dur = v.duration || 0;
+    if (dur > 0 && prog.watched >= dur * 0.9) {
+      finished = true;
+      setTimeout(() => {
+        closeModal();
+        if (sub) guideMarkSubViewed(targetId);
+        else guideMarkViewed([targetId]);
+      }, 450);
+    } else {
+      toast('Watch the whole video to unlock the next step.', 'info');
+    }
+  });
+
+  const p = v.play();
+  if (p && p.catch) p.catch(() => { });
+  v.focus({ preventScroll: true });
+
+  /* the shared overlay closes by backdrop click, Esc or the X; pause there, drop the player, give focus back */
+  const ov = document.getElementById('overlay');
+  const mc = document.getElementById('modalContent');
+  if (guideVidMO) guideVidMO.disconnect();
+  guideVidMO = new MutationObserver(() => {
+    const closed = !ov.classList.contains('open');
+    if (!closed && v.isConnected) return;
+    v.pause();
+    guideVidMO.disconnect();
+    guideVidMO = null;
+    if (closed) {
+      if (v.isConnected) mc.innerHTML = '';
+      if (thumb.isConnected) thumb.focus({ preventScroll: true });
+    }
+  });
+  guideVidMO.observe(ov, { attributes: true, attributeFilter: ['class'] });
+  guideVidMO.observe(mc, { childList: true });
 }
 
 function guideStep2TypeBody() {
@@ -1313,7 +1540,7 @@ function guideStep2TypeBody() {
     {
       id: 's2-bulk',
       tag: '1-series',
-      fam: 'issued',
+      kind: 'rm',
       title: 'Bulk request',
       objective: 'Reserve a range of 1-series Item Codes when full item details are not ready yet.',
       instructions: '<p class="guide-p">Only for 1-series. Use <b>Bulk request</b> to reserve Item Codes when you don\'t have the item details yet.</p>' +
@@ -1331,7 +1558,7 @@ function guideStep2TypeBody() {
     {
       id: 's2-nonbulk',
       tag: '1-series',
-      fam: 'issued',
+      kind: 'rm',
       title: 'Non-Bulk request',
       objective: 'Submit one or more 1-series items when you already know all mandatory item details.',
       instructions: '<p class="guide-p">Use Non-Bulk request when you already know the item details. You can add more than 1 item line.</p>' +
@@ -1349,7 +1576,7 @@ function guideStep2TypeBody() {
     {
       id: 's2-approval',
       tag: '2-series',
-      fam: 'revision',
+      kind: 'fg',
       title: 'Request with approval',
       objective: 'Submit a 2-series item request that requires Product Manager and System Admin approval.',
       instructions: guideList([
@@ -1373,9 +1600,9 @@ function guideStep2TypeBody() {
   const overviewRight = '<div class="guide-ia-block">' +
     '<div class="guide-ia-kicker">APPROVAL &amp; CODE GENERATION</div>' +
     '<div class="guide-tbl-wrap"><table class="guide-tbl"><thead><tr><th>SERIES</th><th>APPROVAL REQUIRED</th><th>RESULT</th></tr></thead><tbody>' +
-    '<tr><td>' + guideBadge('issued', '1-series (single)', false) + '</td><td>None, auto-approved</td><td>Item Code generated immediately</td></tr>' +
-    '<tr><td>' + guideBadge('issued', '1-series (bulk)', false) + '</td><td>System admin review</td><td>Item Code generated once approved</td></tr>' +
-    '<tr><td>' + guideBadge('revision', '2-series', false) + '</td><td>Product manager review, then system admin review</td><td>Item Code generated once both approve</td></tr>' +
+    '<tr><td><div class="tag-row">' + guideSeriesTag('1-series', 'rm') + '<span class="t-sub">Single</span></div></td><td>None, auto-approved</td><td>Item Code generated immediately</td></tr>' +
+    '<tr><td><div class="tag-row">' + guideSeriesTag('1-series', 'rm') + '<span class="b-bulk">Bulk</span></div></td><td>System admin review</td><td>Item Code generated once approved</td></tr>' +
+    '<tr><td>' + guideSeriesTag('2-series', 'fg') + '</td><td>Product manager review, then system admin review</td><td>Item Code generated once both approve</td></tr>' +
     '</tbody></table></div></div>';
 
   return guideSplitLayout(overviewLeft, overviewRight) +
@@ -1388,7 +1615,7 @@ function guideStep2TypeBody() {
       const subRight = guideVideo(s.videoSrc, s.videoLabel, s.id);
       return '<div class="guide-sub' + (on ? ' open' : '') + '" data-gsub="' + s.id + '">' +
         '<button type="button" class="guide-sub-btn" aria-expanded="' + on + '" onclick="toggleGuideSub(\'' + s.id + '\')">' +
-        guideBadge(s.fam, s.tag, false) +
+        guideSeriesTag(s.tag, s.kind) +
         '<span class="guide-sub-t">' + esc(s.title) + '</span>' +
         '<span class="guide-chev">' + ic('chev', 15) + '</span>' +
         '</button>' +
@@ -1421,7 +1648,7 @@ const GUIDE_STEPS = [
           'If the item exists, reuse its code. If not, click <b>New Request</b>.'
         ]),
         outcome: 'You either locate and reuse the existing Item Code, or confirm no code exists and proceed to <b>New Request</b>.',
-        actionHTML: guideActionBtn('summary', 'Start Interactive Tutorial: Item Code Summary', 'play', 's1-check'),
+        actionHTML: guideActionBtn('summary', 'Start Interactive Tutorial: Item Code Summary', 'route', 's1-check'),
         videoSrc: 'assets/videos/guide/1-check-the-item-already-has-a-code.mp4',
         videoLabel: 'Check if the item already has a code'
       },
@@ -1452,7 +1679,7 @@ const GUIDE_STEPS = [
         objective: 'Select the target manufacturing or operational site where the item will be used.',
         textHTML: '<p class="guide-p">Under <b>Site</b>, pick the site the item is for.</p>',
         outcome: 'The target <b>Site</b> is selected on the New Request form, scoping series and approval routing.',
-        actionHTML: guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'play', 's2-site'),
+        actionHTML: guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'route', 's2-site'),
         videoSrc: 'assets/videos/guide/2-submit-new-request-choose-site.mp4',
         videoLabel: 'Choose Site'
       },
@@ -1493,14 +1720,14 @@ const GUIDE_STEPS = [
         objective: 'Track the current status and progress of all requests you have submitted.',
         textHTML: '<ul class="guide-bullets"><li>See the status and a quick summary of each request.</li></ul>' +
           '<div class="guide-tbl-wrap"><table class="guide-tbl"><thead><tr><th>STATUS</th><th>DESCRIPTION</th></tr></thead><tbody>' +
-          '<tr><td>' + guideBadge('pending', 'Draft', false) + '</td><td>Not yet submitted</td></tr>' +
-          '<tr><td>' + guideBadge('revision', 'Pending Approval', true) + '</td><td>Waiting for PM or final approver to approve</td></tr>' +
-          '<tr><td>' + guideBadge('rejected', 'Revision Required', true) + '</td><td>The request needs to be updated/revised</td></tr>' +
-          '<tr><td>' + guideBadge('issued', 'Item Code Generated', true) + '</td><td>A new Item code has been generated for each item</td></tr>' +
-          '<tr><td>' + guideBadge('approved', 'Created in BC', true) + '</td><td>BOM team has updated the item code in Business Central (BC)</td></tr>' +
+          '<tr><td>' + statusBadge('draft') + '</td><td>Not yet submitted</td></tr>' +
+          '<tr><td><div class="tag-row guide-tag-stack">' + statusBadge('pending') + statusBadge('pendingfinal') + '</div></td><td>Waiting for the PM (site approval) or the final approver to approve</td></tr>' +
+          '<tr><td>' + statusBadge('revision') + '</td><td>The request needs to be updated/revised</td></tr>' +
+          '<tr><td>' + statusBadge('generated') + '</td><td>A new Item code has been generated for each item</td></tr>' +
+          '<tr><td>' + statusBadge('issued') + '</td><td>BOM team has updated the item code in Business Central (BC)</td></tr>' +
           '</tbody></table></div>',
-        outcome: 'You can identify whether each request is a Draft, Pending Approval, Revision Required, Item Code Generated, or Created in BC.',
-        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'play', 's3-table'),
+        outcome: 'You can tell which status each request has: Draft, Pending Approval, Revision required, Item code generated, or Create in BC.',
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-table'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-my-request-table.mp4',
         videoLabel: 'My Requests table'
       },
@@ -1603,7 +1830,7 @@ const GUIDE_STEPS = [
           'Click any notification to jump directly to the related request.'
         ]),
         outcome: 'You can review recent alerts and jump directly to the related request in one click.',
-        actionHTML: guideActionBtn('notif', 'Start Interactive Tutorial: Notifications', 'play', 's4-notif'),
+        actionHTML: guideActionBtn('notif', 'Start Interactive Tutorial: Notifications', 'route', 's4-notif'),
         videoSrc: 'assets/videos/guide/additional-check-notif.mp4',
         videoLabel: 'Check notifications for updates'
       }
@@ -1620,13 +1847,13 @@ const GUIDE_REVIEW = [
     count: '3 steps',
     objective: 'Validate and create approved items directly in Business Central from the Request Queue.',
     textHTML: guideList([
-      'In <b>Request Queue</b>, click <b>Create in BC</b> on a request showing ' + guideBadge('issued', 'Item Code Generated', true) + '.',
+      'In <b>Request Queue</b>, click <b>Create in BC</b> on a request showing ' + statusBadge('generated') + '.',
       'On the request, click <b>Create in BC</b>, check the items in the window that opens, then click <b>Create in BC</b> again. ICMS checks every value against Business Central first, then creates the items.',
-      'If an item can\'t be created, open it to see what to fix, correct the line, and click <b>Retry</b>. Once every item is created, the status changes to ' + guideBadge('approved', 'Created in BC', true) + ', and ICMS notifies the requestor and site manager.'
+      'If an item can\'t be created, open it to see what to fix, correct the line, and click <b>Retry</b>. Once every item is created, the status changes to ' + statusBadge('issued') + ', and ICMS notifies the requestor and site manager.'
     ]),
     calloutHTML: guideCallout('An item that fails the checks is never written to Business Central, and items already created are skipped, so retrying is safe. The button shows only for the person set up as Input in BC for that series and site.'),
-    outcome: 'Validated items are created in Business Central, status updates to <b>Created in BC</b>, and the requestor and site manager are notified.',
-    actionHTML: guideActionBtn('pending', 'Start Interactive Tutorial: Request Queue', 'play')
+    outcome: 'Validated items are created in Business Central, the status changes to <b>Create in BC</b>, and the requestor and site manager are notified.',
+    actionHTML: guideActionBtn('pending', 'Start Interactive Tutorial: Request Queue', 'route')
   },
   {
     id: 'rev-arch',
@@ -1642,7 +1869,7 @@ const GUIDE_REVIEW = [
     ]),
     calloutHTML: guideCallout('You can\'t approve, return, edit or issue an archived request until you restore it. You can\'t archive a draft.'),
     outcome: 'Archived requests move to <b>Archive</b> and can be restored to resume at their exact previous state.',
-    actionHTML: guideActionBtn('archive', 'Start Interactive Tutorial: Archive', 'play')
+    actionHTML: guideActionBtn('archive', 'Start Interactive Tutorial: Archive', 'route')
   }
 ];
 
@@ -1675,14 +1902,41 @@ function guideEnsureFirstOpen(cur, st) {
   }
 }
 
-function guideTaskBodyHTML(item) {
-  if (item.bodyHTML) return item.bodyHTML();
+/* First run only, on a task that gates the next step: one line saying what unlocks it, with the ways to do it
+   right there (play the video, or start the interactive tutorial). Turns into a quiet "Done" once it counts. */
+const GUIDE_UNLOCK_TIP = 'Finish the video or the tutorial in each task to unlock';
+
+function guideUnlockHTML(item, isDone) {
+  const isSubs = !!item.bodyHTML;
+  const hasTut = !!item.actionHTML;
+  const msg = isSubs ? 'Watch one of the videos below to the end to unlock the next step.'
+    : hasTut ? 'Watch the video to the end or finish the interactive tutorial to unlock the next step.'
+      : 'Watch the video to the end to unlock the next step.';
+  const playBtn = !isSubs && item.videoSrc
+    ? '<button type="button" class="btn btn-sm" onclick="guidePlayTaskVideo(\'' + item.id + '\')">' + ic('play', 14) + '<span>Play video</span></button>'
+    : '';
+  const actions = playBtn + (item.actionHTML || '');
+  return '<div class="banner sm flush guide-unlock' + (isDone ? ' done' : '') + '" data-gunlock="' + item.id + '">' +
+    '<span class="guide-unlock-msg"><span class="guide-unlock-ic">' + ic(isDone ? 'check' : 'lock', 14) + '</span>' +
+    '<span class="guide-unlock-t" data-msg="' + esc(msg) + '">' + (isDone ? 'Done' : msg) + '</span></span>' +
+    (actions ? '<span class="guide-unlock-actions">' + actions + '</span>' : '') +
+    '</div>';
+}
+
+function guidePlayTaskVideo(id) {
+  guideOpenVideo(document.querySelector('[data-gacc="' + id + '"] .guide-vid-thumb'));
+}
+
+function guideTaskBodyHTML(item, gate) {
+  if (item.bodyHTML) return (gate ? guideUnlockHTML(item, gate.done) : '') + item.bodyHTML();
   const leftParts = [];
   if (item.objective) leftParts.push(guideIABlock('OBJECTIVE', '<p class="guide-p">' + esc(item.objective) + '</p>'));
   if (item.textHTML || item.body) leftParts.push(guideIABlock('INSTRUCTIONS', item.textHTML || item.body));
   if (item.outcome) leftParts.push(guideIABlock('EXPECTED OUTCOME', '<p class="guide-p">' + item.outcome + '</p>', 'outcome'));
 
-  if (item.actionHTML) {
+  if (gate) {
+    leftParts.push(guideUnlockHTML(item, gate.done));
+  } else if (item.actionHTML) {
     leftParts.push('<div class="guide-task-actions">' + item.actionHTML + '</div>');
   }
 
@@ -1700,28 +1954,29 @@ function guideAccHTML(item, isOpen, fnName, st, idx) {
   const isReview = fnName !== 'toggleGuideTask';
   const hasVid = guideTaskHasVideo(item);
   const isDone = st && (st.completed || st.viewed.includes(item.id));
-  const content = guideTaskBodyHTML(item);
+  const gate = !isReview && st && !st.completed && hasVid ? { done: !!isDone } : null;
+  const content = guideTaskBodyHTML(item, gate);
   const titleText = typeof idx === 'number' ? (idx + 1) + '. ' + item.title : item.title;
 
-  let statusBadge = '';
+  let taskBadge = '';
   if (!isReview && st && !st.completed) {
     if (isDone) {
-      statusBadge = '<span class="badge b-approved no-dot guide-task-badge">' + ic('check', 11) + '<span>Done</span></span>';
+      taskBadge = '<span class="badge b-approved no-dot guide-task-badge">' + ic('check', 11) + '<span>Done</span></span>';
     } else if (hasVid) {
-      statusBadge = '<span class="badge b-pending no-dot guide-task-badge"><span>Video / Tutorial</span></span>';
+      taskBadge = '<span class="badge b-draft no-dot guide-task-badge"><span>Video / Tutorial</span></span>';
     } else {
-      statusBadge = '<span class="badge b-pending no-dot guide-task-badge"><span>Read</span></span>';
+      taskBadge = '<span class="badge b-draft no-dot guide-task-badge"><span>Read</span></span>';
     }
   }
 
   return '<div class="guide-acc' + (isOpen ? ' open' : '') + '" data-gacc="' + item.id + '">' +
     '<button type="button" class="guide-acc-btn" aria-expanded="' + isOpen + '" onclick="' + fnName + '(\'' + item.id + '\')">' +
-    '<span class="guide-acc-ic">' + ic(item.icon, 16) + '</span>' +
+    '<span class="ic-tile md">' + ic(item.icon, 16) + '</span>' +
     '<span class="guide-acc-meta"><span class="guide-acc-t">' + esc(titleText) + '</span>' +
     (item.sub ? '<span class="guide-acc-sub">' + esc(item.sub) + '</span>' : '') +
     '</span>' +
     '<span class="guide-acc-right">' +
-    statusBadge +
+    taskBadge +
     (item.count ? '<span class="guide-acc-cnt">' + esc(item.count) + '</span>' : '') +
     '<span class="guide-chev">' + ic('chev', 15) + '</span>' +
     '</span>' +
@@ -1738,58 +1993,107 @@ function guideMainInnerHTML(cur, st) {
   const prog = guideStepProgress(cur.n, st);
   const stepDone = st.completed || prog.done >= prog.total;
 
+  /* until every task of the step counts, Next looks locked (aria-disabled, not disabled, so a click can still
+     take the user to the task that is missing) */
+  const locked = !st.completed && !stepDone;
+  const lockAttrs = locked ? ' aria-disabled="true" title="' + GUIDE_UNLOCK_TIP + '"' : '';
   let rightFoot = '';
   if (nextStep) {
     rightFoot = '<div class="guide-foot-right">' +
-      '<button type="button" class="btn btn-md btn-primary" id="guideNextBtn" onclick="guideNextStep(' + nextStep.n + ')">Next: ' + esc(nextStep.short) + ' ' + ic('cright', 14) + '</button>' +
+      '<button type="button" class="btn btn-md btn-primary guide-gate-btn' + (locked ? ' is-locked' : '') + '" id="guideNextBtn"' + lockAttrs + ' onclick="guideNextStep(' + nextStep.n + ')">' +
+      '<span class="gg-lock">' + ic('lock', 14) + '</span><span>Next: ' + esc(nextStep.short) + '</span><span class="gg-go">' + ic('cright', 14) + '</span></button>' +
       '</div>';
   } else if (!st.completed) {
     rightFoot = '<div class="guide-foot-right">' +
-      '<button type="button" class="btn btn-md btn-primary" id="guideFinishBtn" onclick="completeGuide()">' + ic('check', 14) + ' Complete Guide</button>' +
+      '<button type="button" class="btn btn-md btn-primary guide-gate-btn' + (locked ? ' is-locked' : '') + '" id="guideFinishBtn"' + lockAttrs + ' onclick="completeGuide()">' +
+      '<span class="gg-lock">' + ic('lock', 14) + '</span><span class="gg-go">' + ic('check', 14) + '</span><span>Complete Guide</span></button>' +
       '</div>';
   } else {
     rightFoot = '<span></span>';
   }
 
-  const onboardNote = !st.completed
-    ? '<div class="guide-onboard-note">' + ic('bulb', 15) + '<div><b>How to use this Guide:</b> Read the tasks below, try <b>Start Interactive Tutorial</b> (videos are optional), and click <b>Next</b> whenever you\'re ready to continue.</div></div>'
-    : '';
-
+  /* "How to use this Guide" now lives in the hero subtitle (it repeated it); the step's progress moved from the
+     header into the sticky footer, beside the Next it unlocks */
   return '<div class="guide-main-hd">' +
     '<div class="guide-main-hd-txt"><h3>' + esc(cur.title) + '</h3>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
     '<div class="guide-main-hd-actions">' +
-    (!st.completed ? '<span class="badge no-dot ' + (stepDone ? 'b-approved' : 'b-issued') + '" id="guideStepCount">' + prog.done + ' / ' + prog.total + ' done</span>' : '') +
     '<button type="button" class="btn btn-sm" id="guideExpandAll" onclick="toggleGuideExpandAll()">' +
     ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span></button>' +
     '</div>' +
     '</div>' +
-    onboardNote +
     '<div class="guide-acc-list">' +
     cur.tasks.map((t, idx) => guideAccHTML(t, guideOpen.has(t.id), 'toggleGuideTask', st, idx)).join('') +
     '</div>' +
-    '<div class="guide-foot">' +
-    (prevStep ? '<button type="button" class="btn btn-md" onclick="setGuideStep(' + prevStep.n + ')">' + ic('cleft', 14) + ' ' + esc(prevStep.short) + '</button>' : '<span></span>') +
+    /* sticky inside this card: it rides the bottom of the screen while the step is in view and settles at the
+       card's end, so it never covers anything below the card */
+    '<div class="guide-foot" id="guideFoot">' +
+    (prevStep ? '<button type="button" class="btn btn-md guide-foot-back" onclick="setGuideStep(' + prevStep.n + ')" aria-label="Back to ' + esc(prevStep.short) + '" title="Back to ' + esc(prevStep.short) + '">' + ic('cleft', 14) +
+      '<span class="guide-back-full">' + esc(prevStep.short) + '</span><span class="guide-back-short">Back</span></button>' : '') +
+    '<span class="guide-foot-prog"><span>Step <b>' + cur.n + '</b> of ' + GUIDE_STEPS.length + '</span>' +
+    (!st.completed ? '<span class="badge no-dot ' + (stepDone ? 'b-approved' : 'b-issued') + '" id="guideStepCount">' + prog.done + ' / ' + prog.total + ' done</span>' : '') +
+    '</span>' +
     rightFoot +
     '</div>';
 }
 
-function guideReviewSectionHTML(st, isPromoted) {
-  const roleLabel = (typeof ROLE_INFO !== 'undefined' && typeof ROLE !== 'undefined' && ROLE_INFO[ROLE])
-    ? ROLE_INFO[ROLE].role
-    : 'Reviewer';
-  const hdBadge = isPromoted
-    ? guideBadge('issued', 'Recommended for ' + roleLabel, false)
-    : '<span class="guide-review-kicker">OPTIONAL REFERENCE · FOR REVIEWERS &amp; BC ADMINS</span>';
+/* the footer is stuck while the card's end is below the screen edge; .stuck draws a firmer top edge on it */
+function guideSyncFootStuck() {
+  const foot = document.getElementById('guideFoot');
+  const card = document.getElementById('guideMainCard');
+  if (!foot || !card) return;
+  foot.classList.toggle('stuck', card.getBoundingClientRect().bottom - foot.getBoundingClientRect().bottom > 2);
+  /* the Demo view dock lifts by this much while the bar is stuck (guide.css, body:has(.guide-foot.stuck)) */
+  document.documentElement.style.setProperty('--guide-foot-h', foot.offsetHeight + 'px');
+}
 
-  return '<section class="guide-card guide-review' + (isPromoted ? ' promoted' : '') + '">' +
-    '<div class="guide-review-hd">' +
-    '<div class="guide-review-top">' + hdBadge + '</div>' +
-    '<span class="guide-review-sub">For approvers and BOM / BC admins who create items in Business Central or archive requests.</span>' +
+function guideBindFoot() {
+  const sc = document.querySelector('.content');
+  if (sc && !sc.dataset.guideFoot) {
+    sc.dataset.guideFoot = '1';
+    sc.addEventListener('scroll', guideSyncFootStuck, { passive: true });
+    window.addEventListener('resize', guideSyncFootStuck);
+  }
+  if (guideFootRO) guideFootRO.disconnect();
+  const card = document.getElementById('guideMainCard');
+  if (card && typeof ResizeObserver !== 'undefined') {
+    guideFootRO = new ResizeObserver(guideSyncFootStuck);
+    guideFootRO.observe(card);
+  }
+  guideSyncFootStuck();
+}
+
+/* Approver & BC admin tasks: a section of its own after the step card, not a tab or a switch. The 4 steps are
+   everyone's path and these come after it. Reviewer roles get a "Recommended" badge beside the title; the
+   title already says who the tasks are for. The step's sticky footer is bounded by its card, so it never
+   covers this section. */
+function guideRoleSectionHTML(st, isReviewer) {
+  return '<section class="guide-role" id="guideRole" aria-labelledby="guideRoleTitle">' +
+    '<div class="guide-role-hd">' +
+    '<h3 id="guideRoleTitle">Approver &amp; BC admin tasks</h3>' +
+    (isReviewer ? '<span class="badge b-issued no-dot">Recommended</span>' : '<span class="badge no-dot">Optional</span>') +
     '</div>' +
+    '<div class="guide-card guide-role-card" id="guideRoleCard">' +
     '<div class="guide-acc-list">' +
     GUIDE_REVIEW.map(r => guideAccHTML(r, guideReviewOpen.has(r.id), 'toggleGuideReview', st)).join('') +
     '</div>' +
+    '</div>' +
     '</section>';
+}
+
+/* the hero's "n tasks for your role" link: the section sits under a long step card, so reviewers get a way in */
+function guideJumpToRole() {
+  const sec = document.getElementById('guideRole');
+  const card = document.getElementById('guideRoleCard');
+  if (!sec) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  if (card) {
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+  }
+  const first = sec.querySelector('.guide-acc-btn');
+  if (first) first.focus({ preventScroll: true });
 }
 
 function renderGuide() {
@@ -1798,21 +2102,23 @@ function renderGuide() {
   const curRole = typeof ROLE !== 'undefined' ? ROLE : 'requestor';
   const isReviewer = guideIsReviewerRole(curRole);
 
+  /* the old "How to use this Guide" box said the same thing as this line, so the two are merged here */
   const heroSub = st.completed
     ? 'Follow the item code process from start to end. Pick a step to see its tasks, or try the interactive tutorials inside.'
-    : 'Start with Step 1 below. In each task, watch the video or click Start Interactive Tutorial to unlock the next step.';
+    : 'Start with Step 1. In each task, watch the video to the end or finish the interactive tutorial to unlock the next step.';
 
-  const reviewSection = guideReviewSectionHTML(st, isReviewer);
-  const mainSection = '<section class="guide-card guide-main" id="guideMainCard" role="tabpanel">' +
-    guideMainInnerHTML(cur, st) +
-    '</section>';
+  const roleJump = isReviewer
+    ? '<div class="guide-hero-actions"><button type="button" class="btn btn-sm btn-ghost guide-role-jump" onclick="guideJumpToRole()" aria-controls="guideRole">' +
+      '<span>' + GUIDE_REVIEW.length + ' tasks for your role</span>' + ic('chev', 14) + '</button></div>'
+    : '';
 
   setView(
     '<div class="guide-wrap guide-enter">' +
     '<section class="guide-card guide-hero">' +
     '<div class="guide-hero-top">' +
-    '<span class="guide-hero-ic">' + ic('book', 18) + '</span>' +
+    '<span class="ic-tile">' + ic('book', 18) + '</span>' +
     '<div class="guide-hero-txt"><h2>How ICMS works</h2><p>' + heroSub + '</p></div>' +
+    roleJump +
     '</div>' +
     '<div class="guide-proc-lbl">' + ic('route', 14) + '<span>Item code process</span></div>' +
     '<div class="guide-steps" role="tablist" aria-label="Item code process steps">' +
@@ -1830,11 +2136,14 @@ function renderGuide() {
     }).join('') +
     '</div>' +
     '</section>' +
-    mainSection +
-    reviewSection +
+    '<section class="guide-card guide-main" id="guideMainCard" role="tabpanel">' +
+    guideMainInnerHTML(cur, st) +
+    '</section>' +
+    guideRoleSectionHTML(st, isReviewer) +
     '</div>'
   );
   guideBindVideos();
+  guideBindFoot();
 }
 
 function guideScrollToEl(el) {
@@ -1844,7 +2153,12 @@ function guideScrollToEl(el) {
   const cRect = container.getBoundingClientRect();
   const eRect = el.getBoundingClientRect();
   const padTop = 16;
-  const padBot = 24;
+  /* inside the step card the sticky footer (and the Demo view dock riding on it) covers the bottom of the
+     screen; keep targets clear of both */
+  const foot = document.getElementById('guideFoot');
+  const inCard = !!(foot && el.closest('#guideMainCard'));
+  const dock = inCard ? document.querySelector('.role-dock') : null;
+  const padBot = 24 + (inCard ? foot.offsetHeight + 16 : 0) + (dock ? dock.offsetHeight + 12 : 0);
   const availH = cRect.height - padTop - padBot;
   let delta = 0;
   if (eRect.height >= availH) {
@@ -1863,52 +2177,30 @@ function guideScrollToEl(el) {
   }
 }
 
+/* video length as m:ss ("" until the metadata knows it); guideBindVideos called this but it was never defined */
+function guideFormatDuration(sec) {
+  if (!isFinite(sec) || sec <= 0) return '';
+  const s = Math.round(sec);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+/* inline previews only show their length; watching (and what it unlocks) is tracked in guideOpenVideo */
 function guideBindVideos() {
-  document.querySelectorAll('#guideMainCard .guide-acc[data-gacc] video').forEach(v => {
-    if (v.dataset.gbound) return;
-    v.dataset.gbound = '1';
-
-    const sub = v.closest('.guide-sub[data-gsub]');
-    const acc = v.closest('.guide-acc[data-gacc]');
-    const targetId = sub ? sub.dataset.gsub : (acc ? acc.dataset.gacc : '');
-
+  document.querySelectorAll('#guideMainCard .guide-vid-thumb').forEach(b => {
+    if (b.dataset.gbound) return;
+    b.dataset.gbound = '1';
+    const v = b.querySelector('video');
+    const durEl = b.querySelector('.guide-vid-dur');
+    if (!v || !durEl) return;
     const setDur = () => {
-      if (!targetId) return;
-      const durEl = document.querySelector('[data-gvid-dur="' + targetId + '"]');
       const formatted = guideFormatDuration(v.duration);
-      if (durEl && formatted) {
-        durEl.textContent = 'Duration: ' + formatted;
+      if (formatted) {
+        durEl.textContent = formatted;
+        durEl.hidden = false;
       }
     };
     if (v.readyState >= 1) setDur();
     v.addEventListener('loadedmetadata', setDur);
-
-    let watched = 0;
-    let lastT = 0;
-    let completedOnce = false;
-    const finishVideo = () => {
-      if (!targetId || completedOnce) return;
-      completedOnce = true;
-      if (sub) {
-        guideMarkSubViewed(targetId);
-      } else {
-        guideMarkViewed([targetId]);
-      }
-    };
-    v.addEventListener('timeupdate', () => {
-      if (!targetId || completedOnce) return;
-      const dt = v.currentTime - lastT;
-      if (dt > 0 && dt < 2.5) watched += dt;
-      lastT = v.currentTime;
-      const dur = v.duration || 0;
-      if (watched >= 3 || (dur > 0 && watched >= dur * 0.5)) {
-        finishVideo();
-      }
-    });
-    v.addEventListener('ended', () => {
-      if (!targetId || completedOnce) return;
-      finishVideo();
-    });
   });
 }
 
@@ -1947,13 +2239,35 @@ function guideRefreshStepUI(st, unlockedNow) {
     stepCnt.textContent = prog.done + ' / ' + prog.total + ' done';
   }
 
-  const hint = document.getElementById('guideFootHint');
-  if (hint) hint.remove();
+  cur.tasks.forEach(t => {
+    const box = document.querySelector('[data-gunlock="' + t.id + '"]');
+    if (!box || box.classList.contains('done') || !st.viewed.includes(t.id)) return;
+    box.classList.add('done');
+    const icEl = box.querySelector('.guide-unlock-ic');
+    if (icEl) icEl.innerHTML = ic('check', 14);
+    const tEl = box.querySelector('.guide-unlock-t');
+    if (tEl) tEl.textContent = 'Done';
+  });
 
-  const nextBtn = document.getElementById('guideNextBtn');
-  if (nextBtn) nextBtn.disabled = false;
-  const finishBtn = document.getElementById('guideFinishBtn');
-  if (finishBtn) finishBtn.disabled = false;
+  const locked = !st.completed && !stepDone;
+  ['guideNextBtn', 'guideFinishBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    const was = b.classList.contains('is-locked');
+    b.classList.toggle('is-locked', locked);
+    if (locked) {
+      b.setAttribute('aria-disabled', 'true');
+      b.setAttribute('title', GUIDE_UNLOCK_TIP);
+    } else {
+      b.removeAttribute('aria-disabled');
+      b.removeAttribute('title');
+      if (was) {
+        b.classList.remove('unlock-pop');
+        void b.offsetWidth;
+        b.classList.add('unlock-pop');
+      }
+    }
+  });
 
   document.querySelectorAll('.guide-step-btn[data-gstep]').forEach(b => {
     const sn = parseInt(b.dataset.gstep, 10);
@@ -2046,9 +2360,29 @@ function guideMarkViewed(ids) {
   }
 }
 
+/* a click on the locked Next: open the first task that still counts, bring its unlock line into view and
+   light it up, instead of a button that silently does nothing */
+function guideNudgeUnlock(cur, st) {
+  const t = cur && cur.tasks.find(x => !st.viewed.includes(x.id));
+  if (!t) return false;
+  const wasOpen = guideOpen.has(t.id);
+  if (!wasOpen) guideToggleEl('[data-gacc="' + t.id + '"]', guideOpen, t.id);
+  setTimeout(() => {
+    const box = document.querySelector('[data-gunlock="' + t.id + '"]');
+    guideScrollToEl(box || document.querySelector('[data-gacc="' + t.id + '"]'));
+    if (box) {
+      box.classList.remove('flash');
+      void box.offsetWidth;
+      box.classList.add('flash');
+    }
+  }, wasOpen ? 0 : 320);
+  return true;
+}
+
 function guideNextStep(n) {
   const st = guideLoadState();
   const cur = GUIDE_STEPS.find(s => s.n === guideStep);
+  if (cur && !st.completed && !guideIsStepDone(cur.n, st) && guideNudgeUnlock(cur, st)) return;
   if (cur && !st.completed) {
     cur.tasks.forEach(t => { if (!st.viewed.includes(t.id)) st.viewed.push(t.id); });
   }
@@ -2063,6 +2397,8 @@ function guideNextStep(n) {
 
 function completeGuide() {
   const st = guideLoadState();
+  const cur = GUIDE_STEPS.find(s => s.n === guideStep);
+  if (cur && !st.completed && !guideIsStepDone(cur.n, st) && guideNudgeUnlock(cur, st)) return;
   st.completed = true;
   st.unlocked = GUIDE_STEPS.length;
   guideSaveState(st);
@@ -2104,6 +2440,7 @@ function setGuideStep(n, unlockedNow) {
   main.classList.add('guide-panel-in');
   guideBindVideos();
   guideRefreshStepUI(st, unlockedNow);
+  guideBindFoot();
   const container = document.querySelector('.content');
   if (container && container.scrollTop > 0) {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2148,7 +2485,8 @@ function toggleGuideTask(id) {
   guideToggleEl('[data-gacc="' + id + '"]', guideOpen, id);
   const cur = GUIDE_STEPS.find(s => s.n === guideStep);
   const task = cur && cur.tasks.find(t => t.id === id);
-  if (!wasOpen && task) {
+  /* opening counts only for read-only tasks; a video task counts once its video plays or its tutorial starts */
+  if (!wasOpen && task && !guideTaskHasVideo(task)) {
     guideMarkViewed([id]);
   }
   guideSyncExpandAllBtn(cur);
@@ -2182,8 +2520,8 @@ function toggleGuideExpandAll() {
     }
   });
   if (next) {
-    const allIds = cur.tasks.map(t => t.id);
-    if (allIds.length) guideMarkViewed(allIds);
+    const readIds = cur.tasks.filter(t => !guideTaskHasVideo(t)).map(t => t.id);
+    if (readIds.length) guideMarkViewed(readIds);
   }
   guideSyncExpandAllBtn(cur);
 }

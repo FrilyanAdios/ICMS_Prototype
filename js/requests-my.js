@@ -53,26 +53,19 @@ function myChipsHTML() { return fpChipsHTML({ cats: MY_ALL_CATS, applied: myAppl
 const MY_PAGE_SIZES = [10, 20, 50];
 function myReset() { myQuery = ''; mySort = ''; MY_ALL_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; }); myFilterOpen = false; myPage = 1; renderMy(); }
 function mySiteName(r) { const st = r.site ? siteById(r.site) : null; return (st && st.name) || r.entity || '—'; }
-function myTypeCell(r) {
-  const pills = (r.types || []).map(g => {
-    const ser = SERIES.find(s => s.group === g);
-    const txt = ser ? (ser.prefix + ' series') : (typeShort(g) || g);
-    return '<span class="b-type ' + (typeKind(g) === 'rm' ? 'b-rm' : 'b-fg') + '">' + esc(txt) + '</span>';
-  }).join(' ');
-  const sell = (r.types || []).some(g => groupEditor(g)) ? '<span class="b-sell">' + (r.sellable ? 'Sellable' : 'Non-sellable') + '</span>' : '';
-  return '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' + pills + sell + bulkPill(r) + '</div>';
-}
+/* Type cell: one tag row, same as the other registers (series tags, Sellable tag, Bulk tag). */
+function myTypeCell(r) { return typeTagsHTML(r, { sell: true }); }
 function duplicateMy(i) {
   const r = MY_REQUESTS[i]; if (!r) return;
-  openModal('<div class="modal" style="max-width:440px"><div class="modal-head">' + mhIc('copy') + '<div class="mt">Duplicate this request?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body"><p style="margin:0;color:var(--fg-2);line-height:1.5">A new draft will be created with the details and item lines from <b>' + esc(r.no) + '</b>. Item codes and approvals are not copied, and <b>' + esc(r.no) + '</b> is left untouched.</p></div>' +
+  openModal('<div class="modal sm">' + modalHeadHTML('Duplicate this request?', { icon: 'copy' }) +
+    '<div class="modal-body"><p class="modal-lead">A new draft will be created with the details and item lines from <b>' + esc(r.no) + '</b>. Item codes and approvals are not copied, and <b>' + esc(r.no) + '</b> is left untouched.</p></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="closeModal();if(typeof duplicateRequestToNew===\'function\')duplicateRequestToNew(MY_REQUESTS[' + i + '])">Duplicate</button></div></div>');
 }
 function deleteMy(i) {
   const r = MY_REQUESTS[i]; if (!r) return;
-  openModal('<div class="modal" style="max-width:440px"><div class="modal-head">' + mhIc('trash', 'danger') + '<div class="mt">Delete this draft?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body"><p style="margin:0;color:var(--fg-2);line-height:1.5">This draft will be permanently deleted and cannot be recovered.</p></div>' +
-    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn" style="background:var(--error);border-color:var(--error);color:#fff" onclick="confirmDeleteMy(' + i + ')">Delete</button></div></div>');
+  openModal('<div class="modal sm">' + modalHeadHTML('Delete this draft?', { icon: 'trash', tone: 'danger' }) +
+    '<div class="modal-body"><p class="modal-lead">This draft will be permanently deleted and cannot be recovered.</p></div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-danger-solid" onclick="confirmDeleteMy(' + i + ')">Delete</button></div></div>');
 }
 function confirmDeleteMy(i) {
   const r = MY_REQUESTS[i]; if (!r) return;
@@ -85,11 +78,11 @@ function renderMy() {
   const fCount = myFilterCount(myApplied);
   const active = myQuery || fCount;
   setView('<div class="reg">' +
-    '<div class="reg-tools" role="toolbar" aria-label="My requests tools" style="position:relative">' +
+    '<div class="reg-tools" role="toolbar" aria-label="My requests tools">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" aria-label="Search my requests" placeholder="Search requests, remarks, item details…" value="' + esc(myQuery) + '" oninput="myQuery=this.value;myPage=1;renderMyTable()">' +
-    (myQuery ? '<button class="fb-clear-x" aria-label="Clear search" title="Clear search" onclick="myQuery=\'\';renderMy()">' + ic('x', 14) + '</button>' : '') + '</div>' +
-    '<div style="position:relative">' +
+    (myQuery ? '<button type="button" class="fb-clear-x" aria-label="Clear search" title="Clear search" onclick="myQuery=\'\';renderMy()">' + ic('x', 14) + '</button>' : '') + '</div>' +
+    '<div class="fp-anchor">' +
       fpBtnHTML({ id: 'myFilterBtn', count: fCount, onclick: 'toggleMyFilter()', label: 'Filter requests' }) +
     '<div id="myFilterPop" class="fp-pop" role="dialog" onclick="event.stopPropagation()" aria-label="Filters"></div>' +
     '</div>' +
@@ -149,15 +142,15 @@ function renderMyTable() {
   const wrap = document.getElementById('myTableWrap'); if (!wrap) return;
   wrap.onscroll = closeMyMenu;
   // the row opens the request (draft: its editor); secondary + destructive jobs live in the row menu
-  wrap.innerHTML = '<table class="reg-table my-table"><colgroup><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:22%"><col style="width:9%"><col style="width:23%"><col style="width:8%"></colgroup><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th style="text-align:right">Action</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="reg-table reg-list my-table"><colgroup><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:22%"><col style="width:9%"><col style="width:23%"><col style="width:8%"></colgroup><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th class="my-act">Action</th></tr></thead><tbody>' +
     (list.length ? list.map(({ r, i }) => {
       const isDraft = r.status === 'draft';
       const open = isDraft ? 'editDraftMy(' + i + ')' : 'viewMy(' + i + ')';
       return '<tr class="clickable" tabindex="0" onclick="' + open + '" onkeydown="if(event.key===\'Enter\')' + open + '" title="Open ' + esc(r.no) + '">' +
-        '<td class="mono">' + copyableHTML(esc(r.no), r.no, 'request no.') + '</td><td>' + (r.requested || '—') + '</td><td>' + esc(mySiteName(r)) + '</td><td class="my-type-td">' + myTypeCell(r) + '</td><td>' + r.lines.length + '</td><td>' + statusBadge(r.status) + '</td>' +
-        '<td style="text-align:right"><button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(r.no) + '" aria-haspopup="menu" onkeydown="event.stopPropagation()" onclick="toggleMyMenu(' + i + ',event)">' + ic('dots', 16) + '</button></td></tr>';
+        '<td class="mono">' + copyableHTML(esc(r.no), r.no, 'request no.') + '</td><td>' + (r.requested || '—') + '</td><td>' + esc(mySiteName(r)) + '</td><td>' + myTypeCell(r) + '</td><td>' + r.lines.length + '</td><td>' + statusBadge(r.status) + '</td>' +
+        '<td class="my-act"><button type="button" class="icon-btn" title="Actions" aria-label="Actions for ' + esc(r.no) + '" aria-haspopup="menu" onkeydown="event.stopPropagation()" onclick="toggleMyMenu(' + i + ',event)">' + ic('dots', 16) + '</button></td></tr>';
     }).join('')
-      : '<tr><td colspan="7"><div class="empty">No requests match your filters.' + ((myQuery || FB.myStatus.length || FB.myType.length) ? ' <button class="fb-reset" style="height:auto" onclick="myReset()">Reset filters</button>' : '') + '</div></td></tr>') +
+      : '<tr><td colspan="7">' + emptyHTML('No requests match your filters.', (myQuery || myFilterCount(myApplied)) ? { action: '<button type="button" class="btn-link" onclick="myReset()">Reset filters</button>' } : {}) + '</td></tr>') +
     '</tbody></table>';
   const foot = document.getElementById('myFoot'); if (!foot) return;
   foot.innerHTML = regFootHTML({ total, page: myPage, per: myPer, sizes: MY_PAGE_SIZES, unit: 'request', pageVar: 'myPage', perVar: 'myPer', render: 'renderMyTable()' });
@@ -180,36 +173,12 @@ function viewMy(i) {
   const apprBlock = needApproval ? hierCard(r)
     : block('Auto-approved', 'checkc',
       ((r.types || []).some(g => groupEditor(g)) ? editorStepHTML(r) : '') + reqFlowBlock(r),
-      { cls: 'tone-ok', jump: 'Approval', sub: 'This request type skips the approval workflow — the item code ' + (r.status === 'draft' ? 'will be generated on submit' : 'was generated automatically on submit') + '. Antonitte reviews these codes in the daily check.' });
-  const myCommentsList = (r.comments && r.comments.length)
-    ? r.comments.map(c => '<div class="comment"><div class="comment-h"><b>' + esc(c.who) + '</b> <span class="badge">' + esc(c.role) + '</span><span>' + esc(c.when) + '</span></div><div class="comment-b">' + esc(c.text) + '</div></div>').join('')
-    : '<div style="font-size:12.5px;color:var(--fg-2)">No comments yet — start the conversation below.</div>';
-  const tbBtn = 'width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--radius-control,8px);background:var(--bg);color:var(--fg-2);cursor:pointer;font-family:var(--font);font-size:14px;line-height:1';
-  const tbSep = '<span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>';
-  const commentCard = '<section class="block" style="margin-top:18px"><header class="block-h"><div class="block-t"><h3>Comments</h3></div></header><div class="block-b">' +
-    '<div id="commentsBox" style="font-size:var(--fs-sub);color:var(--fg-2);margin-bottom:14px">' + myCommentsList + '</div>' +
-    '<div style="border:1px solid var(--border-input);border-radius:var(--radius-card,12px);overflow:hidden;background:var(--bg)">' +
-      '<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg)">' +
-        '<button type="button" style="' + tbBtn + '" title="Bold" aria-label="Bold" onclick="qFmt(\'b\')">' + ic('bold', 15) + '</button>' +
-        '<button type="button" style="' + tbBtn + '" title="Italic" aria-label="Italic" onclick="qFmt(\'i\')">' + ic('italic', 15) + '</button>' +
-        '<button type="button" style="' + tbBtn + '" title="Bullet list" onclick="qFmt(\'ul\')">' + ic('list', 15) + '</button>' +
-        '<button type="button" style="' + tbBtn + '" title="Numbered list" onclick="qFmt(\'ol\')">' + ic('olist', 15) + '</button>' +
-        tbSep +
-        '<button type="button" style="' + tbBtn + '" title="Clear formatting" onclick="qFmt(\'clear\')">' + ic('eraser', 15) + '</button>' +
-        tbSep +
-        '<button type="button" style="' + tbBtn + '" title="Attach file">' + ic('paperclip', 15) + '</button>' +
-      '</div>' +
-      '<textarea id="newComment" rows="4" placeholder="Write a comment or type @ to tag someone" oninput="qCommentSync()" style="display:block;width:100%;box-sizing:border-box;border:0;outline:none;background:transparent;resize:none;font-family:var(--font);font-size:var(--fs-body);color:var(--fg);padding:14px;min-height:110px"></textarea>' +
-    '</div>' +
-    '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="qAddCommentBtn" class="btn btn-primary" disabled onclick="sendComment()">Add Comment</button></div>' +
-    '</div></section>';
+      { cls: 'tone-ok', sub: 'This request type skips the approval workflow. The item code ' + (r.status === 'draft' ? 'will be generated on submit' : 'was generated automatically on submit') + '. Antonitte reviews these codes in the daily check.' });
+  const revBanner = r.status === 'revision'
+    ? bannerHTML('error', esc(r.reason || ''), { title: 'Revision required', action: '<button type="button" class="btn btn-primary btn-sm" onclick="go(\'new\')">Revise &amp; resubmit</button>' })
+    : '';
   detailTopbar(r, 'my');
-  setView(detailHeaderHTML(r) +
-    (r.status === 'revision' ? '<div class="reject-box" style="margin-bottom:18px"><div style="font-weight:700;color:var(--warning);display:flex;align-items:center;gap:8px">' + ic('alert', 16) + 'Revision required</div><div style="font-size:var(--fs-sub);color:var(--fg-2);margin-top:6px">' + r.reason + '</div><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="go(\'new\')">Revise &amp; resubmit</button></div>' : '') +
-    '<div style="margin-bottom:18px">' + itemDetailCard() + '</div>' +
-    '<div style="margin-bottom:18px">' + commentCard.replace('style="margin-top:18px"', '') + '</div>' +
-    apprBlock +
-    '<div style="margin-top:18px">' + activityLogCard(r.activity) + '</div>');
+  setView(detailHeaderHTML(r) + revBanner + itemDetailCard() + commentsBlockHTML(r.comments) + apprBlock + activityLogCard(r.activity));
   renderItemDetail();
   mountDetailJump();
 }
@@ -223,7 +192,7 @@ function sendComment() {
     CUR_REQ.comments = CUR_REQ.comments || [];
     CUR_REQ.comments.push({ who: (ROLE_INFO[ROLE] && ROLE_INFO[ROLE].name) || 'User', role: (ROLE_INFO[ROLE] && ROLE_INFO[ROLE].role) || 'Requestor', when: 'Just now', text: v });
     const box = document.getElementById('commentsBox');
-    if (box) box.innerHTML = CUR_REQ.comments.map(c => '<div class="comment"><div class="comment-h"><b>' + esc(c.who) + '</b> <span class="badge">' + esc(c.role) + '</span><span>' + esc(c.when) + '</span></div><div class="comment-b">' + esc(c.text) + '</div></div>').join('');
+    if (box) box.innerHTML = commentListHTML(CUR_REQ.comments);
   }
   toast('Comment added');
 }

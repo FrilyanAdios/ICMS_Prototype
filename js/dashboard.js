@@ -73,7 +73,7 @@ function dashSeedHistory() {
     const r = {
       no: 'REQ-' + y + '-' + n, site: h.site, requestor: h.who, email: '', due: '—', entity: reqEntities([type]), types: [type], items: h.n, bulk: h.n > 7 && !h.fg,
       submitted: pad(h.at), requested: pad(h.at), approved: h.fg ? pad(h.at + h.days * DASH_DAY) : '—', issued: pad(h.issued), stage: 'issue', status: 'issued', history: true, seed: true, header: { ref: '', remarks: '' },
-      hierarchy: h.fg ? [{ name: pm, role: 'Plant Manager — ' + siteById(h.site).name, state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'done' }] : [{ name: 'Auto-approved (1-series)', role: 'No approval workflow', state: 'done' }],
+      hierarchy: h.fg ? [{ name: pm, role: 'Plant Manager, ' + siteById(h.site).name, state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'done' }] : [{ name: 'Auto-approved (1-series)', role: 'No approval workflow', state: 'done' }],
       lines, activity: [{ t: 'Create in BC', m: pad(h.issued) + ' · Antonitte', s: dashPlural(h.n, 'record') + ' created in Business Central' }, { t: 'Submitted', m: pad(h.at) + ' · ' + h.who }]
     };
     QUEUE.push(r); if (h.who === ME.name) MY_REQUESTS.push(r);
@@ -392,15 +392,15 @@ function dashAdmin(c) {
   const to = (n, title, f) => n ? dashReq(title, f, { sort: 'oldest' }) : '';
   const pendTo = to(pend.length, 'In approval', { Status: ['pending'] }), genTo = to(gen.length, 'Item code generated', { Status: ['generated'] });
 
-  const box = (t, v, q, cls, btn, link, name) => '<div class="dash-step ' + (cls || '') + (link ? ' is-link' : '') + '"><div class="dash-step-t">' + t + '</div><div class="dash-step-v">' + (link ? '<button type="button" class="dash-hit" onclick="' + link + '" aria-label="' + esc(name || t) + ': ' + v + '">' + v + '</button>' : v) + '</div><div class="dash-step-q">' + q + '</div>' + (btn || '') + '</div>';
-  const arrow = '<span class="dash-arrow" aria-hidden="true">' + ic('aright', 16) + '</span>';
+  const box = (icon, t, v, q, cls, btn, link, name) => '<div class="dash-step ' + (cls || '') + (link ? ' is-link' : '') + '"><div class="dash-step-t"><i class="dash-step-ic" aria-hidden="true">' + ic(icon, 15) + '</i>' + t + '</div><div class="dash-step-v">' + (link ? '<button type="button" class="dash-hit" onclick="' + link + '" aria-label="' + esc(name || t) + ': ' + v + '">' + v + '</button>' : v) + (cls === 'is-own' ? '<em>Your step</em>' : '') + '</div><div class="dash-step-q">' + q + '</div>' + (btn || '') + '</div>';
+  const arrow = '<span class="dash-arrow" aria-hidden="true">' + ic('aright', 12) + '</span>';
   const pipe = block('Requests at ' + (you ? 'your sites' : dashV.site === 'all' ? 'all sites' : siteById(dashV.site).name), 'route', '<div class="dash-pipe">' + [
-    box('In approval', pend.length, fin.length ? dashSub(fin.length + (you ? ' waiting for your final approval' : ' waiting for final approval'), to(1, 'Waiting for final approval', { 'Next step': ['final'] })) : 'None waiting for final approval', '', you && pend.length ? dashBtn('Review', pendTo) : '', pendTo),
-    box('Returned', ret.length, 'With the requestor', '', '', to(ret.length, 'Returned to requestor', { Status: ['revision'] })),
-    box('Item code generated' + (you ? '<em>Your step</em>' : ''), gen.length, dashSub(fill.length + ' to fill in, ' + dashPlural(left, 'item line') + ' left', to(fill.length, 'To fill in', { 'Next step': ['fill'] })) + '<br>' + dashSub(ready.length + ' ready to create in BC, ' + dashPlural(nReady, 'item line'), to(ready.length, 'Ready to create in BC', { 'Next step': ['ready'] })), 'is-own', you && gen.length ? dashBtn('Continue', genTo, true) : '', genTo, 'Item code generated'),
-    box('BC issues', iss.length, dashPlural(nBad, 'item line') + ' to fix', iss.length ? 'is-bad' : '', '', to(iss.length, 'BC issues', { Status: ['bc_partial'] })),
-    box('Created in BC', done.length, dashPlural(done.reduce((n, o) => n + o.n, 0), 'item code') + '<br>' + dashRange(), 'is-ok', '', done.length ? dashDone('Created in BC') : '')
-  ].join(arrow) + '</div>', { sub: 'Live counts for open steps; Created in BC follows the date filter' });
+    box('clock', 'In approval', pend.length, fin.length ? dashSub(fin.length + (you ? ' waiting for your final approval' : ' waiting for final approval'), to(1, 'Waiting for final approval', { 'Next step': ['final'] })) : 'None waiting for final approval', '', you && pend.length ? dashBtn('Review', pendTo) : '', pendTo),
+    box('rotate', 'Returned', ret.length, 'With the requestor', '', '', to(ret.length, 'Returned to requestor', { Status: ['revision'] })),
+    box('barcode', 'Item code generated', gen.length, dashSub(fill.length + ' to fill in, ' + dashPlural(left, 'item line') + ' left', to(fill.length, 'To fill in', { 'Next step': ['fill'] })) + '<br>' + dashSub(ready.length + ' ready to create in BC, ' + dashPlural(nReady, 'item line'), to(ready.length, 'Ready to create in BC', { 'Next step': ['ready'] })), you ? 'is-own' : '', you && gen.length ? dashBtn('Continue', genTo, true) : '', genTo, 'Item code generated'),
+    box('alert', 'BC issues', iss.length, dashPlural(nBad, 'item line') + ' to fix', iss.length ? 'is-bad' : '', '', to(iss.length, 'BC issues', { Status: ['bc_partial'] })),
+    box('checkc', 'Created in BC', done.length, dashPlural(done.reduce((n, o) => n + o.n, 0), 'item code') + '<br>' + dashRange(), 'is-ok', '', done.length ? dashDone('Created in BC') : '')
+  ].join(arrow) + '</div>', { bodyCls: 'flush', sub: 'Live counts for open steps; Created in BC follows the date filter' });
 
   const validTabs = ['all', 'fill', 'ready', 'issue'];
   if (!validTabs.includes(dashV.tab)) dashV.tab = 'all';
@@ -409,8 +409,8 @@ function dashAdmin(c) {
   const pill = { fill: '<span class="badge b-wait">Incomplete</span>', ready: '<span class="badge b-approved">Ready</span>', issue: '<span class="badge b-rev">Issue to fix</span>' };
   const act = { fill: 'Fill in', ready: 'Create in BC', issue: 'Fix' };
 
-  const tabBar = '<div class="dash-tabs" role="tablist" aria-label="Filter items">' + tabs.map(t =>
-    '<button type="button" role="tab" class="dash-tab' + (dashV.tab === t[0] ? ' on' : '') + '" aria-selected="' + (dashV.tab === t[0]) + '" onclick="dashV.tab=\'' + t[0] + '\';dashRefresh()">' + esc(t[1]) + '<span class="dash-tab-n">' + t[2] + '</span></button>'
+  const tabBar = '<div class="dash-fils" role="group" aria-label="Filter requests by status">' + tabs.map(t =>
+    '<button type="button" class="dash-fil' + (dashV.tab === t[0] ? ' on' : '') + '" aria-pressed="' + (dashV.tab === t[0]) + '" onclick="dashV.tab=\'' + t[0] + '\';dashRefresh()">' + esc(t[1]) + '<span class="dash-fil-n">' + t[2] + '</span></button>'
   ).join('') + '</div>';
   const workTable = tabBar + dashTable(
     [{ t: 'Request no.' }, { t: 'Requestor' }, { t: 'Type' }, { t: 'Lines complete' }, { t: 'Status' }, { t: 'Waiting', r: 1 }, { t: '', r: 1 }],

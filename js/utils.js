@@ -68,3 +68,58 @@ function copyableHTML(innerHTML, val, label) {
   return '<span class="copy-wrap">' + innerHTML +
     '<button type="button" class="copy-ic" title="' + esc(tip) + '" aria-label="' + esc(tip) + '" onclick="copyText(\'' + esc(val).replace(/'/g, "\\'") + '\',event)">' + ic('copy', 13) + '</button></span>';
 }
+
+/* ════════ Shared standard pieces (one version per UI pattern) ════════
+   Modules call these instead of building their own markup with inline styles. */
+
+/* Banner / callout. tone: '' (info) | 'warn' | 'error' | 'ok' | 'neutral'.
+   o: {title, icon, action (html, right side), cls (e.g. 'sm', 'flush'), live (announce to screen readers when inserted after an action)} */
+function bannerHTML(tone, html, o) {
+  o = o || {};
+  const icon = o.icon || ({ warn: 'alert', error: 'alert', ok: 'checkc' }[tone] || 'info');
+  return '<div class="banner' + (tone ? ' ' + tone : '') + (o.cls ? ' ' + o.cls : '') + '"' + (o.live ? ' role="status"' : '') + '>' + ic(icon, 16) +
+    '<div>' + (o.title ? '<span class="banner-t">' + o.title + '</span>' : '') + html + '</div>' +
+    (o.action ? '<div class="banner-a">' + o.action + '</div>' : '') + '</div>';
+}
+
+/* Empty state. o: {sm, left, icon, title, action} */
+function emptyHTML(text, o) {
+  o = o || {};
+  return '<div class="empty' + (o.sm ? ' sm' : '') + (o.left ? ' left' : '') + '">' +
+    (o.icon ? '<div class="empty-ic">' + ic(o.icon, 20) + '</div>' : '') +
+    (o.title ? '<div class="empty-t">' + o.title + '</div>' : '') + text +
+    (o.action ? '<div class="empty-a">' + o.action + '</div>' : '') + '</div>';
+}
+
+/* Count pill. tone: '' | 'on' | 'solid' | 'alert' */
+function countHTML(n, tone) { return '<span class="count' + (tone ? ' ' + tone : '') + '">' + n + '</span>'; }
+
+/* Type tags for a request: series tags, optional Sellable tag, Bulk tag. o: {sell} */
+function typeTagsHTML(r, o) {
+  o = o || {};
+  const sell = o.sell && (r.types || []).some(g => typeof groupEditor === 'function' && groupEditor(g))
+    ? '<span class="b-sell">' + (r.sellable ? 'Sellable' : 'Non-sellable') + '</span>' : '';
+  return '<div class="tag-row">' + typeChips(r.types) + sell + bulkPill(r) + '</div>';
+}
+
+/* Comments: list + composer. Same ids everywhere (commentsBox, newComment, qAddCommentBtn)
+   so qFmt / qCommentSync / sendComment keep working. */
+function commentListHTML(list) {
+  if (!list || !list.length) return emptyHTML('No comments yet. Start the conversation below.', { sm: true, left: true });
+  return '<div class="comment-list">' + list.map(c => '<div class="comment"><div class="comment-h"><b>' + esc(c.who) + '</b>' +
+    (c.role ? '<span class="badge">' + esc(c.role) + '</span>' : '') + '<span class="comment-t">' + esc(c.when) + '</span></div>' +
+    '<div class="comment-b">' + esc(c.text) + '</div></div>').join('') + '</div>';
+}
+function commentsBlockHTML(list, o) {
+  o = o || {};
+  const tb = (icon, label, kind) => '<button type="button" class="icon-btn ghost sm" title="' + label + '" aria-label="' + label + '"' +
+    (kind ? ' onclick="qFmt(\'' + kind + '\')"' : '') + '>' + ic(icon, 15) + '</button>';
+  const body = '<div id="commentsBox">' + commentListHTML(list) + '</div>' +
+    '<div class="composer"><div class="composer-tb" role="toolbar" aria-label="Formatting">' +
+    tb('bold', 'Bold', 'b') + tb('italic', 'Italic', 'i') + tb('list', 'Bullet list', 'ul') + tb('olist', 'Numbered list', 'ol') +
+    '<span class="composer-sep" aria-hidden="true"></span>' + tb('eraser', 'Clear formatting', 'clear') +
+    '<span class="composer-sep" aria-hidden="true"></span>' + tb('paperclip', 'Attach file') + '</div>' +
+    '<textarea id="newComment" rows="4" aria-label="Comment" placeholder="Write a comment or type @ to tag someone" oninput="qCommentSync()"></textarea></div>' +
+    '<div class="composer-foot"><button type="button" id="qAddCommentBtn" class="btn btn-primary" disabled onclick="sendComment()">Add comment</button></div>';
+  return block('Comments', 'msg', body, { cls: o.cls, id: o.id });
+}
