@@ -92,7 +92,7 @@ function closeSideRef() {
   const pane = document.getElementById('lineRefPane');
   if (!pane) { _activeSideRefKey = null; return false; }
   pane.remove();
-  if (modal) modal.classList.remove('has-ref', 'ref-expanded');
+  if (modal) modal.classList.remove('has-ref', 'ref-expanded', 'ref-form-hidden');
   document.querySelectorAll('[data-refkey].on').forEach(b => b.classList.remove('on'));
   _activeSideRefKey = null;
   return true;
@@ -157,9 +157,8 @@ function bcHierTableHTML() {
   const cell = (v, idx) => {
     const val = v || '—';
     if (val === '—') return '<td class="t-mute">—</td>';
-    if (idx === 0) return '<td><span class="badge b-cat">' + esc(val) + '</span></td>';
+    if (idx === 0) return '<td><span class="b-type b-cat">' + esc(val) + '</span></td>';
     if (idx === 4) return '<td><span class="b-type b-rm">' + esc(val) + '</span></td>';
-    if (idx === 7) return '<td style="font-weight:600;color:var(--fg)">' + esc(val) + '</td>';
     return '<td>' + esc(val) + '</td>';
   };
   return '<div class="ref-table-wrap"><table><thead><tr>' +
@@ -193,10 +192,8 @@ function toggleRefFormPane() {
 function syncRefFormToggleBtn(modal) {
   const fbtn = document.getElementById('refToggleFormBtn');
   if (!fbtn || !modal) return;
-  const expanded = modal.classList.contains('ref-expanded');
   const hidden = modal.classList.contains('ref-form-hidden');
-  fbtn.style.display = expanded ? '' : 'none';
-  fbtn.innerHTML = ic(hidden ? 'chevright' : 'chevleft', 15);
+  fbtn.innerHTML = ic(hidden ? 'chevright' : 'chevleft', 13);
   fbtn.title = hidden ? 'Show form' : 'Hide form';
   fbtn.setAttribute('aria-label', hidden ? 'Show form' : 'Hide form');
 }
@@ -222,12 +219,12 @@ function openSideRef(key, title, bodyHTML, opts) {
   pane.className = 'line-ref-pane';
   pane.id = 'lineRefPane';
   pane.innerHTML =
+    '<button type="button" class="line-split-handle" id="refToggleFormBtn" title="Hide form" aria-label="Hide form" onclick="toggleRefFormPane()">' + ic('chevleft', 13) + '</button>' +
     '<div class="ref-pane-h"><div class="ref-pane-l">' +
-    '<button type="button" class="ref-icon-btn" id="refToggleFormBtn" style="display:none" onclick="toggleRefFormPane()"></button>' +
     '<div class="ref-pane-t">' + title + '</div></div>' +
     '<div class="ref-pane-acts">' +
-    '<button type="button" class="ref-icon-btn" id="refExpandBtn" title="Expand" aria-label="Expand" onclick="toggleRefExpand()">' + ic('expand', 15) + '</button>' +
-    '<button type="button" class="ref-icon-btn" title="Close reference" aria-label="Close reference" onclick="closeSideRef()">' + ic('x', 16) + '</button>' +
+    '<button type="button" class="icon-btn ghost sm" id="refExpandBtn" title="Expand" aria-label="Expand" onclick="toggleRefExpand()">' + ic('expand', 15) + '</button>' +
+    '<button type="button" class="icon-btn ghost sm" title="Close reference" aria-label="Close reference" onclick="closeSideRef()">' + ic('x', 16) + '</button>' +
     '</div></div>' +
     '<div class="ref-pane-b">' +
     (showSearch ? '<div class="ref-search-row"><div class="fb-search"><span class="fb-ic">' + ic('search', 14) + '</span>' +
@@ -236,6 +233,7 @@ function openSideRef(key, title, bodyHTML, opts) {
     '<div id="sideRefTableBox">' + bodyHTML + '</div>' +
     '</div>';
   split.appendChild(pane);
+  syncRefFormToggleBtn(modal);
   const sideInp = pane.querySelector('.ref-search-row input');
   if (sideInp) filterRefTableRows(sideInp, 'sideRefTableBox', 'sideRefCount');
   bindRefScrollAutoHide(pane);
@@ -253,7 +251,7 @@ function openLeadTimeRef() {
     ['CO2 Incubators(-IVF, Trigas, Peltier, SS)', '6-7 Weeks upon PO Receipt'],
     ['CO2 Incubators(Trigas,-IVF, HHS)', '7-8 Weeks Upon PO Receipt'],
     ['ULTF', '6-7 Weeks upon PO Receipt']
-  ].map(([m, t]) => '<tr><td style="font-weight:600;color:var(--fg)">' + esc(m) + '</td><td style="font-variant-numeric:tabular-nums">' + esc(t) + '</td></tr>').join('');
+  ].map(([m, t]) => '<tr><td>' + esc(m) + '</td><td>' + esc(t) + '</td></tr>').join('');
   const tbl = '<div class="ref-table-wrap"><table><thead><tr><th>MODEL</th><th>Production Lead Time</th></tr></thead><tbody>' +
     '<tr class="ref-grp-row"><td colspan="2">Scientific - Standard Models</td></tr>' +
     rows +
@@ -292,7 +290,7 @@ function openProductFamilyRef(typeId) {
   ];
   const body = '<div class="ref-table-wrap"><table><thead><tr><th>Series</th><th>Product Family Code (Dimension)</th><th>Item Category Code</th></tr></thead><tbody>' +
     pfRows.map(([ser, fam, cats]) =>
-      '<tr><td><span class="b-type b-rm">' + esc(ser) + '</span></td><td style="font-weight:600;color:var(--fg)">' + esc(fam) + '</td><td style="white-space:normal"><ul style="margin:0;padding-left:16px;line-height:1.65">' +
+      '<tr><td><span class="b-type b-rm">' + esc(ser) + '</span></td><td>' + esc(fam) + '</td><td class="ref-wrap"><ul class="ref-list">' +
       cats.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></td></tr>'
     ).join('') +
     '</tbody></table></div>';
@@ -354,7 +352,7 @@ function openLineForm(typeId, idx) {
     (hasVer ? versionFieldHTML() : '')
     : lineFieldHTML(typeId, v, null, refBtn);
   const dis = (hasSeriesCats && !curScat) ? ' disabled' : '';
-  openModal('<div class="modal line-modal" id="lineFormModal"><div class="modal-head"><div class="mh-title"><span class="mh-ic">' + ic(isEdit ? 'pencil' : 'pluscircle', 18) + '</span><div class="mh-txt"><div class="mt">' + (isEdit ? 'Edit' : 'Add') + ' line</div><div class="ms">' + esc(typeLabel(typeId)) + '</div></div></div></div>' +
+  openModal('<div class="modal line-modal" id="lineFormModal">' + modalHeadHTML((isEdit ? 'Edit' : 'Add') + ' line', { icon: isEdit ? 'pencil' : 'pluscircle', sub: esc(typeLabel(typeId)) }) +
     '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane">' + body + '</div></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="lineSubmitBtn"' + dis + ' onclick="saveLine(\'' + typeId + '\',' + (isEdit ? idx : 'null') + ')">' + (isEdit ? 'Save changes' : 'Add Line') + '</button></div></div>');
   if (isEdit) { setSel('f_cat', ex.cat); for (const k in ex.vals) setSel('f_' + k, ex.vals[k]); }

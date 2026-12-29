@@ -2,6 +2,15 @@
 const TITLES = { dashboard: 'Dashboard', guide: 'Guide', new: 'New Request', my: 'My Requests', pending: 'Request Queue', archive: 'Archive', categories: 'Series & Category', email: 'Email Templates', users: 'User Management', notif: 'Notifications', summary: 'Item Code Summary', registrations: 'Entity registrations', entities: 'BC Connections' };
 /* ════════ ROUTER ════════ */
 function go(page) {
+  if (page === 'notif') {
+    const fallback = (typeof ROLE_INFO !== 'undefined' && ROLE_INFO[ROLE] && ROLE_INFO[ROLE].home) || 'dashboard';
+    go(fallback);
+    if (typeof toggleNotif === 'function') setTimeout(() => {
+      const p = document.getElementById('notifPanel');
+      if (p && !p.classList.contains('open')) toggleNotif();
+    }, 0);
+    return;
+  }
   if (!TITLES[page] || (typeof canAccessPage === 'function' && !canAccessPage(page))) page = ROLE_INFO[ROLE].home;
   try { sessionStorage.setItem('icms.page', page); sessionStorage.removeItem('icms.subview'); } catch (e) { }
   document.querySelectorAll('.nav-item').forEach(n => { n.classList.toggle('active', n.dataset.page === page); n.toggleAttribute('aria-current', n.dataset.page === page); });
@@ -11,6 +20,8 @@ function go(page) {
   document.getElementById('view').classList.remove('has-djump');
   const tbReg = document.getElementById('tbRegister');
   if (tbReg) tbReg.style.display = 'none';
+  const tbDash = document.getElementById('tbDashActions');
+  if (tbDash && page !== 'dashboard') { tbDash.style.display = 'none'; tbDash.innerHTML = ''; }
   const tbExp = document.getElementById('tbChkExport');
   if (tbExp) tbExp.style.display = 'none';
   const tbSExp = document.getElementById('tbSeriesExport');
@@ -20,16 +31,17 @@ function go(page) {
   const tbCAdd = document.getElementById('tbCatAdd');
   if (tbCAdd) tbCAdd.style.display = 'none';
   closeMobileSidebar();
+  if (typeof guideEndTour === 'function') guideEndTour();
+  if (typeof guideSyncReturnBar === 'function') guideSyncReturnBar(page);
   ({ dashboard: renderDashboard, guide: renderGuide, new: renderNew, my: renderMy, pending: renderPending, archive: renderArchive, categories: renderCategories, email: renderEmail, users: renderUsers, notif: renderNotifPage, summary: renderSummary, registrations: renderRegistrations, entities: renderEntities }[page])();
   document.querySelector('.content').scrollTop = 0;
 }
 function renderNotifPage() {
-  const list = NOTIFS[ROLE] || [];
   notifSeen[ROLE] = true; updateBell();
-  setView(block('Notifications', 'bell',
-    (list.length ? '<div class="np-list">' + list.map(n => '<div class="np-row"><div class="notif-ic" style="background:' + n.bg + ';color:' + n.fg + '">' + ic(n.ic, 17) + '</div>' +
-      '<div style="flex:1;min-width:0"><div class="nti">' + n.t + '</div><div class="ntm">' + n.m + '</div></div><div class="ntt">' + n.tt + '</div></div>').join('') + '</div>'
-      : '<div class="empty">You\'re all caught up.</div>'), { sub: 'Updates relevant to your role' }));
+  const feed = typeof ntfFeedHTML === 'function';
+  const body = feed ? '<div class="ntf-feed">' + ntfFeedHTML() + '</div>' : emptyHTML('You\'re all caught up.');
+  /* the feed brings its own padding, so the block body is flush */
+  setView(block('Notifications', 'bell', body, { sub: 'Activity on requests relevant to your role, most recent first.', bodyCls: feed ? 'flush' : '' }));
 }
 function navActivate(it) { if (it.dataset.page && it.dataset.page !== 'notif') dashViewClear(); /* the menu always opens the full list */ if (it.dataset.soon) toast(it.dataset.soon + ' is coming soon', 'info'); else if (it.dataset.page === 'notif') { closeMobileSidebar(); toggleNotif(); } else go(it.dataset.page); }
 document.getElementById('nav').addEventListener('click', e => { const it = e.target.closest('.nav-item'); if (it) navActivate(it); });

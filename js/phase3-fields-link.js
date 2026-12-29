@@ -177,10 +177,10 @@ function p3FlRowHTML(f) {
     : (nc ? [''] : v.dest).map((d, i) => {
         const b = p3Bcf(d);
         return '<div class="p3-fl-dest-row"><button type="button" class="p3-fl-dest' + (nc ? ' nc' : '') + '" data-p3dest="' + esc(key) + '" data-p3i="' + i + '" aria-haspopup="listbox" aria-expanded="false"><span><b>' + (nc ? 'Not connected' : esc(b[0])) + '</b>' + (!nc && b[1] ? '<small>' + esc(b[1]) + '</small>' : '') + '</span>' + ic('chev', 16) + '</button>' +
-          (i > 0 ? '<button type="button" class="icon-btn" data-p3rmdest="' + esc(key) + '" data-p3i="' + i + '" aria-label="Remove ' + esc(b[0]) + '" title="Remove">' + ic('x', 14) + '</button>' : '') + '</div>';
-      }).join('') + (nc ? '' : '<button type="button" class="p3-fl-add" data-p3adddest="' + esc(key) + '">' + ic('plus', 13) + 'Add BC field</button>');
+          (i > 0 ? '<button type="button" class="icon-btn ghost sm" data-p3rmdest="' + esc(key) + '" data-p3i="' + i + '" aria-label="Remove ' + esc(b[0]) + '" title="Remove">' + ic('x', 14) + '</button>' : '') + '</div>';
+      }).join('') + (nc ? '' : '<button type="button" class="btn-link muted p3-fl-add" data-p3adddest="' + esc(key) + '">' + ic('plus', 14) + 'Add BC field</button>');
   const seg = [['always', 'Always'], ['filled', 'If filled'], ['never', 'Never']];
-  const sendCell = '<div class="p3-fl-seg' + (v.req || nc ? ' locked' : '') + '" role="radiogroup" aria-label="Send ' + esc(label) + ' to BC">' +
+  const sendCell = '<div class="viewsw sm p3-fl-seg' + (v.req || nc ? ' locked' : '') + '" role="radiogroup" aria-label="Send ' + esc(label) + ' to BC">' +
     seg.map(([m, t]) => '<button type="button" role="radio" data-p3send="' + esc(key) + '" data-p3m="' + m + '" class="' + (v.send === m ? 'on' : '') + '" aria-checked="' + (v.send === m) + '"' + (v.req || nc ? ' disabled' : '') + '>' + t + '</button>').join('') + '</div>';
   return '<tr class="' + (changed ? 'fl-changed' : '') + '"><td><div class="p3-fl-name">' + esc(label) + '</div><div class="p3-fl-key"><span>' + esc(key) + '</span><span class="p3-fl-kic" title="' + (builtIn ? 'Built-in form field' : 'Custom form field') + '">' + ic(builtIn ? 'lock' : 'pencil', 11) + '</span></div></td>' +
     '<td class="p3-fl-dcell">' + destCell + '</td>' +
@@ -198,7 +198,7 @@ function p3EntTableHTML() {
   const ser = p3FlSeries(), rows = p3EntRows(), rt = p3RtOf(ser, p3s6.rtype);
   const vsAll = rows.map(f => [f, p3EntGet(f)]), vs = vsAll.filter(([f, v]) => p3FlMatchQ(f, v.dest, v.note));
   const able = vsAll.filter(([, v]) => !v.nc && !v.req), on = able.filter(([, v]) => v.send).length;
-  const scope = esc(p3s6.from) + ' → ' + esc(p3s6.to) + ' · ' + esc(p3FlCat() || ser.name);
+  const scope = '<span class="p3-route">' + esc(p3s6.from) + ic('aright', 12) + esc(p3s6.to) + '</span> · ' + esc(p3FlCat() || ser.name);
   const cg = '<colgroup><col style="width:29%"><col style="width:20%"><col style="width:25%"><col style="width:26%"></colgroup>';
   const head = '<thead><tr><th><div class="p3-fl-thf"><span>Field</span><button type="button" class="btn btn-sm" id="p3FlRefresh">' + ic('refresh', 14) + ' Refresh</button></div><small>Last refresh: ' + esc(p3s6.lastRef.at) + ' · ' + esc(p3s6.lastRef.by) + '</small></th>' +
     '<th><span class="p3-fl-th">BC destination</span><small>From ' + esc(p3s6.from) + '</small></th><th><span class="p3-fl-th">Notes</span><small>From ' + esc(p3s6.from) + ', read only</small></th>' +
@@ -207,12 +207,12 @@ function p3EntTableHTML() {
       const [label, key] = f, b = v.dest[0] ? p3Bcf(v.dest[0]) : null;
       const changed = p3kES(p3s6.from, p3s6.to, p3s6.series, rt, p3s6.cat, key) in p3s6.draft || !!v.upd;
       const hint = v.stale ? 'No longer in ' + esc(p3s6.from) + ' field links. Refresh to remove it.' : v.req ? 'Always sent (BC requires it)' : v.nc ? "Can't send: not linked at " + esc(p3s6.from) : v.fresh && !v.send ? 'New: choose to send' : '';
-      const tags = (v.fresh ? '<span class="p3-fl-new">New from ' + esc(p3s6.from) + '</span>' : '') + (v.upd ? v.upd.map(u => '<span class="p3-fl-upd">' + (u === 'dest' ? 'Destination updated' : 'Note updated') + '</span>').join('') : '');
+      const tags = (v.fresh ? '<span class="badge b-upd no-dot p3-fl-new">New from ' + esc(p3s6.from) + '</span>' : '') + (v.upd ? v.upd.map(u => '<span class="badge b-wait no-dot p3-fl-upd">' + (u === 'dest' ? 'Destination updated' : 'Note updated') + '</span>').join('') : '');
       return '<tr class="' + (v.nc ? 'nc' : '') + (v.fresh ? ' fresh' : '') + (changed ? ' fl-changed' : '') + '"><td><div class="p3-fl-name">' + esc(label) + tags + '</div><div class="p3-fl-key"><span>' + esc(key) + '</span></div></td>' +
         '<td>' + (v.stale ? '<span class="p3-fl-ro nc">Removed at ' + esc(p3s6.from) + '</span>' : v.nc ? '<span class="p3-fl-ro nc">Not connected at ' + esc(p3s6.from) + '</span>' : '<div class="p3-fl-ro"><span>' + esc(v.dest.map(d => p3Bcf(d)[0]).join(', ')) + '</span>' + (b && b[1] && v.dest.length === 1 ? '<small>' + esc(b[1]) + '</small>' : '') + '</div>') + '</td>' +
         '<td>' + (v.stale ? '' : '<span class="p3-fl-ro' + (v.note ? '' : ' nc') + '">' + esc(v.note || '—') + '</span>') + '</td>' +
         '<td><label class="p3-fl-cb"><input type="checkbox" data-p3esend="' + esc(key) + '"' + (v.send ? ' checked' : '') + (v.req || v.nc ? ' disabled' : '') + ' aria-label="Send ' + esc(label) + ' to ' + esc(p3s6.to) + ' BC">' + (hint ? '<small>' + hint + '</small>' : '') + '</label></td></tr>';
-    }).join('') : '<tr><td colspan="4"><div class="empty">No field matches your search.</div></td></tr>';
+    }).join('') : '<tr><td colspan="4">' + emptyHTML('No field matches your search.') + '</td></tr>';
   return '<div class="p3-sum-head"><table class="reg-table p3-tbl p3-fl-tbl p3-fl-ent">' + cg + head + '</table></div>' +
     '<div class="p3-sum-body"><table class="reg-table p3-tbl p3-fl-tbl p3-fl-ent">' + cg + '<tbody>' + body + '</tbody></table></div>';
 }
@@ -316,9 +316,9 @@ function p3FlChipsHTML() {
 function p3ViewFields() {
   const ser = p3FlSeries(), dirty = p3FlDirty(), ent = p3s6.mode === 'entities';
   const cats = p3FlFilterCats();
-  const modeSwitch = '<div class="p3-viewsw p3-sumtabs" role="tablist" aria-label="BC type">' +
-    '<button type="button" role="tab" data-p3flmode="sites" class="' + (ent ? '' : 'on') + '" aria-selected="' + (!ent) + '">Sites' + (!ent ? ' <span class="tn">' + P3_FL_SITES.length + '</span>' : '') + '</button>' +
-    '<button type="button" role="tab" data-p3flmode="entities" class="' + (ent ? 'on' : '') + '" aria-selected="' + ent + '">Entities' + (ent ? ' <span class="tn">' + P3_ENTITIES.length + '</span>' : '') + '</button></div>';
+  const modeSwitch = '<div class="viewsw" role="tablist" aria-label="BC type">' +
+    '<button type="button" role="tab" data-p3flmode="sites" class="' + (ent ? '' : 'on') + '" aria-selected="' + (!ent) + '">Sites' + (!ent ? countHTML(P3_FL_SITES.length, 'on') : '') + '</button>' +
+    '<button type="button" role="tab" data-p3flmode="entities" class="' + (ent ? 'on' : '') + '" aria-selected="' + ent + '">Entities' + (ent ? countHTML(P3_ENTITIES.length, 'on') : '') + '</button></div>';
   const tools = '<div class="reg-tools" role="toolbar" aria-label="BC field link tools">' +
     '<div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span>' +
     '<input type="text" id="p3FlQ" aria-label="Search fields" placeholder="Search field or BC destination…" value="' + esc(p3s6.q) + '">' +
@@ -326,13 +326,16 @@ function p3ViewFields() {
     modeSwitch +
     '<div class="sp"></div>' +
     (dirty ? p3Pill('partial', dirty + ' unsaved change' + (dirty > 1 ? 's' : '')) : p3Pill('ok', 'Saved settings')) +
-    '<div style="position:relative">' +
+    '<div class="fp-anchor">' +
     '<button type="button" id="p3FlFilterBtn" class="btn btn-md fp-btn on" aria-haspopup="dialog" aria-expanded="' + p3s6.filterOpen + '" aria-label="Filter">' +
     ic('filter', 15) + '<span>Filters</span><span class="fp-btn-cnt">' + cats.length + '</span></button>' +
     '<div id="p3FlFilterPop" class="fp-pop p3-fl-pop-r" role="dialog" onclick="event.stopPropagation()" aria-label="Field link filters"></div></div>' +
     '</div>';
   const chips = '<div id="p3FlChips" class="fp-chips-slot">' + p3FlChipsHTML() + '</div>';
-  const banner = p3s6.banner ? '<div class="banner reg-banner p3-fl-banner' + (p3s6.banner.ok ? ' ok' : '') + '" role="status">' + ic(p3s6.banner.ok ? 'checkc' : 'info', 16) + '<span style="flex:1">' + p3s6.banner.html + '</span>' + (p3s6.banner.undo ? '<button type="button" class="btn btn-sm" id="p3FlUndo">Undo</button>' : '') + '<button type="button" class="icon-btn" id="p3FlBannerX" aria-label="Dismiss">' + ic('x', 14) + '</button></div>' : '';
+  const banner = p3s6.banner ? '<div role="status">' + bannerHTML(p3s6.banner.ok ? 'ok' : '', p3s6.banner.html, {
+    action: '<span class="p3-fl-banner-a">' + (p3s6.banner.undo ? '<button type="button" class="btn btn-sm" id="p3FlUndo">Undo</button>' : '') + '<button type="button" class="icon-btn ghost sm" id="p3FlBannerX" aria-label="Dismiss" title="Dismiss">' + ic('x', 14) + '</button></span>',
+    cls: 'reg-banner p3-fl-banner'
+  }) + '</div>' : '';
   let body;
   if (p3s6.loading) body = '<div class="p3-fl-skel" aria-busy="true">Loading field links…</div>';
   else if (ent) body = p3EntTableHTML();
@@ -342,12 +345,12 @@ function p3ViewFields() {
     const cg = '<colgroup><col style="width:29%"><col style="width:24%"><col style="width:26%"><col style="width:21%"></colgroup>';
     const head = '<thead><tr><th>Field</th><th><span class="p3-fl-th">BC destination</span><small>At ' + esc(p3s6.site) + ', every category</small></th><th>Notes</th><th><span class="p3-fl-th">Send to BC ' + (p3FlBulk() ? '<span class="p3-flag fl-bulk">Bulk form</span>' : '') + '</span><small>' + scope + '</small></th></tr></thead>';
     body = '<div class="p3-sum-head"><table class="reg-table p3-tbl p3-fl-tbl">' + cg + head + '</table></div>' +
-      '<div class="p3-sum-body"><table class="reg-table p3-tbl p3-fl-tbl">' + cg + '<tbody>' + (filtered.length ? filtered.map(x => p3FlRowHTML(x)).join('') : '<tr><td colspan="4"><div class="empty">No field matches your search.</div></td></tr>') + '</tbody></table></div>';
+      '<div class="p3-sum-body"><table class="reg-table p3-tbl p3-fl-tbl">' + cg + '<tbody>' + (filtered.length ? filtered.map(x => p3FlRowHTML(x)).join('') : '<tr><td colspan="4">' + emptyHTML('No field matches your search.') + '</td></tr>') + '</tbody></table></div>';
   }
   return tools + chips + banner +
-    '<p class="p3-help p3-fl-intro">Map each form field to a BC field and set when it\'s sent.</p>' +
+    '<p class="t-sub p3-fl-intro">Map each form field to a BC field and set when it\'s sent.</p>' +
     '<div class="p3-sum-card p3-fl-card">' + body +
-    '<div class="reg-foot p3-fl-foot"><span class="p3-help">' + (dirty ? dirty + ' change' + (dirty > 1 ? 's' : '') + ' not saved yet.' : 'All changes saved.') + ' They apply to the next push to BC.</span><span class="p3-spacer"></span>' +
+    '<div class="reg-foot p3-fl-foot"><span class="t-sub">' + (dirty ? dirty + ' change' + (dirty > 1 ? 's' : '') + ' not saved yet.' : 'All changes saved.') + ' They apply to the next push to BC.</span><span class="p3-spacer"></span>' +
     '<button type="button" class="btn btn-sm" id="p3FlReset"' + (dirty ? '' : ' disabled') + '>' + ic('rotate', 15) + ' Reset</button><button type="button" class="btn btn-sm btn-primary" id="p3FlSave"' + (dirty ? '' : ' disabled') + '>Save</button></div></div>';
 }
 
@@ -377,9 +380,9 @@ function p3FlSwitch(apply) {
     return;
   }
   const n = p3FlDirty();
-  const scope = p3s6.mode === 'entities' ? esc(p3s6.from) + ' → ' + esc(p3s6.to) : esc(p3s6.site);
-  openModal('<div class="modal"><div class="modal-head">' + mhIc('alert', 'warn') + '<div class="mt">Unsaved changes</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body"><p style="margin:0">You have ' + n + ' unsaved change' + (n > 1 ? 's' : '') + ' for <b>' + scope + ' · ' + esc(p3FlCat() || p3FlSeries().name) + '</b>. Switching discards them.</p></div>' +
+  const scope = p3s6.mode === 'entities' ? esc(p3s6.from) + ' to ' + esc(p3s6.to) : esc(p3s6.site);
+  openModal('<div class="modal md">' + modalHeadHTML('Unsaved changes', { icon: 'alert', tone: 'warn' }) +
+    '<div class="modal-body"><p class="p3-m0">You have ' + n + ' unsaved change' + (n > 1 ? 's' : '') + ' for <b>' + scope + ' · ' + esc(p3FlCat() || p3FlSeries().name) + '</b>. Switching discards them.</p></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Keep editing</button><button type="button" class="btn btn-primary" id="p3FlSaveGo">Save and switch</button><button type="button" class="btn btn-danger" id="p3FlDiscard">Discard</button></div></div>');
   document.getElementById('p3FlDiscard').onclick = () => { p3s6.draft = {}; closeModal(); p3FlSwitch(apply); };
   document.getElementById('p3FlSaveGo').onclick = () => { p3FlSaveNow(); closeModal(); p3FlSwitch(apply); };
@@ -407,15 +410,15 @@ function p3OpenRefresh() {
   const diff = p3RefreshDiff(), any = diff.some(d => d.add + d.rem + d.dest + d.note);
   const cap = (cls, ico, t) => '<span class="p3-cap ' + cls + '">' + (ico ? ic(ico, 13) : '') + t + '</span>';
   const capN = (n, cls, ico) => (n ? cap(cls, ico, String(n)) : cap('c-zero', '', '0'));
-  openModal('<div class="modal wide"><div class="modal-head">' + mhIc('refresh') + '<div class="mt">Refresh from sites</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide">' + modalHeadHTML('Refresh from sites', { icon: 'refresh' }) +
     '<div class="modal-body p3-rf">' +
     '<p class="p3-rf-lead">Copies the latest ' + cap('c-blue', 'list', 'Field') + ' ' + cap('c-blue', 'aright', 'BC destination') + ' ' + cap('c-blue', 'file', 'Notes') + ' from each site into Entities.</p>' +
-    '<div class="p3-rf-scope"><span class="lbl">Applies to</span>' + cap('c-grey', 'home', 'All sites') + '<span class="arr" aria-hidden="true">→</span>' + cap('c-grey', 'building', 'All ' + P3_ENTITIES.length + ' entities') + '<span class="arr" aria-hidden="true">·</span>' + cap('c-grey', '', 'All series') + cap('c-grey', '', 'All request types') + cap('c-grey', '', 'All categories') + '</div>' +
-    '<table class="p3-rf-t"><thead><tr><th>Site</th><th>' + ic('plus', 13) + 'Fields added</th><th>' + ic('minus', 13) + 'Fields removed</th><th>' + ic('aright', 13) + 'Destinations</th><th>' + ic('file', 13) + 'Notes</th></tr></thead><tbody>' +
+    '<div class="p3-rf-scope"><span class="lbl">Applies to</span>' + cap('c-grey', 'home', 'All sites') + '<span class="arr" aria-hidden="true">' + ic('aright', 14) + '</span>' + cap('c-grey', 'building', 'All ' + P3_ENTITIES.length + ' entities') + '<span class="arr" aria-hidden="true">·</span>' + cap('c-grey', '', 'All series') + cap('c-grey', '', 'All request types') + cap('c-grey', '', 'All categories') + '</div>' +
+    '<div class="p3-tframe"><table class="reg-table compact p3-rf-t"><thead><tr><th>Site</th><th>' + ic('plus', 13) + 'Fields added</th><th>' + ic('minus', 13) + 'Fields removed</th><th>' + ic('aright', 13) + 'Destinations</th><th>' + ic('file', 13) + 'Notes</th></tr></thead><tbody>' +
     diff.map(d => (d.add + d.rem + d.dest + d.note)
       ? '<tr><th>' + esc(d.site) + '</th><td>' + capN(d.add, 'c-green', 'plus') + '</td><td>' + capN(d.rem, 'c-red', 'minus') + '</td><td>' + capN(d.dest, 'c-amber', '') + '</td><td>' + capN(d.note, 'c-amber', '') + '</td></tr>'
       : '<tr><th>' + esc(d.site) + '</th><td colspan="4">' + cap('c-green', 'check', 'Up to date') + '</td></tr>').join('') +
-    '</tbody></table>' +
+    '</tbody></table></div>' +
     '<ul class="p3-rf-list">' +
     '<li><span class="ico c-green">' + ic('shield', 15) + '</span><span><b>Send ticks kept.</b> New fields start unticked: nothing extra is sent until ticked.</span></li>' +
     '<li><span class="ico c-red">' + ic('trash', 15) + '</span><span>Removed fields leave every entity.</span></li>' +
@@ -463,14 +466,14 @@ function p3OpenBulkApply() {
     const ev = P3_ENTITIES.filter(e => e.code.toLowerCase().includes(st.qe.toLowerCase()));
     const nf = st.fields.size, ne = st.ents.size, ok = nf && ne;
     const names = F.filter(f => st.fields.has(f.k)).map(f => f.l);
-    openModal('<div class="modal wide"><div class="modal-head">' + mhIc('grid') + '<div class="mt">Bulk apply</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-      '<div class="modal-body p3-ba2" style="max-height:70vh;overflow-y:auto">' +
+    openModal('<div class="modal wide">' + modalHeadHTML('Bulk apply', { icon: 'grid' }) +
+      '<div class="modal-body p3-ba2">' +
       '<section class="p3-ba2-step"><h3><span class="no">1</span>From which site?</h3>' +
       '<div class="p3-ba-chips" role="radiogroup">' + P3_FL_SITES.map(s => '<button type="button" role="radio" class="p3-ba-chip' + (st.site === s ? ' on' : '') + '" data-p3bs="' + s + '" aria-checked="' + (st.site === s) + '">' + (st.site === s ? ic('check', 12) : '') + s + '</button>').join('') + '</div>' +
       '<span class="p3-ba2-sel">Each site has its own fields. Changing the site resets the field list below.</span></section>' +
       '<section class="p3-ba2-step"><h3><span class="no">2</span>Which fields? <span class="p3-ba2-sel">· from ' + esc(st.site) + "'s field links (" + F.length + ')</span></h3>' +
       '<div class="p3-ba2-pick"><div class="hd"><input class="input" id="p3BaQf" placeholder="Search ' + esc(st.site) + ' fields…" value="' + esc(st.qf) + '"><label class="chk"><input type="checkbox" id="p3BaFAll"' + (nf && nf === F.length ? ' checked' : '') + '>Select all</label></div>' +
-      '<div class="ls">' + (fv.map(f => '<label class="chk"><input type="checkbox" data-p3bf="' + esc(f.k) + '"' + (st.fields.has(f.k) ? ' checked' : '') + '>' + esc(f.l) + '</label>').join('') || '<p class="p3-help" style="margin:6px 0">No field matches.</p>') + '</div></div>' +
+      '<div class="ls">' + (fv.map(f => '<label class="chk"><input type="checkbox" data-p3bf="' + esc(f.k) + '"' + (st.fields.has(f.k) ? ' checked' : '') + '>' + esc(f.l) + '</label>').join('') || emptyHTML('No field matches.', { sm: true, left: true })) + '</div></div>' +
       '<span class="p3-ba2-sel">' + (nf ? nf + ' field' + (nf > 1 ? 's' : '') + ' selected · ' + esc(names.slice(0, 3).join(', ')) + (nf > 3 ? ' +' + (nf - 3) + ' more' : '') : 'No field selected') + '</span></section>' +
       '<section class="p3-ba2-step"><h3><span class="no">3</span>Tick or untick?</h3>' +
       '<div class="p3-ba2-seg" role="radiogroup">' +
@@ -478,9 +481,9 @@ function p3OpenBulkApply() {
       '<label class="p3-ba2-opt' + (st.on ? '' : ' on') + '"><input type="radio" name="p3BaOn" value="0"' + (st.on ? '' : ' checked') + '><span><b>Untick</b>Don\'t send these fields</span></label></div></section>' +
       '<section class="p3-ba2-step"><h3><span class="no">4</span>To which entities?</h3>' +
       '<div class="p3-ba2-pick"><div class="hd"><input class="input" id="p3BaQe" placeholder="Search entities…" value="' + esc(st.qe) + '"><label class="chk"><input type="checkbox" id="p3BaEAll"' + (ne === P3_ENTITIES.length ? ' checked' : '') + '>Select all (' + P3_ENTITIES.length + ')</label></div>' +
-      '<div class="ls">' + (ev.map(e => '<label class="chk"><input type="checkbox" data-p3be="' + esc(e.code) + '"' + (st.ents.has(e.code) ? ' checked' : '') + '>' + esc(e.code) + '</label>').join('') || '<p class="p3-help" style="margin:6px 0">No entity matches.</p>') + '</div></div>' +
+      '<div class="ls">' + (ev.map(e => '<label class="chk"><input type="checkbox" data-p3be="' + esc(e.code) + '"' + (st.ents.has(e.code) ? ' checked' : '') + '>' + esc(e.code) + '</label>').join('') || emptyHTML('No entity matches.', { sm: true, left: true })) + '</div></div>' +
       '<span class="p3-ba2-sel">' + (ne ? ne + ' entit' + (ne > 1 ? 'ies' : 'y') + ' selected' : 'No entity selected') + '</span></section>' +
-      '<div class="p3-ba2-sum" role="status">' + (ok ? '<b>' + (st.on ? 'Ticks' : 'Unticks') + ' ' + nf + ' field' + (nf > 1 ? 's' : '') + '</b> for ' + esc(st.site) + ' → ' + ne + ' entit' + (ne > 1 ? 'ies' : 'y') + ', in every series, request type and category where the field exists. SKU description 1 and fields ' + esc(st.site) + " doesn't link are left as they are." : 'Choose at least one field and one entity.') + '</div>' +
+      '<div class="p3-ba2-sum" role="status">' + (ok ? '<b>' + (st.on ? 'Ticks' : 'Unticks') + ' ' + nf + ' field' + (nf > 1 ? 's' : '') + '</b> for ' + esc(st.site) + ' to ' + ne + ' entit' + (ne > 1 ? 'ies' : 'y') + ', in every series, request type and category where the field exists. SKU description 1 and fields ' + esc(st.site) + " doesn't link are left as they are." : 'Choose at least one field and one entity.') + '</div>' +
       '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="p3BaGo"' + (ok ? '' : ' disabled') + '>Apply to ' + ne + ' entit' + (ne === 1 ? 'y' : 'ies') + '</button></div></div>');
     const qf = document.getElementById('p3BaQf'), qe = document.getElementById('p3BaQe');
     if (qf) qf.oninput = e => { st.qf = e.target.value; draw('#p3BaQf'); const i = document.getElementById('p3BaQf'); if (i) i.setSelectionRange(i.value.length, i.value.length); };
@@ -515,7 +518,7 @@ function p3ApplyBulk(st) {
     }))));
   });
   p3s6.undo = before;
-  p3s6.banner = { ok: true, undo: true, html: '<b>' + (st.on ? 'Ticked' : 'Unticked') + ' ' + st.fields.size + ' field' + (st.fields.size > 1 ? 's' : '') + '</b> for ' + esc(st.site) + ' → ' + (st.ents.size === P3_ENTITIES.length ? 'all ' + st.ents.size + ' entities' : st.ents.size + ' entit' + (st.ents.size > 1 ? 'ies' : 'y')) + ', in every series, request type and category. Saved.' };
+  p3s6.banner = { ok: true, undo: true, html: '<b>' + (st.on ? 'Ticked' : 'Unticked') + ' ' + st.fields.size + ' field' + (st.fields.size > 1 ? 's' : '') + '</b> for ' + esc(st.site) + ' to ' + (st.ents.size === P3_ENTITIES.length ? 'all ' + st.ents.size + ' entities' : st.ents.size + ' entit' + (st.ents.size > 1 ? 'ies' : 'y')) + ', in every series, request type and category. Saved.' };
   toast('Bulk apply done for ' + st.ents.size + ' entit' + (st.ents.size > 1 ? 'ies' : 'y') + '.', true);
   renderEntities();
 }
@@ -526,17 +529,17 @@ function p3OpenFlExport() {
   const draw = () => {
     const ser = P3_FL_SERIES.filter(x => (x.cats.length ? x.cats.map((_, i) => x.id + ':' + i) : [x.id + ':-']).some(k => st.picked.has(k)));
     const ok = st.site && st.picked.size;
-    openModal('<div class="modal wide"><div class="modal-head">' + mhIc('download') + '<div class="mt">Export BC field links</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-      '<div class="modal-body p3-fl-exp"><p class="p3-help" style="margin:0 0 14px">Downloads one Excel file with a tab per series: every field, its BC destination and notes, and how it is sent at the chosen site for each series category. Unsaved changes on this page are not included.</p>' +
-      '<div class="field" style="margin-bottom:14px"><label for="p3ExSite">Site <span class="req">*</span></label><select class="select" id="p3ExSite"><option value="">Select a site…</option>' + P3_FL_SITES.map(x => '<option' + (x === st.site ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
-      (st.site ? '<div class="p3-fl-tree"><div class="p3-fl-tree-h"><span class="t-sub" style="font-weight:600">Series and categories</span><label class="chk"><input type="checkbox" id="p3ExAll"' + (st.picked.size === all.length ? ' checked' : '') + '>Select all</label></div>' +
+    openModal('<div class="modal wide">' + modalHeadHTML('Export BC field links', { icon: 'download' }) +
+      '<div class="modal-body p3-fl-exp"><p class="t-sub">Downloads one Excel file with a tab per series: every field, its BC destination and notes, and how it is sent at the chosen site for each series category. Unsaved changes on this page are not included.</p>' +
+      '<div class="field"><label for="p3ExSite">Site <span class="req">*</span></label><select class="select" id="p3ExSite"><option value="">Select a site…</option>' + P3_FL_SITES.map(x => '<option' + (x === st.site ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
+      (st.site ? '<div class="p3-fl-tree"><div class="p3-fl-tree-h"><span class="line-sec">Series and categories</span><label class="chk"><input type="checkbox" id="p3ExAll"' + (st.picked.size === all.length ? ' checked' : '') + '>Select all</label></div>' +
         P3_FL_SERIES.map(x => {
           const keys = x.cats.length ? x.cats.map((_, i) => x.id + ':' + i) : [x.id + ':-'];
           const n = keys.filter(k => st.picked.has(k)).length;
-          return '<div class="p3-fl-tree-g"><label class="chk"><input type="checkbox" data-p3exs="' + x.id + '"' + (n === keys.length ? ' checked' : '') + '><b>' + x.id + ' — ' + esc(x.name) + '</b></label>' +
+          return '<div class="p3-fl-tree-g"><label class="chk"><input type="checkbox" data-p3exs="' + x.id + '"' + (n === keys.length ? ' checked' : '') + '><b>' + x.id + ' · ' + esc(x.name) + '</b></label>' +
             (x.cats.length ? '<div class="p3-fl-tree-c">' + x.cats.map((c, i) => '<label class="chk"><input type="checkbox" data-p3exc="' + x.id + ':' + i + '"' + (st.picked.has(x.id + ':' + i) ? ' checked' : '') + '>' + esc(c) + '</label>').join('') + '</div>' : '') + '</div>';
         }).join('') + '</div>' : '') +
-      '</div><div class="modal-foot"><span class="p3-help" style="margin-right:auto">' + (!st.site ? 'Choose a site first' : !st.picked.size ? 'Nothing selected' : ser.length + ' series · 1 file, ' + ser.length + ' tab' + (ser.length > 1 ? 's' : '')) + '</span><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="p3ExGo"' + (ok ? '' : ' disabled') + '>' + ic('download', 15) + ' Export</button></div></div>');
+      '</div><div class="modal-foot"><span class="mf-note">' + (!st.site ? 'Choose a site first' : !st.picked.size ? 'Nothing selected' : ser.length + ' series · 1 file, ' + ser.length + ' tab' + (ser.length > 1 ? 's' : '')) + '</span><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" id="p3ExGo"' + (ok ? '' : ' disabled') + '>' + ic('download', 15) + ' Export</button></div></div>');
     document.getElementById('p3ExSite').onchange = e => { st.site = e.target.value; draw(); document.getElementById('p3ExSite').focus(); };
     const exAll = document.getElementById('p3ExAll');
     if (exAll) { exAll.indeterminate = st.picked.size > 0 && st.picked.size < all.length; exAll.onchange = () => { st.picked = exAll.checked ? new Set(all) : new Set(); draw(); document.getElementById('p3ExAll').focus(); }; }
@@ -559,11 +562,12 @@ function p3FlMenu(btn) {
   const f = P3_FL_FIELDS[p3s6.series].find(x => x[1] === key), v = p3FlGet(key, f), cur = v.dest[i] || '';
   const used = v.dest.filter((_, j) => j !== i);
   const m = document.createElement('div');
-  m.className = 'p3-fl-menu';
-  m.setAttribute('role', 'listbox');
+  /* Same popover as the shared dropdown (dsel-pop / dsel-search / dsel-opt); options carry a BC field sub-label */
+  m.className = 'dsel-pop p3-fl-menu';
   const opts = [['', ''], ...P3_BCF.filter(b => !used.includes(b[0]))];
-  m.innerHTML = '<div class="p3-fl-ms"><input class="input" placeholder="Search BC fields…" aria-label="Search BC fields"></div><div class="p3-fl-ml">' +
-    opts.map(([c, a]) => '<button type="button" role="option" data-p3pick="' + esc(c) + '" aria-selected="' + (c === cur) + '" class="' + (c === cur ? 'on' : '') + '"><span><b>' + esc(c || 'Not connected') + '</b>' + (a ? '<small>' + esc(a) + '</small>' : '') + '</span>' + (c === cur ? ic('check', 14) : '') + '</button>').join('') + '</div>';
+  m.innerHTML = '<div class="dsel-search"><span class="dsel-sic">' + ic('search', 15) + '</span><input class="dsel-sinput" placeholder="Search BC fields…" aria-label="Search BC fields"></div><div class="dsel-list" role="listbox">' +
+    opts.map(([c, a]) => '<button type="button" role="option" class="dsel-opt' + (c === cur ? ' sel' : '') + (c ? '' : ' is-ph') + '" data-p3pick="' + esc(c) + '" aria-selected="' + (c === cur) + '"><span><span class="p3-fl-opt-t">' + esc(c || 'Not connected') + '</span>' + (a ? '<small class="p3-fl-opt-s">' + esc(a) + '</small>' : '') + '</span>' + (c === cur ? ic('check', 14) : '') + '</button>').join('') +
+    '</div><div class="dsel-empty" hidden>No BC field matches.</div>';
   const r = btn.getBoundingClientRect();
   m.style.left = r.left + 'px';
   m.style.width = Math.max(r.width, 280) + 'px';
@@ -572,7 +576,11 @@ function p3FlMenu(btn) {
   document.body.appendChild(m);
   btn.setAttribute('aria-expanded', 'true');
   const inp = m.querySelector('input'); inp.focus();
-  inp.oninput = () => { const q = inp.value.toLowerCase(); m.querySelectorAll('[data-p3pick]').forEach(o => (o.hidden = !o.textContent.toLowerCase().includes(q))); };
+  inp.oninput = () => {
+    const q = inp.value.toLowerCase(); let n = 0;
+    m.querySelectorAll('[data-p3pick]').forEach(o => { o.hidden = !o.textContent.toLowerCase().includes(q); if (!o.hidden) n++; });
+    m.querySelector('.dsel-empty').hidden = n > 0;
+  };
   const close = () => { m.remove(); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('mousedown', out, true); };
   const out = e => { if (!m.contains(e.target) && e.target !== btn) close(); };
   document.addEventListener('mousedown', out, true);

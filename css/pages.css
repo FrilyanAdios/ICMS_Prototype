@@ -24,7 +24,7 @@
 
 /* hero figure: large + light (user reference); tabular so tiles line up */
 .stat-num {
-   font-size: 36px;
+   font-size: var(--fs-hero);
    font-weight: 300;
    margin-top: 6px;
    line-height: 1.1;
@@ -113,18 +113,6 @@ tbody tr.clickable:hover td {
    color: var(--fg-3)
 }
 
-.route-grid {
-   display: grid;
-   grid-template-columns: repeat(2, minmax(0, 1fr));
-   gap: 14px;
-   margin-top: 14px
-}
-
-.carousel-nav {
-   display: flex;
-   gap: var(--sp-2)
-}
-
 .icon-btn:disabled {
    opacity: .4;
    cursor: not-allowed
@@ -133,50 +121,6 @@ tbody tr.clickable:hover td {
 .icon-btn:disabled:hover {
    background: var(--bg);
    color: var(--fg-2)
-}
-
-.carousel-dots {
-   display: flex;
-   justify-content: center;
-   gap: 7px;
-   margin-top: 14px
-}
-
-.cdot {
-   width: 7px;
-   height: 7px;
-   border-radius: 50%;
-   background: var(--border);
-   cursor: pointer;
-   transition: .15s
-}
-
-.cdot.on {
-   background: var(--primary);
-   width: 20px;
-   border-radius: var(--radius-tick)
-}
-
-.route {
-   border: 1px solid var(--border);
-   border-radius: var(--radius-card);
-   padding: 14px var(--sp-4);
-   background: var(--surface-2)
-}
-
-.route-head {
-   display: flex;
-   align-items: center;
-   gap: var(--sp-2);
-   font-weight: 700;
-   font-size: var(--fs-body);
-   color: var(--primary)
-}
-
-.route-body {
-   font-size: var(--fs-sub);
-   color: var(--fg-2);
-   margin-top: 5px
 }
 
 /* FORM */
@@ -355,30 +299,6 @@ textarea.input {
    border-top: 1px solid var(--border-2)
 }
 
-.role-chip {
-   border: 1px solid var(--border);
-   background: var(--bg);
-   color: var(--fg-3);
-   font-family: var(--font);
-   font-size: var(--fs-label);
-   font-weight: 600;
-   padding: 5px 11px;
-   border-radius: var(--radius-pill);
-   cursor: pointer;
-   transition: .12s
-}
-
-.role-chip:hover {
-   border-color: var(--primary);
-   color: var(--primary)
-}
-
-.role-chip.on {
-   background: var(--primary);
-   border-color: var(--primary);
-   color: var(--bg)
-}
-
 /* LINE CARDS */
 .line {
    border: 1px solid var(--border);
@@ -408,7 +328,7 @@ textarea.input {
    background: var(--primary);
    color: var(--bg);
    font-size: var(--fs-label);
-   font-weight: 700;
+   font-weight: 600;
    display: flex;
    align-items: center;
    justify-content: center;
@@ -421,7 +341,7 @@ textarea.input {
 }
 
 .line-title {
-   font-weight: 700;
+   font-weight: 600;
    font-size: var(--fs-body);
    text-transform: uppercase;
    white-space: nowrap;
@@ -511,14 +431,17 @@ textarea.input {
    animation: fade .2s
 }
 
-.kv {
+/* LEGACY 3-col label/value grid: <div class="kv"><div><div class="k">…</div><div class="v">…</div></div>…</div>
+   (request-new.js lineDetailBody). kv() pairs inside .kvgrid are NOT matched here; they are styled only by
+   components.css. Remove this block once request-new.js renders .kvgrid + kv(). */
+.kv:not(.kvgrid>.kv) {
    display: grid;
    grid-template-columns: repeat(3, minmax(0, 1fr));
    gap: var(--sp-3) var(--sp-4);
    margin-top: var(--sp-2)
 }
 
-.kv .k {
+.kv:not(.kvgrid>.kv) .k {
    font-size: var(--fs-help);
    font-weight: 600;
    text-transform: uppercase;
@@ -526,7 +449,7 @@ textarea.input {
    color: var(--fg-3)
 }
 
-.kv .v {
+.kv:not(.kvgrid>.kv) .v {
    font-size: var(--fs-body);
    font-weight: 500;
    margin-top: 2px;
@@ -555,8 +478,8 @@ textarea.input {
    align-items: center;
    gap: var(--sp-2);
    width: 100%;
-   min-height: var(--h-md);
-   padding: var(--sp-2) var(--sp-3);
+   min-height: var(--h-sm);
+   padding: var(--sp-1) var(--sp-3);
    border: 1px solid var(--border);
    border-radius: var(--radius-card);
    background: var(--surface-2);
@@ -589,7 +512,7 @@ textarea.input {
 
 .lspec-lbl {
    flex-shrink: 0;
-   font-size: var(--fs-sub);
+   font-size: var(--fs-help);
    font-weight: 600;
    color: var(--primary)
 }
@@ -628,13 +551,6 @@ textarea.input {
    color: var(--warning)
 }
 
-.line-acts {
-   display: flex;
-   justify-content: flex-end;
-   gap: var(--sp-2);
-   margin-top: 14px
-}
-
 .add-line {
    width: 100%;
    border: 1.5px dashed var(--border);
@@ -642,7 +558,7 @@ textarea.input {
    border-radius: var(--radius);
    padding: 13px;
    color: var(--primary);
-   font-weight: 700;
+   font-weight: 600;
    font-size: var(--fs-body);
    cursor: pointer;
    display: flex;
@@ -655,55 +571,6 @@ textarea.input {
 .add-line:hover {
    border-color: var(--primary);
    background: var(--primary-50)
-}
-
-/* DETAIL */
-.back-link {
-   display: inline-flex;
-   align-items: center;
-   gap: 6px;
-   font-size: var(--fs-body);
-   color: var(--fg-2);
-   font-weight: 600;
-   cursor: pointer;
-   margin-bottom: var(--sp-4)
-}
-
-.back-link:hover {
-   color: var(--primary)
-}
-
-.back-row {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: var(--sp-3);
-   margin-bottom: var(--sp-4)
-}
-
-.back-row .back-link {
-   margin-bottom: 0
-}
-
-.detail-grid {
-   display: grid;
-   grid-template-columns: minmax(0, 1fr) 320px;
-   gap: 20px;
-   align-items: start
-}
-
-.meta-label {
-   font-size: var(--fs-help);
-   font-weight: 600;
-   letter-spacing: .03em;
-   text-transform: uppercase;
-   color: var(--fg-3);
-   margin-bottom: var(--sp-1)
-}
-
-.meta-val {
-   font-size: var(--fs-body);
-   font-weight: 600
 }
 
 /* TIMELINE */
@@ -791,7 +658,7 @@ textarea.input {
    background: var(--primary-50);
    color: var(--primary);
    font-size: var(--fs-help);
-   font-weight: 700
+   font-weight: 600
 }
 
 .tl-chev {
@@ -834,232 +701,7 @@ textarea.input {
    color: var(--fg)
 }
 
-/* DASHBOARD — scope + analytics. Chart colours come from --viz-* tokens. */
-.dash-scope {
-   display: flex;
-   align-items: center;
-   justify-content: flex-end;
-   gap: var(--sp-2);
-   margin-bottom: var(--sp-4)
-}
-
-.dash-scope-l {
-   font-size: var(--fs-sub);
-   color: var(--fg-3)
-}
-
-.dash-scope .fb-sel {
-   min-width: 150px
-}
-
-.dash-viz-h {
-   display: flex;
-   align-items: flex-end;
-   justify-content: space-between;
-   gap: var(--sp-4);
-   margin-bottom: 14px;
-   flex-wrap: wrap
-}
-
-.dash-viz-grid {
-   display: grid;
-   grid-template-columns: 1fr 1fr;
-   gap: var(--sp-4)
-}
-
-/* column chart */
-.vcol {
-   display: flex;
-   gap: var(--sp-3);
-   height: 232px
-}
-
-.vcol-axis {
-   display: flex;
-   flex-direction: column;
-   justify-content: space-between;
-   height: 200px;
-   font-size: var(--fs-help);
-   color: var(--fg-3);
-   text-align: right;
-   min-width: 22px;
-   font-variant-numeric: tabular-nums
-}
-
-.vcol-axis span {
-   line-height: 0
-}
-
-.vcol-plot {
-   flex: 1;
-   position: relative;
-   display: flex;
-   gap: 2px
-}
-
-.vcol-base {
-   position: absolute;
-   left: 0;
-   right: 0;
-   top: 200px;
-   height: 1px;
-   background: var(--border)
-}
-
-.vcol-c {
-   flex: 1;
-   min-width: 0;
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   cursor: default
-}
-
-.vcol-bar-wrap {
-   height: 200px;
-   width: 100%;
-   display: flex;
-   flex-direction: column;
-   justify-content: flex-end;
-   align-items: center
-}
-
-.vcol-bar {
-   width: min(44px, 55%);
-   border-radius: var(--radius-xs) var(--radius-xs) 0 0;
-   transition: filter .12s
-}
-
-.vcol-c:hover .vcol-bar {
-   filter: brightness(.9)
-}
-
-.vcol-l {
-   font-size: var(--fs-help);
-   color: var(--fg-3);
-   text-align: center;
-   margin-top: var(--sp-2);
-   white-space: nowrap
-}
-
-/* donut + inline legend (entity split) */
-.donut-wrap {
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   justify-content: center;
-   gap: var(--sp-4);
-   min-height: 232px
-}
-
-.donut {
-   width: 170px;
-   height: 170px;
-   flex-shrink: 0;
-   overflow: visible
-}
-
-.donut-seg {
-   transition: opacity .15s;
-   cursor: default
-}
-
-.donut-wrap.hl .donut-seg:not(.on) {
-   opacity: .3
-}
-
-.donut-legend {
-   list-style: none;
-   display: flex;
-   flex-wrap: wrap;
-   justify-content: center;
-   gap: var(--sp-1) var(--sp-4)
-}
-
-.dl-r {
-   display: inline-flex;
-   align-items: center;
-   gap: 6px;
-   padding: 2px var(--sp-1);
-   border-radius: var(--radius-control);
-   cursor: default;
-   transition: opacity .15s;
-   font-size: var(--fs-help);
-   color: var(--fg-2);
-   white-space: nowrap
-}
-
-.dl-r:hover,
-.dl-r.on {
-   background: var(--muted)
-}
-
-.donut-wrap.hl .dl-r:not(.on) {
-   opacity: .45
-}
-
-.dl-r.is-zero {
-   opacity: .55
-}
-
-.dl-sw {
-   width: 8px;
-   height: 8px;
-   border-radius: 50%;
-   flex-shrink: 0
-}
-
-.dl-v {
-   color: var(--fg-3);
-   font-variant-numeric: tabular-nums
-}
-
-.viz-tip {
-   position: fixed;
-   z-index: 95;
-   pointer-events: none;
-   background: var(--fg);
-   color: var(--bg);
-   font-size: var(--fs-help);
-   font-weight: 500;
-   padding: 6px 10px;
-   border-radius: var(--radius-control);
-   box-shadow: var(--shadow-lg);
-   opacity: 0;
-   transition: opacity .12s;
-   white-space: nowrap;
-   font-variant-numeric: tabular-nums
-}
-
-.viz-tip.on {
-   opacity: 1
-}
-
-@media(max-width:1180px) {
-   .dash-viz-grid {
-      grid-template-columns: 1fr
-   }
-}
-
-@media(max-width:640px) {
-   .vcol-l {
-      white-space: normal
-   }
-}
-
-.dash-viz-grid>.block {
-   margin-bottom: 0
-}
-
-.block-b .route-grid {
-   margin-top: 0
-}
-
 /* request detail blocks (queue / my requests / archive) */
-.detail-grid .block {
-   margin-bottom: 0
-}
-
 .req-block .block-h h3 {
    gap: 10px;
    flex-wrap: wrap
@@ -1070,38 +712,6 @@ textarea.input {
    font-weight: 600;
    color: var(--fg);
    font-variant-numeric: tabular-nums
-}
-
-.block.bc-integration .block-a .bc-int-state {
-   margin: 0
-}
-
-/* .kv is also the legacy 3-col grid in line cards; inside .kvgrid it is one SMS label/value pair */
-.kvgrid>.kv {
-   display: block;
-   margin-top: 0
-}
-
-.kvgrid>.kv .k {
-   font-size: var(--fs-help);
-   font-weight: 600;
-   text-transform: uppercase;
-   letter-spacing: .05em;
-   color: var(--fg-4);
-   margin-bottom: 3px
-}
-
-.kvgrid>.kv .v {
-   font-size: var(--fs-card);
-   font-weight: 500;
-   color: var(--fg);
-   line-height: 1.45;
-   margin-top: 0;
-   word-break: break-word
-}
-
-.kvgrid>.kv.long .v {
-   font-weight: 400
 }
 
 /* REGISTER — port of SMS Service Report register (sr/sr.css): full-bleed toolbar, framed table with
@@ -1200,6 +810,7 @@ textarea.input {
    border-spacing: 0
 }
 
+/* One row spec for every register (no height token fits a 48/50px register row, so these two values are the spec) */
 .reg-table thead th {
    position: sticky;
    top: 0;
@@ -1225,7 +836,7 @@ textarea.input {
 }
 
 .reg-table tbody td {
-   height: 52px;
+   height: 50px;
    padding: 10px var(--sp-4);
    font-size: var(--fs-sub);
    color: var(--fg-2);
@@ -1261,16 +872,15 @@ textarea.input {
    background: var(--primary-50)
 }
 
-.reg-table td.reg-go {
-   width: 1%;
-   text-align: right;
-   color: var(--icon-quiet)
+/* Cell alignment + an action-button group (table rows in registers and cards) */
+/* Compact tables (in cards/modals): selects match the 32px row controls */
+.reg-table.compact .dsel {
+   min-width: 150px
 }
 
-.reg-table td.reg-go .reg-acts {
-   display: inline-flex;
-   align-items: center;
-   gap: 10px
+.reg-table.compact .dsel-btn {
+   height: var(--h-sm);
+   font-size: var(--fs-sub)
 }
 
 .reg-foot {
@@ -1394,7 +1004,7 @@ textarea.input {
 
 /* Detail quick jump — pill tabs (SMS style), sticky under the topbar. Offsets cancel .content padding. */
 .djump {
-   --dj-pad: 28px;
+   --dj-pad: var(--gutter);
    position: sticky;
    top: calc(var(--dj-pad) * -1);
    z-index: 5;
@@ -1451,7 +1061,7 @@ textarea.input {
 
 /* Quick-jump target highlight: soft primary ring that fades out */
 .has-djump section.block.dj-flash {
-   border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+   border-color: var(--primary-100);
    box-shadow: 0 0 0 4px var(--primary-50), var(--shadow-sm)
 }
 
@@ -1482,7 +1092,7 @@ textarea.input {
    background: var(--primary);
    color: var(--bg);
    font-size: var(--fs-micro);
-   font-weight: 700;
+   font-weight: 600;
    display: inline-flex;
    align-items: center;
    justify-content: center;
@@ -1491,6 +1101,7 @@ textarea.input {
 
 /* Register filter panel — same spec as SMS .fsm-filter-* (SMS_Prototype styles.css):
    categories left, a search line + checklist right, Apply / Reset footer. */
+/* Wrapper that anchors a filter popover (.fp-pop) under its button */
 .fp-pop {
    display: none;
    position: absolute;
@@ -1704,7 +1315,7 @@ textarea.input {
 
 .fp-foot .btn {
    min-width: 86px;
-   height: 36px
+   height: var(--h-md)
 }
 
 .fp-chips-slot {
@@ -1759,7 +1370,7 @@ textarea.input {
 }
 
 .fchip button:hover {
-   background: color-mix(in srgb, var(--primary) 14%, transparent)
+   background: var(--primary-100)
 }
 
 .fchip-clear {
@@ -1789,7 +1400,6 @@ textarea.input {
       padding: var(--sp-3)
    }
 
-
    .reg-chips {
       padding-left: var(--sp-4);
       padding-right: var(--sp-4)
@@ -1810,14 +1420,14 @@ textarea.input {
    margin: var(--sp-4) var(--gutter) 0;
    padding: 10px var(--sp-4);
    background: var(--primary-50);
-   border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+   border: 1px solid var(--primary-100);
    border-radius: var(--radius-card);
    animation: fpIn .16s ease
 }
 
 .qsel-ic {
-   width: 32px;
-   height: 32px;
+   width: var(--h-sm);
+   height: var(--h-sm);
    flex-shrink: 0;
    border-radius: var(--radius-full);
    background: var(--bg);
@@ -1872,17 +1482,6 @@ textarea.input {
    background: var(--muted)
 }
 
-.arch-list-h {
-   display: flex;
-   justify-content: space-between;
-   margin-bottom: 6px;
-   font-size: var(--fs-label);
-   font-weight: 600;
-   color: var(--fg-3);
-   text-transform: uppercase;
-   letter-spacing: .04em
-}
-
 .arch-list {
    list-style: none;
    margin: 0;
@@ -1910,12 +1509,9 @@ textarea.input {
    min-width: 0
 }
 
+/* request no. (look from .mono) */
 .al-no {
-   display: block;
-   font-size: var(--fs-body);
-   font-weight: 600;
-   color: var(--primary);
-   font-variant-numeric: tabular-nums
+   display: block
 }
 
 .al-sub {
@@ -1927,41 +1523,46 @@ textarea.input {
    text-overflow: ellipsis
 }
 
-.arch-warn {
-   display: flex;
-   gap: 10px;
-   align-items: flex-start;
-   margin-top: var(--sp-3);
-   padding: 12px 14px;
-   border: 1px solid var(--warning-line);
-   border-radius: var(--radius-field);
-   background: var(--warning-bg);
-   font-size: var(--fs-sub);
-   color: var(--fg-2);
-   line-height: 1.5
+/* Archive dialogs: the warning / note sits under the summary box or the list */
+.arch-note {
+   margin-top: var(--sp-3)
 }
 
-.arch-warn>svg {
-   flex-shrink: 0;
-   margin-top: 2px;
-   color: var(--warning)
+/* Summary box as the first thing in a modal body needs no top gap */
+.revert-info:first-child {
+   margin-top: 0
 }
 
-.arch-warn b {
-   display: block;
-   color: var(--warning);
-   font-weight: 600
-}
-
-/* Request Queue & My Requests responsive table & controls */
-.q-table {
-   width: 100%;
-   table-layout: auto
+/* List-page register (Request Queue, My Requests, Archive): ONE spec for all three.
+   .my-table is an alias until requests-my.js adds .reg-list to its table. */
+.reg-list,
+.my-table {
+   width: 100%
 }
 
 .my-table {
-   width: 100%;
    table-layout: fixed
+}
+
+.reg-list thead th:first-child,
+.reg-list tbody td:first-child,
+.my-table thead th:first-child,
+.my-table tbody td:first-child {
+   padding-left: var(--sp-5)
+}
+
+.reg-list thead th:last-child,
+.reg-list tbody td:last-child,
+.my-table thead th:last-child,
+.my-table tbody td:last-child {
+   padding-right: var(--sp-5)
+}
+
+/* typeCell() stacks tags in a column; in a register row they sit on one line */
+.reg-list td[data-label="Type"]>div {
+   flex-direction: row !important;
+   flex-wrap: nowrap;
+   align-items: center !important
 }
 
 .q-table th.ck,
@@ -1969,48 +1570,29 @@ textarea.input {
    width: 44px
 }
 
-.q-table thead th:first-child,
-.q-table tbody td:first-child,
-.my-table thead th:first-child,
-.my-table tbody td:first-child {
-   padding-left: var(--sp-5)
-}
-
 .q-table thead th:last-child,
 .q-table tbody td:last-child {
-   padding-right: var(--sp-5);
    width: 1%;
    white-space: nowrap
 }
 
-.my-table thead th:last-child,
-.my-table tbody td:last-child {
-   padding-right: var(--sp-5)
-}
-
-.q-table td[data-label="Type"]>div {
-   flex-direction: row !important;
-   flex-wrap: nowrap;
-   align-items: center !important
-}
-
-.q-table tbody td,
-.my-table tbody td {
-   height: 50px;
-   padding: 10px var(--sp-4)
-}
-
 @media (max-width: 960px) {
+   /* registers scroll sideways; the first column (request no.) stays pinned */
+   .reg-list,
    .my-table {
       table-layout: auto;
       min-width: 780px
    }
 
+   .reg-list th,
+   .reg-list td,
    .my-table th,
    .my-table td {
       white-space: nowrap
    }
 
+   .reg-list th:first-child,
+   .reg-list td:first-child,
    .my-table th:first-child,
    .my-table td:first-child {
       position: sticky;
@@ -2019,11 +1601,27 @@ textarea.input {
       background: var(--bg)
    }
 
+   .reg-list thead th:first-child,
    .my-table thead th:first-child {
       z-index: 4;
       background: var(--muted)
    }
 
+   .reg-list tbody tr.clickable:hover td:first-child,
+   .my-table tbody tr.clickable:hover td:first-child {
+      background: var(--row-hover)
+   }
+
+   .reg-list tbody tr.sel td:first-child {
+      background: var(--primary-50)
+   }
+
+   .reg-list td[data-label="ESCO entity"] {
+      white-space: normal;
+      min-width: 170px
+   }
+
+   /* My Requests also pins its action column */
    .my-table th:last-child,
    .my-table td:last-child {
       position: sticky;
@@ -2037,23 +1635,29 @@ textarea.input {
       background: var(--muted)
    }
 
-   .my-table tbody tr.clickable:hover td:first-child,
    .my-table tbody tr.clickable:hover td:last-child {
       background: var(--row-hover)
    }
-   .q-table {
-      table-layout: auto;
-      min-width: 780px
+
+   /* Queue in selection mode: the checkbox column is first; request no. stays pinned beside it */
+   .q-table.selecting .q-col-no {
+      position: sticky;
+      left: 44px;
+      z-index: 2;
+      background: var(--bg)
    }
 
-   .q-table th,
-   .q-table td {
-      white-space: nowrap
+   .q-table.selecting thead th.q-col-no {
+      z-index: 4;
+      background: var(--muted)
    }
 
-   .q-table td[data-label="ESCO entity"] {
-      white-space: normal;
-      min-width: 170px
+   .q-table.selecting tbody tr.clickable:hover td.q-col-no {
+      background: var(--row-hover)
+   }
+
+   .q-table.selecting tbody tr.sel td.q-col-no {
+      background: var(--primary-50)
    }
 
    .fp-pop {
@@ -2064,45 +1668,6 @@ textarea.input {
       max-width: 640px;
       top: auto;
       margin-top: 6px
-   }
-
-   .q-table th.ck,
-   .q-table td.ck {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: var(--bg)
-   }
-
-   .q-table thead th.ck {
-      z-index: 4;
-      background: var(--muted)
-   }
-
-   .q-table .q-col-no {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: var(--bg)
-   }
-
-   .q-table.selecting .q-col-no {
-      left: 44px
-   }
-
-   .q-table thead th.q-col-no {
-      z-index: 4;
-      background: var(--muted)
-   }
-
-   .q-table tbody tr.clickable:hover td.ck,
-   .q-table tbody tr.clickable:hover td.q-col-no {
-      background: var(--row-hover)
-   }
-
-   .q-table tbody tr.sel td.ck,
-   .q-table tbody tr.sel td.q-col-no {
-      background: var(--primary-50)
    }
 }
 
@@ -2139,7 +1704,7 @@ textarea.input {
       padding-top: 2px
    }
 
-   .q-table .copy-ic,
+   .reg-list .copy-ic,
    .my-table .copy-ic {
       opacity: 1
    }

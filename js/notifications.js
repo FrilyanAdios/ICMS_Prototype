@@ -1,52 +1,48 @@
 /* Notifications slide-out drawer — matches ICMS Escolab staging */
 const NOTIF_ITEMS = [
   {
-    kind: 'email',
-    pill: 'Email notification sent',
-    date: '09 Dec 2026',
+    kind: 'restored',
+    pill: 'Request restored to the queue',
+    date: '5d ago',
     group: 'OLDER',
-    reqNo: 'ICR-2026-0161',
+    reqNo: 'ICR-2026-0159',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    triggeredBy: 'Chua Wira Dirgantara',
-    type: 'Force Approve Bulk',
-    to: 'soleha@escolifesciences.com'
+    restoredBy: 'Chua Wira Dirgantara'
   },
   {
-    kind: 'email',
-    pill: 'Email notification sent',
-    date: '09 Dec 2026',
+    kind: 'archived',
+    pill: 'Request archived',
+    date: '5d ago',
     group: 'OLDER',
     reqNo: 'ICR-2026-0161',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    triggeredBy: 'Chua Wira Dirgantara',
-    type: 'Force Approve Bulk',
-    to: 'antonitte.nolasco@escolifesciences.com'
+    archivedBy: 'Chua Wira Dirgantara'
   },
   {
-    kind: 'inapp',
-    pill: 'In-app notification sent',
-    date: '09 Dec 2026',
+    kind: 'archived',
+    pill: 'Request archived',
+    date: '5d ago',
     group: 'OLDER',
-    reqNo: 'ICR-2026-0161',
+    reqNo: 'ICR-2026-0159',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    triggeredBy: 'Chua Wira Dirgantara'
+    archivedBy: 'Chua Wira Dirgantara'
   },
   {
-    kind: 'override',
-    pill: 'Approval overridden (System Admin)',
-    date: '09 Dec 2026',
+    kind: 'archived',
+    pill: 'Request archived',
+    date: '5d ago',
     group: 'OLDER',
-    reqNo: 'ICR-2026-0161',
+    reqNo: 'ICR-2026-0156',
     site: 'Bintan',
     series: '1 Series Raw Materials, Semi FG, and OEM/Trading Accessories, Software/Firmware',
     requestor: 'Soleha',
-    overriddenBy: 'Chua Wira Dirgantara · "d"'
+    archivedBy: 'Chua Wira Dirgantara'
   }
 ];
 
@@ -73,6 +69,8 @@ function ntfFilterCount(f) { return NTF_FILTER_CATS.reduce((n, c) => n + (f[c] ?
 function ntfFilterOpts(cat) {
   if (cat === 'Notification type') {
     return [
+      ['restored', 'Request restored to the queue'],
+      ['archived', 'Request archived'],
       ['override', 'Approval overridden (System Admin)'],
       ['email', 'Email notification sent'],
       ['inapp', 'In-app notification sent'],
@@ -86,7 +84,7 @@ function ntfFilterOpts(cat) {
       .map(s => [s.name, s.name]);
   }
   if (cat === 'Request type') {
-    const out = (typeof SERIES !== 'undefined' ? SERIES : []).map(s => [s.group, s.prefix + ' Series — ' + s.name]);
+    const out = (typeof SERIES !== 'undefined' ? SERIES : []).map(s => [s.group, s.prefix + ' Series: ' + s.name]);
     out.push(['Force Approve Bulk', 'Force Approve Bulk']);
     return out;
   }
@@ -176,33 +174,36 @@ function ntfFiltered() {
     }
     if (ntfApplied['Series category'].length && (!n.seriesCat || !ntfApplied['Series category'].includes(n.seriesCat))) return false;
     if (q) {
-      const hay = [n.reqNo, n.site, n.series, n.requestor, n.triggeredBy, n.overriddenBy, n.type, n.to, n.pill].filter(Boolean).join(' ').toLowerCase();
+      const hay = [n.reqNo, n.site, n.series, n.requestor, n.restoredBy, n.archivedBy, n.triggeredBy, n.overriddenBy, n.type, n.to, n.pill].filter(Boolean).join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 }
 
+/* Notification type → shared status badge tone (badge text carries the meaning; tone only supports it) */
+const NTF_TONE = { restored: 'b-issued', archived: 'b-draft', override: 'b-rev', email: 'b-approved', inapp: 'b-approved', approved: 'b-approved', created: 'b-issued', duplicated: 'b-draft' };
 function ntfFeedHTML() {
-  const all = NOTIFS[ROLE] || [];
   const shown = ntfFiltered();
-  if (!shown.length) return '<div class="notif-empty">No matching notifications.</div>';
+  if (!shown.length) return emptyHTML('No matching notifications.');
   const groups = {};
   shown.forEach(n => { const g = n.group || 'OLDER'; (groups[g] || (groups[g] = [])).push(n); });
   return Object.keys(groups).map(g =>
-    '<div class="ntf-grp">' + esc(g) + '</div>' +
+    '<div class="line-sec">' + esc(g) + '</div>' +
     groups[g].map(n => {
-      const pillCls = n.kind === 'override' ? 'ntf-pill-override' : (n.kind === 'inapp' ? 'ntf-pill-inapp' : 'ntf-pill-email');
-      return '<div class="ntf-card" onclick="closeNotif();go(\'my\')">' +
+      const kind = /^\s*2\s*Series/i.test(n.series || '') ? 'b-fg' : 'b-rm';
+      return '<div class="ntf-card" role="button" tabindex="0" onclick="closeNotif();go(\'my\')" onkeydown="if(event.key===\'Enter\'){closeNotif();go(\'my\')}">' +
         '<div class="ntf-card-top">' +
-          '<span class="badge ' + pillCls + '">' + esc(n.pill) + '</span>' +
+          '<span class="badge no-dot ' + (NTF_TONE[n.kind] || 'b-approved') + '">' + esc(n.pill) + '</span>' +
           '<span class="ntf-date">' + esc(n.date) + '</span>' +
         '</div>' +
         '<div class="ntf-req">' + esc(n.reqNo) + '</div>' +
         '<div class="ntf-site">' + ic('mappin', 12) + '<span>' + esc(n.site) + '</span></div>' +
-        '<div class="ntf-series">' + esc(n.series) + '</div>' +
+        (n.series ? '<span class="b-type ' + kind + ' ntf-series">' + esc(n.series) + '</span>' : '') +
         '<div class="ntf-meta">' +
           '<div>Requestor: ' + esc(n.requestor) + '</div>' +
+          (n.restoredBy ? '<div>Restored by: ' + esc(n.restoredBy) + '</div>' : '') +
+          (n.archivedBy ? '<div>Archived by: ' + esc(n.archivedBy) + '</div>' : '') +
           (n.triggeredBy ? '<div>Triggered by: ' + esc(n.triggeredBy) + '</div>' : '') +
           (n.overriddenBy ? '<div>Overridden by: ' + esc(n.overriddenBy) + '</div>' : '') +
           (n.type ? '<div>Type: ' + esc(n.type) + '</div>' : '') +
@@ -221,13 +222,7 @@ function renderNotifFeed() {
   const cnt = document.getElementById('ntfCount');
   if (cnt) cnt.textContent = shown.length + ' of ' + all.length;
   const fBtn = document.getElementById('ntfFilterBtn');
-  if (fBtn) {
-    const fc = ntfFilterCount(ntfApplied);
-    fBtn.classList.toggle('on', fc > 0);
-    let b = fBtn.querySelector('.fp-btn-cnt');
-    if (fc && !b) { b = document.createElement('span'); b.className = 'fp-btn-cnt'; fBtn.appendChild(b); }
-    if (b) { if (fc) b.textContent = fc; else b.remove(); }
-  }
+  if (fBtn) { const fc = ntfFilterCount(ntfApplied); fBtn.classList.toggle('on', fc > 0); fpSetCount(fBtn, 'fp-btn-cnt', fc); }
 }
 
 function renderNotif() {
@@ -237,18 +232,18 @@ function renderNotif() {
   const shown = ntfFiltered();
   p.innerHTML =
     '<div class="ntf-head">' +
-      '<div><div class="ntf-title">Notifications</div><div class="ntf-sub">Activity on requests relevant to you — most recent first.</div></div>' +
-      '<button type="button" class="icon-btn" title="Close" aria-label="Close notifications" onclick="closeNotif()">' + ic('x', 16) + '</button>' +
+      '<div><div class="ntf-title">Notifications</div><div class="ntf-sub">Activity on requests relevant to you, most recent first.</div></div>' +
+      '<button type="button" class="icon-btn ghost sm ntf-close-btn" title="Close" aria-label="Close notifications" onclick="closeNotif()">' + ic('x', 16) + '</button>' +
     '</div>' +
     '<div class="ntf-tools">' +
-      '<div class="fb-search ntf-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search request no, requestor, site, series…" value="' + esc(ntfQ) + '" aria-label="Search notifications" oninput="ntfQ=this.value;renderNotifFeed()"></div>' +
-      '<div class="ntf-fbar">' +
-        '<div style="position:relative">' +
+      '<div class="ntf-search-row">' +
+        '<div class="fb-search ntf-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search request no, requestor, site, series…" value="' + esc(ntfQ) + '" aria-label="Search notifications" oninput="ntfQ=this.value;renderNotifFeed()"></div>' +
+        '<div class="fp-anchor">' +
           fpBtnHTML({ id: 'ntfFilterBtn', count: ntfFilterCount(ntfApplied), onclick: 'toggleNtfFilter(event)', label: 'Filter notifications' }) +
           '<div class="fp-pop ntf-fp-pop" id="ntfFilterPop" role="dialog" onclick="event.stopPropagation()" aria-label="Filter notifications"></div>' +
         '</div>' +
-        '<span class="ntf-cnt" id="ntfCount">' + shown.length + ' of ' + all.length + '</span>' +
       '</div>' +
+      '<div class="ntf-fbar"><span class="ntf-cnt" id="ntfCount">' + shown.length + ' of ' + all.length + '</span></div>' +
     '</div>' +
     '<div class="ntf-feed" id="ntfFeed">' + ntfFeedHTML() + '</div>';
   renderNtfFilterPop();
@@ -265,5 +260,4 @@ document.addEventListener('click', function (e) {
   if (p && p.classList.contains('open') && !p.contains(e.target) && !(b && b.contains(e.target)) && !navN) {
     closeNotif();
   }
-  if (!e.target.closest('.hmenu-wrap') && typeof closeHMenus === 'function') closeHMenus();
 });

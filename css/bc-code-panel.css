@@ -1,51 +1,74 @@
-/* Code Created in Business Central — Create / Update tab + BC log (Request Queue detail) */
-.bcp .block-h {
-  border-bottom: 0;
-  padding-bottom: 0
+/* Business Central screens: code panel (Request Queue detail), Item tab BC summary, line issue box.
+   Built on shared pieces (block, .tabs, .banner, .kpi-strip, .badge, .ic-tile, .reg-table.compact);
+   only the module layout lives here. */
+
+/* ── BC line card: one geometry for the pre-check (.bc-item), the code panel (.bcp-row)
+      and the integration result (.bc-result). Icon = .ic-tile.md (32). ── */
+.bcp-row,
+.bc-item,
+.bc-result {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  flex-shrink: 0;
+  overflow: hidden
 }
 
-.bcp .block-b {
-  padding-top: 6px
-}
-
-.bcp-tabs {
+.bcp-bar,
+.bc-bar,
+.bc-result {
   display: flex;
-  gap: var(--sp-5);
-  border-bottom: 1px solid var(--border);
-  margin: 0 0 var(--sp-3)
-}
-
-.bcp-tab {
-  appearance: none;
-  background: none;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
   border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 8px 0 10px;
+  background: none;
   font-family: var(--font);
-  font-size: var(--fs-card);
-  font-weight: 500;
-  color: var(--fg-2);
-  cursor: pointer
+  color: inherit;
+  text-align: left
 }
 
-.bcp-tab:hover {
-  color: var(--fg)
+.bc-result {
+  align-items: flex-start;
+  border: 1px solid var(--border)
 }
 
-.bcp-tab.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
-  font-weight: 600
+.bcp-title,
+.bc-name,
+.bc-result-title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--fg);
+  overflow-wrap: anywhere
 }
 
-.bcp-tab .bcp-cnt {
+.bcp-sub,
+.bc-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-1);
   font-size: var(--fs-label);
-  font-weight: 500;
-  color: var(--fg-3);
-  margin-left: 4px
+  color: var(--fg-3)
 }
 
+.bc-code {
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-label);
+  color: var(--fg-2);
+  overflow-wrap: anywhere
+}
+
+/* KPI strip spacing inside BC panels and the pre-check */
+.bc-kpis {
+  margin: var(--sp-3) 0
+}
+
+/* ── Code panel ── */
 .bcp-desc {
   font-size: var(--fs-sub);
   color: var(--fg-2);
@@ -53,41 +76,12 @@
   margin: 0 0 var(--sp-3)
 }
 
-.bcp-banner {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  margin-bottom: var(--sp-3);
-  border: 1px solid var(--info-bg);
-  border-radius: var(--radius-field);
-  background: var(--info-bg);
-  color: var(--fg-2);
-  font-size: var(--fs-sub);
-  line-height: 1.5
-}
-
-.bcp-banner>svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--info)
-}
-.bcp-banner b { display: block; color: var(--info); font-size: var(--fs-body); font-weight: 600 }
-.bcp-banner.ok { background: var(--success-bg); border-color: var(--success-line) }
-.bcp-banner.ok>svg, .bcp-banner.ok b { color: var(--success) }
-
-.bcp-stats { display: flex; border-bottom: 1px solid var(--border); margin-bottom: var(--sp-3) }
-.bcp-stat { flex: 1; display: flex; align-items: baseline; gap: 8px; padding: 6px 0 12px 16px; border-left: 1px solid var(--border); font-size: var(--fs-sub); color: var(--fg-2) }
-.bcp-stat:first-child { border-left: 0; padding-left: 0 }
-.bcp-stat b { font-size: var(--fs-page); font-weight: 600; color: var(--fg); line-height: 1 }
-.bcp-stat.ok b { color: var(--success) }
-
 .bcp-list {
   max-height: 470px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp-2);
   padding-right: 6px;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent
@@ -117,7 +111,7 @@
 .bcp-list::-webkit-scrollbar-thumb,
 .lines-scroll::-webkit-scrollbar-thumb {
   background: transparent;
-  border-radius: 999px
+  border-radius: var(--radius-full)
 }
 
 .bcp-list:hover::-webkit-scrollbar-thumb,
@@ -125,47 +119,12 @@
   background: var(--scrollbar-thumb)
 }
 
-.bcp-row {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--bg);
-  flex-shrink: 0
-}
-
-.bcp-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  cursor: default;
-  width: 100%;
-  background: none;
-  border: 0;
-  text-align: left;
-  font-family: var(--font)
-}
-
 .bcp-row.has-more .bcp-bar {
   cursor: pointer
 }
 
-.bcp-ic {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-field);
-  background: var(--primary-50);
-  color: var(--primary)
-}
-
-.bcp-ic.ok {
-  background: var(--success-bg);
-  border-color: var(--success-line);
-  color: var(--success)
+.bcp-row.has-more .bcp-bar:hover {
+  background: var(--muted)
 }
 
 .bcp-main {
@@ -173,104 +132,128 @@
   min-width: 0
 }
 
-.bcp-title {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  color: var(--fg);
-  letter-spacing: .01em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere
-}
-
-.bcp-sub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-  font-size: var(--fs-label);
-  color: var(--fg-3)
-}
-
-.bcp-sub .code {
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
-  color: var(--fg-2)
-}
-
-.bcp-sub .lock {
+.bcp-lock {
   display: inline-flex;
   align-items: center;
-  gap: 4px
+  gap: var(--sp-1)
 }
 
-.bcp-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 10px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  border: 1px solid var(--border);
-  background: var(--muted);
-  color: var(--fg-2);
-  font-size: var(--fs-label);
-  font-weight: 500
+.bcp-chev svg {
+  transition: transform .15s
 }
 
-.bcp-pill.ok {
-  background: var(--success-bg);
-  border-color: var(--success-line);
-  color: var(--success)
-}
-
-.bcp-chev {
-  color: var(--fg-3);
-  display: inline-flex;
-  transition: transform .15s;
-  flex-shrink: 0
-}
-
-.bcp-row.open .bcp-chev {
+.bcp-row.open .bcp-chev svg {
   transform: rotate(180deg)
 }
 
 .bcp-more {
   display: none;
-  padding: 12px 14px 14px;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
   border-top: 1px solid var(--border);
   font-size: var(--fs-sub);
-  color: var(--warning);
+  color: var(--fg-2);
   line-height: 1.55
+}
+
+.bcp-more.ok {
+  color: var(--success)
 }
 
 .bcp-row.open .bcp-more {
   display: block
 }
 
-.bcp-foot {
+.bcp-more-t {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: var(--sp-2)
+}
+
+/* Blocked line: the empty required fields */
+.bcp-miss-h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: var(--sp-3)
+}
+
+.bcp-miss-h svg,
+.bcp-miss-f svg {
+  color: var(--warning);
+  flex-shrink: 0
+}
+
+.bcp-miss-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2) var(--sp-5)
+}
+
+.bcp-miss-f {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-sub);
+  color: var(--fg);
+  line-height: 1.35
+}
+
+.bcp-miss-f svg {
+  margin-top: 2px
+}
+
+.bcp-more-a {
   display: flex;
   justify-content: flex-end;
   margin-top: var(--sp-3)
 }
 
-.bcp-foot .btn:disabled {
-  background: var(--muted-2);
-  border-color: var(--muted-2);
-  color: var(--fg-3);
-  cursor: not-allowed;
-  opacity: 1
+/* Footer: optional left note + the panel action */
+.bcp-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border)
 }
 
+.bcp-foot-note {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-sub);
+  font-weight: 600
+}
+
+.bcp-foot-note.err {
+  color: var(--error)
+}
+
+.bcp-foot-note.ok {
+  color: var(--success)
+}
+
+/* ── BC log ── */
 .bcp-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   margin-bottom: var(--sp-3)
 }
 
 .bcp-tools .fb-search {
   width: 240px
+}
+
+.bcp-tools .fb-search input {
+  height: var(--h-md)
 }
 
 .bcp-tools .sp {
@@ -284,82 +267,252 @@
 }
 
 .bcp-table {
-  width: 100%;
-  border-collapse: collapse;
   table-layout: fixed
 }
 
-.bcp-table th {
-  text-align: left;
-  padding: 10px 12px;
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--fg-2);
-  border-bottom: 1px solid var(--border);
-  vertical-align: bottom
+.bcp-table .bcp-who {
+  color: var(--fg)
 }
 
-.bcp-table td {
-  padding: 14px 12px;
-  vertical-align: top;
-  font-size: var(--fs-sub);
-  color: var(--fg-2);
-  line-height: 1.5
-}
-
-.bcp-table tr.next td {
-  background: color-mix(in srgb, var(--warning-bg) 35%, var(--bg))
-}
-
-.bcp-table .who {
-  color: var(--fg);
-  font-size: var(--fs-body)
-}
-
-.bcp-table .ln {
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-label);
-  line-height: 1.55;
-  color: var(--fg-2);
-  overflow-wrap: anywhere
-}
-
-.bcp-table .lines-link {
+.bcp-table .bcp-lines {
   color: var(--primary);
   font-weight: 500
 }
 
-.bcp-table .res.ok {
+.bcp-table .bcp-res-ok,
+.bcp-table .bcp-new {
+  font-weight: 600;
+  color: var(--fg)
+}
+
+.bcp-table .bcp-new.ok {
   color: var(--success)
 }
 
-.bcp-table .go {
+.bcp-table .bcp-prev {
+  color: var(--fg-3)
+}
+
+.bcp-table .bcp-empty {
+  color: var(--error);
+  font-style: italic
+}
+
+.bcp-table tr.next td {
+  background: var(--warning-bg)
+}
+
+.bcp-table .bcp-go {
   text-align: right;
   color: var(--fg-3)
 }
-/* Item tab BC summary card */
-.bcp-sum { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bg); overflow: hidden; margin-bottom: var(--sp-4); box-shadow: var(--shadow-sm) }
-.bcp-sum-head { display: flex; align-items: center; gap: var(--sp-3); padding: 14px var(--sp-4); background: var(--info-bg); border-bottom: 1px solid var(--border) }
-.bcp-sum-ic { width: 36px; height: 36px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--info); display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm) }
-.bcp-sum-txt { flex: 1; min-width: 0 }
-.bcp-sum-txt b { display: block; font-size: var(--fs-card); font-weight: 600; color: var(--info); line-height: 1.35 }
-.bcp-sum-txt span { display: block; margin-top: 2px; font-size: var(--fs-sub); color: var(--fg-2); line-height: 1.5 }
-.bcp-sum.ok .bcp-sum-head { background: var(--success-bg) }
-.bcp-sum.ok .bcp-sum-ic, .bcp-sum.ok .bcp-sum-txt b { color: var(--success) }
-.bcp-sum.err .bcp-sum-head { background: var(--error-bg) }
-.bcp-sum.err .bcp-sum-ic, .bcp-sum.err .bcp-sum-txt b { color: var(--error) }
-.bcp-sum-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
-.bcp-sum-stat { padding: var(--sp-3) var(--sp-4); border-left: 1px solid var(--border-2) }
-.bcp-sum-stat:first-child { border-left: 0 }
-.bcp-sum-num { font-size: var(--fs-page); font-weight: 700; color: var(--fg); line-height: 1.2; font-variant-numeric: tabular-nums }
-.bcp-sum-num.zero { color: var(--fg-4); font-weight: 600 }
-.bcp-sum-lbl { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: var(--fs-label); color: var(--fg-2) }
-.bcp-sum-dot { width: 7px; height: 7px; border-radius: var(--radius-full); flex-shrink: 0 }
+
+.bcp-table .bcp-go svg {
+  transform: rotate(-90deg);
+  transition: transform .15s
+}
+
+.bcp-table tr.bcp-log-row.open .bcp-go svg {
+  transform: none
+}
+
+.bcp-table tbody tr.bcp-log-row.clickable {
+  cursor: pointer
+}
+
+.bcp-table tbody tr.bcp-log-row.open td {
+  background: var(--primary-50)
+}
+
+.bcp-table tbody tr.bcp-log-row.open td:first-child {
+  box-shadow: inset 3px 0 0 var(--primary)
+}
+
+.bcp-table tr.bcp-log-det td {
+  background: var(--muted);
+  color: var(--fg-2);
+  white-space: normal
+}
+
+.bcp-logdet {
+  margin-top: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg)
+}
+
+.bcp-logdet-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  font-size: var(--fs-card)
+}
+
+.bcp-logdet-sub {
+  margin: var(--sp-1) 0 var(--sp-3)
+}
+
+.bcp-morelines {
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--border)
+}
+
+.bcp-logdet-tl {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-label);
+  color: var(--fg-2)
+}
+
+.bcp-logdet-tl svg {
+  color: var(--fg-3)
+}
+
+.bcp-logdet-lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px
+}
+
+/* ── Problems BC reported for a line (code panel + Item tab issue box) ── */
+.bcp-err {
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--bg);
+  margin-bottom: var(--sp-2)
+}
+
+.bcp-err-h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-body);
+  color: var(--fg)
+}
+
+.bcp-err-h .btn {
+  margin-left: auto
+}
+
+.bcp-err-n {
+  background: var(--error-bg);
+  color: var(--error)
+}
+
+.bcp-err-b {
+  padding-left: calc(var(--flag-h) + var(--sp-2));
+  margin-top: var(--sp-1)
+}
+
+.bcp-err-p {
+  font-size: var(--fs-sub);
+  color: var(--fg-2);
+  margin-bottom: var(--sp-2)
+}
+
+.bcp-vals {
+  display: none;
+  margin-top: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--bg)
+}
+
+.bcp-vals.open {
+  display: block
+}
+
+.bcp-val-cnt {
+  padding: 0 var(--sp-3) var(--sp-1)
+}
+
+.bcp-val-list {
+  max-height: 170px;
+  overflow-y: auto
+}
+
+.bcp-val-row {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-sub);
+  color: var(--fg-2)
+}
+
+.bcp-val-row b {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums
+}
+
+.bcp-val-foot {
+  margin-top: var(--sp-1);
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  border-top: 1px solid var(--border)
+}
+
+.bcp-fix-note {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: var(--fs-label);
+  color: var(--fg-2)
+}
+
+.bcp-issue {
+  padding: var(--sp-3);
+  border: 1px solid var(--error-line);
+  border-radius: var(--radius-field);
+  background: var(--error-bg);
+  margin-bottom: var(--sp-4)
+}
+
+.bcp-issue.ok {
+  border-color: var(--success-line);
+  background: var(--success-bg)
+}
+
+.bcp-issue-h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-body);
+  color: var(--fg)
+}
+
+.bcp-issue-h .btn {
+  margin-left: auto
+}
+
+/* ── Item tab BC summary: banner + KPI strip ── */
+.bcp-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4)
+}
+
+.bcp-sum .bc-kpis {
+  margin: 0
+}
+
 @media (max-width: 720px) {
-  .bcp-sum-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .bcp-sum-stat:nth-child(3) { border-left: 0 }
-  .bcp-sum-stat:nth-child(n+3) { border-top: 1px solid var(--border-2) }
+  .bcp-miss-grid {
+    grid-template-columns: 1fr
+  }
+
+  .bcp-tools {
+    flex-wrap: wrap
+  }
+
+  .bcp-tools .fb-search {
+    width: 100%
+  }
 }

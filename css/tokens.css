@@ -94,6 +94,7 @@
   --scrollbar-thumb-hover: #b6bec7;
   --nav-user-sub: rgba(255, 255, 255, .72);
   --nav-collapse: rgba(255, 255, 255, .75);
+  --nav-scroll: rgba(255, 255, 255, .28);
   --dock-bg: rgba(17, 32, 44, .88);
   --dock-panel-bg: rgba(17, 32, 44, .95);
   --dock-muted: rgba(255, 255, 255, .65);
@@ -103,6 +104,10 @@
   --scrim: rgba(17, 32, 44, .42);
   /* Tokens aligned with SMS_Prototype (FSM design system) */
   --primary-100: #cfe0ef;
+  --primary-75: #e0eaf5;
+  --border-dash: #c6cfda;
+  --warning-ink: #8a4208;
+  --ink: #11202c;
   --row-hover: #f0f3f7;
   --row-sel: #e9f1f9;
   --row-sel-hover: #dfeaf5;
@@ -119,8 +124,11 @@
   --pill-h: 22px;
   --pill-fs: 11.5px;
   --flag-h: 20px;
-  --flag-fs: 11px;
+  --flag-fs: 11.5px;
   --fs-page: 19px;
+  /* Figures: --fs-hero for the large light KPI number, --fs-stat for compact semibold counts */
+  --fs-hero: 36px;
+  --fs-stat: 22px;
   --focus-ring: 2px solid var(--primary);
   --focus-offset: 2px;
   --error-700: #c2362f;
@@ -165,6 +173,22 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5
+}
+
+/* Noto Sans is used from Light (300) to SemiBold (600) only. Elements the browser makes
+   bold by default are pinned to 600 so no 700 weight is ever requested. */
+b,
+strong,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+th,
+optgroup,
+legend {
+  font-weight: 600
 }
 
 /* Auto-hide scrollbars app-wide: invisible at rest, the thumb fades in while the

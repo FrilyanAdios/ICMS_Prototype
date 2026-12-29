@@ -71,7 +71,7 @@ function loadRequestToNew(r, isDraft) {
   paintNew();
   if (isDraft) {
     const v = document.getElementById('view');
-    if (v) v.insertAdjacentHTML('afterbegin', '<div style="position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 14px;margin-top:-8px"><button type="button" class="btn btn-sm" onclick="go(\'my\')">' + ic('aleft', 15) + ' Back to my requests</button></div>');
+    if (v) v.insertAdjacentHTML('afterbegin', '<div class="np-back"><button type="button" class="btn btn-sm btn-ghost" onclick="go(\'my\')">' + ic('aleft', 15) + ' Back to my requests</button></div>');
   }
 }
 function duplicateRequestToNew(r) {
@@ -159,7 +159,7 @@ function flowChainInner(type, opts) {
     const cls = n.kind === 'start' ? ' start' : (n.kind === 'end' ? ' end' : (n.kind === 'notify' ? ' notify' : ''));
     return '<span class="flow-pill' + cls + '">' + n.label + '</span>';
   }).join('<span class="flow-arrow">' + ic('aright', 14) + '</span>');
-  const head = (opts && opts.site) ? (typeShort(type) + ' — ' + esc(opts.site.name)) : (typeShort(type) + ' — any site');
+  const head = typeShort(type) + ' · ' + ((opts && opts.site) ? esc(opts.site.name) : 'any site');
   return '<div class="flow-head">' + head + '</div><div class="flow-chain">' + chain + '</div>';
 }
 function flowChainBlock(type, opts) { const inner = flowChainInner(type, opts); if (!inner) return ''; return '<div class="flow-wrap"><div class="flow-label">' + ic('info', 14) + ' Flow guide</div>' + inner + '</div>'; }
@@ -237,13 +237,13 @@ function paintNew() {
   const fcfg = (reqSite && sel) ? flowForGroup(sel, reqSite) : null;
   const needApproval = sel ? !!(seriesByGroup(sel) || {}).approval : false;
   const siteCard = block('Site', 'mappin',
-    '<div class="field" style="margin:0"><select class="select" aria-label="Site" onchange="setSite(this.value)"><option value="" disabled hidden' + (reqSite ? '' : ' selected') + '>Select a site…</option>' + SITES.map(s => '<option value="' + s.id + '"' + (reqSite === s.id ? ' selected' : '') + '>' + s.name + ' (' + s.tag + ')</option>').join('') + '</select></div>',
-    { sub: 'Select the requesting site — this sets the approval and editor flow.' });
+    '<div class="field"><select class="select" aria-label="Site" onchange="setSite(this.value)"><option value="" disabled hidden' + (reqSite ? '' : ' selected') + '>Select a site…</option>' + SITES.map(s => '<option value="' + s.id + '"' + (reqSite === s.id ? ' selected' : '') + '>' + s.name + ' (' + s.tag + ')</option>').join('') + '</select></div>',
+    { sub: 'Select the requesting site. This sets the approval and editor flow.' });
   const typeCard = block('Request type', 'layers',
-    '<div class="field" style="margin:0"><select class="select" aria-label="Request type" ' + ((reqSite && !reqTypeLocked) ? '' : 'disabled ') + 'onchange="setType(this.value)"><option value="" disabled hidden' + (sel ? '' : ' selected') + '>' + (reqSite ? 'Select a request type…' : 'Select a site first…') + '</option>' +
+    '<div class="field"><select class="select" aria-label="Request type" ' + ((reqSite && !reqTypeLocked) ? '' : 'disabled ') + 'onchange="setType(this.value)"><option value="" disabled hidden' + (sel ? '' : ' selected') + '>' + (reqSite ? 'Select a request type…' : 'Select a site first…') + '</option>' +
     reqTypeOptions().map(g => '<option value="' + esc(g) + '"' + (sel === g ? ' selected' : '') + '>' + esc(typeLabel(g)) + ' (' + esc(typeSeriesText(g)) + ((reqSite && requestSteps(g, reqSite, false).length) ? ' · needs approval' : ' · auto-approved') + ')</option>').join('') + '</select></div>',
     { sub: 'Pick what you\'re requesting. Available options depend on the selected site.' });
-  const topRow = '<div class="np-grid" style="margin-bottom:18px">' + siteCard + typeCard + '</div>';
+  const topRow = '<div class="np-grid np-top">' + siteCard + typeCard + '</div>';
   const reqDateField = '<div class="field"><label>Request date</label><input class="input" value="Not submitted" disabled></div>';
   const headerCard = (isAutoApproved) => block('Request header', 'file',
     '<div class="form-row"><div class="field"><label>Requestor name <span class="req">*</span></label><input class="input" value="' + ME.name + '" disabled></div>' +
@@ -260,7 +260,7 @@ function paintNew() {
       const shotCard = block('Offline approval screenshot <span class="req">*</span>', 'image',
         (reqShot ? '<div class="shot-chip">' + ic('check', 15) + '<span>offline-approval.png</span><button type="button" class="icon-btn" onclick="clearShot()" title="Remove" aria-label="Remove screenshot">' + ic('x', 14) + '</button></div>'
           : '<button type="button" class="btn" onclick="setShot()">' + ic('upload', 16) + ' Attach screenshot</button>'),
-        { sub: 'Required — attach at least one screenshot showing offline approval before this bulk request can be submitted.' });
+        { sub: 'Required. Attach at least one screenshot showing offline approval before this bulk request can be submitted.' });
       const n = reqLines.length;
       const linesCard = block('Item lines', 'list',
         '<div id="bulkLines" class="' + (n > 10 ? 'lines-scroll' : '') + '"></div>' +
@@ -269,19 +269,19 @@ function paintNew() {
         { actions: '<span class="t-sub">' + n + ' item' + (n !== 1 ? 's' : '') + '</span>' });
       const bs = requestSteps(sel, reqSite, true);
       const stepsHtml = bs.length
-        ? '<div class="hier-step"><span class="hier-dot cur">1</span><div class="hier-info"><div class="hier-name">' + esc(bs[0].name) + '</div><div class="hier-role">Bulk Request PIC · re-validates offline approval — ' + esc(site.name) + '</div></div><span class="hier-state">Auto-assigned</span></div>'
-        : '<div class="auto-note">' + ic('checkc', 15) + ' Auto-reserved — codes are booked on submit.</div>';
+        ? '<div class="hier-step"><span class="hier-dot cur">1</span><div class="hier-info"><div class="hier-name">' + esc(bs[0].name) + '</div><div class="hier-role">Bulk Request PIC · re-validates offline approval · ' + esc(site.name) + '</div></div><span class="hier-state">Auto-assigned</span></div>'
+        : '<div class="auto-note">' + ic('checkc', 15) + ' Auto-reserved. Codes are booked on submit.</div>';
       const bulkHier = block('Approval hierarchy', 'shield', stepsHtml + flowChainBlock(sel, { site, bulk: true }),
         { sub: 'Bulk requests are approved <b>offline</b> (screenshot) and <b>re-validated in the system</b> by the Bulk Request PIC before codes are reserved.' });
       const edPool = USERS.filter(u => u.roles.some(r => ['editor', 'admin'].includes(r)));
       const picCard = editorOnFor(sel, reqSite) ? block('Editor PIC', 'user',
-        '<div class="field" style="margin:0;max-width:320px"><select class="select" aria-label="Editor PIC" onchange="setBulkPIC(this.value)"><option value="">Select a PIC…</option>' + edPool.map(u => '<option' + (reqBulkPIC === u.name ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + '</select></div>',
+        '<div class="field np-narrow"><select class="select" aria-label="Editor PIC" onchange="setBulkPIC(this.value)"><option value="">Select a PIC…</option>' + edPool.map(u => '<option' + (reqBulkPIC === u.name ? ' selected' : '') + '>' + esc(u.name) + '</option>').join('') + '</select></div>',
         { sub: 'PIC is the Editor who fills in the details of each code in this bulk request after the codes are reserved.' }) : '';
       rest = bulkCard + bulkHier + picCard + headerCard(true) + shotCard + linesCard;
     } else {
       const sellableCard = needEditor ? block('Sellable classification', 'tags',
-        '<div class="field" style="margin:0"><div style="max-width:320px"><select class="select" aria-label="Sellable classification" onchange="setSellable(this.value===\'sellable\')"><option value="nonsellable"' + (reqSellable ? '' : ' selected') + '>Non-sellable</option><option value="sellable"' + (reqSellable ? ' selected' : '') + '>Sellable</option></select></div>' +
-        '<div class="hint" style="margin-top:10px"><b>Sellable:</b> Options &amp; Accessories, Spareparts — Product Manager coordinates with Service. <b>Non-sellable:</b> Raw materials. This picks which site Editor (Sellable / Non-sellable) handles the item line after the code is generated.</div></div>') : '';
+        '<div class="field"><div class="np-narrow"><select class="select" aria-label="Sellable classification" onchange="setSellable(this.value===\'sellable\')"><option value="nonsellable"' + (reqSellable ? '' : ' selected') + '>Non-sellable</option><option value="sellable"' + (reqSellable ? ' selected' : '') + '>Sellable</option></select></div>' +
+        '<div class="hint"><b>Sellable:</b> Options &amp; Accessories, Spareparts. Product Manager coordinates with Service. <b>Non-sellable:</b> Raw materials. This picks which site Editor (Sellable / Non-sellable) handles the item line after the code is generated.</div></div>') : '';
       let hierBlock = '';
       if (needApproval || needEditor) {
         let steps = '';
@@ -295,48 +295,48 @@ function paintNew() {
             n++;
           }
           if (fcfg.adminApproval) {
-            steps += '<div class="hier-step"><span class="hier-dot">' + n + '</span><div class="hier-info"><div class="hier-name">' + esc(fcfg.adminApproval || 'Antonitte') + '</div><div class="hier-role">Step ' + n + ' · Final approval — ' + esc(site.name) + '</div></div><span class="hier-state">Auto-assigned</span></div>';
+            steps += '<div class="hier-step"><span class="hier-dot">' + n + '</span><div class="hier-info"><div class="hier-name">' + esc(fcfg.adminApproval || 'Antonitte') + '</div><div class="hier-role">Step ' + n + ' · Final approval · ' + esc(site.name) + '</div></div><span class="hier-state">Auto-assigned</span></div>';
             n++;
           }
         } else {
-          steps += '<div class="auto-note">' + ic('checkc', 15) + ' Auto-approved — the item code is generated on submit.</div>';
+          steps += '<div class="auto-note">' + ic('checkc', 15) + ' Auto-approved. The item code is generated on submit.</div>';
         }
         if (needEditor) {
-          steps += '<div class="hier-step"><span class="hier-dot ed">' + ic('pencil', 12) + '</span><div class="hier-info"><div class="hier-name">' + esc(editorFor(site)) + '</div><div class="hier-role">Editor (' + (reqSellable ? 'Sellable' : 'Non-sellable') + ') — ' + esc(site.name) + '</div></div><span class="hier-state ed">Edits only</span></div>';
+          steps += '<div class="hier-step"><span class="hier-dot ed">' + ic('pencil', 12) + '</span><div class="hier-info"><div class="hier-name">' + esc(editorFor(site)) + '</div><div class="hier-role">Editor (' + (reqSellable ? 'Sellable' : 'Non-sellable') + ') · ' + esc(site.name) + '</div></div><span class="hier-state ed">Edits only</span></div>';
         }
         hierBlock = block('Approval hierarchy', 'shield', steps + flowChainBlock(sel, { site, editorName: editorFor(site), approver: reqApprover }),
-          { sub: (needApproval ? 'Approval routes through the site\'s configured chain.' : 'This site is auto-approved for this series.') + (needEditor ? ' After the code is generated, the <b>Editor</b> can edit the item-line data — <b>Editors cannot approve</b>.' : '') });
+          { sub: (needApproval ? 'Approval routes through the site\'s configured chain.' : 'This site is auto-approved for this series.') + (needEditor ? ' After the code is generated, the <b>Editor</b> can edit the item-line data. <b>Editors cannot approve</b>.' : '') });
       } else {
         hierBlock = block('Auto-approved', 'checkc', flowChainBlock(sel, { site, editorName: editorFor(site) }),
-          { cls: 'tone-ok', sub: 'This site is auto-approved for this series — the item code is <b>generated right away</b> on submit.' });
+          { cls: 'tone-ok', sub: 'This site is auto-approved for this series. The item code is <b>generated right away</b> on submit.' });
       }
       const linesCard = block('Item lines', 'list',
         '<div id="lineTabs"></div><div id="lines"></div><div id="addLineWrap"></div>' +
-        newFormActionsHTML('Saved to drafts — appears in My Requests as Draft'),
+        newFormActionsHTML('Saved to drafts. It appears in My Requests as Draft'),
         { actions: '<span class="t-sub" id="lineCount">0 items</span>' });
       rest = bulkCard + sellableCard + hierBlock + headerCard(!needApproval) + linesCard;
     }
   }
-  setView('<div class="banner">' + ic('info', 16) + '<div>Pick the <b>site</b> first, then the <b>request type</b>. If the site allows <b>bulk</b> for that series, a Bulk request option appears — reserve up to 100 codes with offline approval.</div></div>' + topRow + rest);
+  setView(bannerHTML('', 'Pick the <b>site</b> first, then the <b>request type</b>. If the site allows <b>bulk</b> for that series, a Bulk request option appears: reserve up to 100 codes with offline approval.') + topRow + rest);
   if (reqBulk && bulkOK) renderBulkLines(); else if (reqTypes.length) renderLinesArea();
 }
 function renderBulkLines() {
   const box = document.getElementById('bulkLines'); if (!box) return;
-  if (!reqLines.length) { box.innerHTML = '<div class="empty" style="padding:22px">No reserved codes yet. Click “Reserve a range” below.</div>'; return; }
-  box.innerHTML = reqLines.map((l, i) => '<div class="line"><div class="line-bar" style="cursor:default"><span class="line-num">' + (i + 1) + '</span>' +
-    '<div class="line-info"><div class="line-title code-final">' + esc(l.code) + '</div>' +
-    '<div class="line-meta"><span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + typeShort(l.type) + '</span>' + (l.cat && l.cat !== '—' ? '<span class="badge">' + esc(l.cat) + '</span>' : '') + '<span class="badge b-wait">Pending details</span></div></div>' +
-    '<button type="button" class="icon-btn danger" title="Remove" onclick="reqLines.splice(' + i + ',1);renderBulkLines();paintNew()">' + ic('trash', 15) + '</button></div></div>').join('');
+  if (!reqLines.length) { box.innerHTML = emptyHTML('No reserved codes yet. Click “Reserve a range” below.', { sm: true }); return; }
+  box.innerHTML = reqLines.map((l, i) => '<div class="line"><div class="line-bar is-static"><span class="line-num">' + (i + 1) + '</span>' +
+    '<div class="line-info"><div class="line-title"><span class="mono">' + esc(l.code) + '</span></div>' +
+    '<div class="line-meta"><span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + typeShort(l.type) + '</span>' + (l.cat && l.cat !== '—' ? '<span class="b-type b-cat">' + esc(l.cat) + '</span>' : '') + '<span class="badge b-wait">Pending details</span></div></div>' +
+    '<button type="button" class="icon-btn danger" title="Remove" aria-label="Remove code ' + esc(l.code) + '" onclick="reqLines.splice(' + i + ',1);renderBulkLines();paintNew()">' + ic('trash', 15) + '</button></div></div>').join('');
 }
 function openReserveRange() {
   const sel = reqTypes[0], s = seriesByGroup(sel);
   if (!s) { toast('Pick a request type first', false); return; }
-  openModal('<div class="modal"><div class="modal-head">' + mhIc('hash') + '<div><div class="mt">Reserve a range</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body">' +
-    '<div class="field" style="margin-bottom:16px"><label>Series</label><input class="input" value="' + typeShort(s.group) + ' — ' + esc(GROUP_LABEL[s.group] || s.group) + '" disabled></div>' +
+  openModal('<div class="modal">' + modalHeadHTML('Reserve a range', { icon: 'hash' }) +
+    '<div class="modal-body form-stack">' +
+    '<div class="field"><label>Series</label><input class="input" value="' + typeShort(s.group) + ' · ' + esc(GROUP_LABEL[s.group] || s.group) + '" disabled></div>' +
     '<div id="rr_catwrap"></div>' +
-    '<div class="field"><label>How many codes <span class="req">*</span></label><input class="input" id="rr_count" type="number" min="1" max="100" value="10"><div class="hint">Maximum 100 per bulk request' + (reqLines.length ? ' · ' + reqLines.length + ' already reserved' : '') + '.</div></div>' +
-    '</div><div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="reserveRange()">Reserve</button></div></div>');
+    '<div class="field"><label for="rr_count">How many codes <span class="req">*</span></label><input class="input" id="rr_count" type="number" min="1" max="100" value="10"><div class="hint">Maximum 100 per bulk request' + (reqLines.length ? ' · ' + reqLines.length + ' already reserved' : '') + '.</div></div>' +
+    '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="reserveRange()">Reserve</button></div></div>');
   rrCats();
 }
 function rrCats() {
@@ -344,7 +344,7 @@ function rrCats() {
   const wrap = document.getElementById('rr_catwrap'); if (!wrap) return;
   if (s && s.itemCats) {
     const cats = typeCatObjs(s.group);
-    wrap.innerHTML = '<div class="field" style="margin-bottom:16px"><label>Category <span class="req">*</span></label><select class="select" id="rr_cat">' + cats.map(c => '<option value="' + c.code + '">' + c.code + ' — ' + esc(c.name) + '</option>').join('') + '</select></div>';
+    wrap.innerHTML = '<div class="field"><label>Category <span class="req">*</span></label><select class="select" id="rr_cat" aria-label="Category">' + cats.map(c => '<option value="' + c.code + '">' + c.code + ' - ' + esc(c.name) + '</option>').join('') + '</select></div>';
   } else wrap.innerHTML = '';
 }
 function reserveRange() {
@@ -362,40 +362,38 @@ function renderLinesArea() {
   if (!tabsBox) return;
   if (!reqTypes.length) {
     tabsBox.innerHTML = ''; addBox.innerHTML = '';
-    linesBox.innerHTML = '<div class="empty">Tick at least one request type above to start adding item lines.</div>';
+    linesBox.innerHTML = emptyHTML('Tick at least one request type above to start adding item lines.');
     document.getElementById('lineCount').textContent = '0 items'; return;
   }
   if (!activeTab || !reqTypes.includes(activeTab)) activeTab = reqTypes[0];
-  tabsBox.innerHTML = reqTypes.length < 2 ? '' : '<div class="tabs">' + reqTypes.map(id => { const n = reqLines.filter(l => l.type === id).length; return '<div class="tab ' + (id === activeTab ? 'active' : '') + '" onclick="setTab(\'' + id + '\')">' + typeShort(id) + (n ? ' (' + n + ')' : '') + '</div>'; }).join('') + '</div>';
+  tabsBox.innerHTML = reqTypes.length < 2 ? '' : '<div class="tabs" role="tablist">' + reqTypes.map(id => { const n = reqLines.filter(l => l.type === id).length, on = id === activeTab; return '<button type="button" class="tab' + (on ? ' active' : '') + '" role="tab" aria-selected="' + on + '" onclick="setTab(\'' + id + '\')">' + typeShort(id) + (n ? countHTML(n) : '') + '</button>'; }).join('') + '</div>';
   let num = 0, rows = '';
   reqLines.forEach((l, i) => { if (l.type === activeTab) { num++; rows += lineCard(l, i, num, false); } });
-  linesBox.innerHTML = rows || '<div class="empty">No ' + typeShort(activeTab) + ' lines yet. Click “Add item line” below.</div>';
-  addBox.innerHTML = '<button class="add-line" onclick="openLineForm(\'' + activeTab + '\',null)">' + ic('plus', 16) + ' Add ' + typeShort(activeTab) + ' line</button>';
+  linesBox.innerHTML = rows || emptyHTML('No ' + typeShort(activeTab) + ' lines yet. Click “Add item line” below.');
+  addBox.innerHTML = '<button type="button" class="add-line" onclick="openLineForm(\'' + activeTab + '\',null)">' + ic('plus', 16) + ' Add ' + typeShort(activeTab) + ' line</button>';
   const tot = reqLines.length; document.getElementById('lineCount').textContent = tot + ' item' + (tot !== 1 ? 's' : '');
   syncNewFormActions();
 }
 function lineDetailBody(l) {
   const kind = l.kind || typeKind(l.type), v = l.vals || {}, hasCat = l.cat && l.cat !== '—';
-  const codeVal = (l.code && l.code !== '—') ? l.code : '<span class="t-sub">Auto-generated</span>';
+  const codeVal = (l.code && l.code !== '—') ? '<span class="mono">' + esc(l.code) + '</span>' : '<span class="t-sub">Auto-generated</span>';
   // each group is a segmented .fsec card (grey header bar), same as the Item Code Details modal
-  let h = '<div class="lspec-secs">' + secCardHTML('Codes', '<div class="kv">' + (l.seriesCat ? '<div><div class="k">Series category</div><div class="v">' + esc(l.seriesCat) + '</div></div>' : '') + (hasCat ? '<div><div class="k">SKU category code</div><div class="v">' + esc(catLabel(l.cat)) + '</div></div>' : '') + '<div><div class="k">Item code</div><div class="v">' + codeVal + '</div></div>' + (l.version ? '<div><div class="k">Version suffix</div><div class="v">-' + esc(l.version) + '</div></div>' : '') + '</div>');
+  let h = '<div class="lspec-secs">' + secCardHTML('Codes', '<div class="kvgrid">' + (l.seriesCat ? kv('Series category', esc(l.seriesCat)) : '') + (hasCat ? kv('SKU category code', esc(catLabel(l.cat))) : '') + kv('Item code', codeVal) + (l.version ? kv('Version suffix', '-' + esc(l.version)) : '') + '</div>');
   FORM_FIELDS[kind].forEach(sec => {
     const fs = sec.fields.filter(f => !f.sub && f.t !== 'cat');
     if (!fs.length) return;
     const rows = fs.map(f => {
-      let val;
-      if (f.k === 'SKU description 1') val = l.title || '—';
-      else val = v[f.k] || '—';
-      return '<div><div class="k">' + f.k + '</div><div class="v">' + esc(String(val)) + '</div></div>';
+      const val = f.k === 'SKU description 1' ? l.title : v[f.k];
+      return kv(f.k, (val && val !== '—') ? esc(String(val)) : '');
     }).join('');
-    h += secCardHTML(sec.sec, '<div class="kv">' + rows + '</div>');
+    h += secCardHTML(sec.sec, '<div class="kvgrid">' + rows + '</div>');
   });
   return h + '</div>';
 }
 function toggleLineSpecs(btn) {
   const panel = btn.nextElementSibling;
-  const open = panel.style.display === 'none';
-  panel.style.display = open ? 'block' : 'none';
+  const open = panel.hidden;
+  panel.hidden = !open;
   btn.setAttribute('aria-expanded', open ? 'true' : 'false'); // chevron rotation is CSS-driven
   const lbl = btn.querySelector('.lspec-lbl');
   if (lbl) lbl.textContent = (open ? 'Hide' : 'Show') + ' item details';
@@ -404,7 +402,7 @@ function lineCard(l, i, num, ro) {
   const short = typeShort(l.type), kind = l.kind || typeKind(l.type), hasCat = l.cat && l.cat !== '—';
   const pending = l.booked && !l.filled;
   const acts = '';
-  const draftActs = ro ? '' : '<span class="line-bar-acts" style="display:inline-flex;align-items:center;gap:4px;margin-right:6px" onclick="event.stopPropagation()">' +
+  const draftActs = ro ? '' : '<span class="line-bar-acts" onclick="event.stopPropagation()">' +
     '<button type="button" class="icon-btn" title="Edit line" aria-label="Edit line ' + num + '" onclick="openLineForm(\'' + l.type + '\',' + i + ')">' + ic('pencil', 15) + '</button>' +
     '<button type="button" class="icon-btn danger" title="Delete line" aria-label="Delete line ' + num + '" onclick="deleteLineConfirm(' + i + ')">' + ic('trash', 15) + '</button></span>';
   const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
@@ -429,8 +427,8 @@ function lineCard(l, i, num, ro) {
   const editorBtn = canEdit
     ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();openEditLine(' + i + targetArg + ')">' + btnLabel + '</button>'
     : (ro ? '<button type="button" class="btn btn-sm" onclick="event.stopPropagation();this.closest(\'.line\').classList.toggle(\'open\')">View</button>' : '');
-  const title = pending ? '<span class="code-final">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : esc(l.title);
-  const codeBadge = (l.code && l.code !== '—') ? '<span class="p3-flag code">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : '';
+  const title = pending ? '<span class="mono">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : esc(l.title);
+  const codeBadge = (l.code && l.code !== '—') ? '<span class="mono">' + copyableHTML(esc(l.code), l.code, 'item code') + '</span>' : '';
   const compBadge = showMissingInfo
     ? (hasMiss ? '<span class="badge b-wait">Incomplete</span>' : '<span class="badge b-approved">Complete</span>')
     : '';
@@ -440,19 +438,19 @@ function lineCard(l, i, num, ro) {
       : (bcFailRec
         ? (bcFailRec.fixed
           ? '<span class="badge b-approved">' + ic('check', 12) + ' Fixed · ready to send</span>'
-          : '<span class="badge" style="background:var(--error-bg);color:var(--error);border:1px solid var(--error-line)">' + ((bcFailRec.errors || []).length || 1) + ' issue to fix</span>')
-        : '<span class="badge" style="background:var(--muted);color:var(--fg-2);border:1px solid var(--border)">Not sent yet</span>'))
+          : '<span class="badge b-rev">' + ((bcFailRec.errors || []).length || 1) + ' issue to fix</span>')
+        : '<span class="badge b-draft">Not sent yet</span>'))
     : '';
   const descTxt = (l.vals && (l.vals['Description 2'] || l.vals['SKU description 1'])) || (!pending && l.title && l.title !== '—' ? l.title : '');
-  const descLine = descTxt ? '<div style="border-left:2px solid var(--border);padding-left:8px;margin-top:6px;font-size:var(--fs-sub);color:var(--fg-2)">' + esc(descTxt) + '</div>' : '';
-  const tags = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-cat badge">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-cat badge">' + l.cat + '</span>' : '') + codeBadge;
+  const descLine = descTxt ? '<div class="line-desc">' + esc(descTxt) + '</div>' : '';
+  const tags = '<span class="b-type ' + (typeKind(l.type) === 'rm' ? 'b-rm' : 'b-fg') + '">' + short + '</span>' + (l.seriesCat ? '<span class="b-type b-cat">' + esc(l.seriesCat) + '</span>' : '') + (hasCat ? '<span class="b-type b-cat">' + esc(l.cat) + '</span>' : '') + codeBadge;
   const statusGroup = '<span class="line-side"><span class="line-tags">' + tags + '</span>' + (compBadge || bcStatusBadge ? '<span class="line-status">' + compBadge + bcStatusBadge + '</span>' : '') + '</span>';
   const actGroup = editorBtn ? '<span class="line-act">' + editorBtn + '</span>' : '';
   // missing fields = a warning-toned segment, same .fsec shape as the item detail segments below
   const missingDropBox = (showMissingInfo && hasMiss)
     ? '<div class="fsec fsec-warn lspec-miss"><div class="fsec-h"><div class="fsec-head-txt"><div class="fsec-t">' + ic('alert', 15) + missFields.length + ' field' + (missFields.length === 1 ? '' : 's') + ' need' + (missFields.length === 1 ? 's' : '') + ' to be completed</div></div></div>' +
-    '<div class="fsec-b"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px">' +
-    missFields.map(f => '<span style="display:inline-flex;align-items:flex-start;gap:6px;font-size:var(--fs-sub);color:var(--fg);line-height:1.35"><span style="color:var(--warning);display:inline-flex;flex-shrink:0;margin-top:2px">' + ic('alert', 13) + '</span><span>' + esc(f.k) + '</span></span>').join('') +
+    '<div class="fsec-b"><div class="miss-list">' +
+    missFields.map(f => '<span class="miss-item">' + ic('alert', 13) + '<span>' + esc(f.k) + '</span></span>').join('') +
     '</div></div>' +
     '</div>'
     : '';
@@ -462,22 +460,22 @@ function lineCard(l, i, num, ro) {
   const secNames = ['Codes'].concat((FORM_FIELDS[kind] || []).filter(sec => sec.fields.some(f => !f.sub && f.t !== 'cat')).map(sec => sec.sec));
   const nSecs = secNames.length;
   const specsDrop = '<button type="button" class="lspec-toggle" aria-expanded="false" onclick="toggleLineSpecs(this)">' +
-    '<span class="lspec-chev">' + ic('cright', 16) + '</span>' +
+    '<span class="lspec-chev">' + ic('cright', 14) + '</span>' +
     '<span class="lspec-lbl">Show item details</span>' +
     '<span class="lspec-n" title="' + esc(secNames.join(', ')) + '">' + nSecs + ' sections · ' + esc(secNames.join(', ')) + '</span></button>' +
-    '<div class="lspec-panel" style="display:none">' + lineDetailBody(l) + '</div>';
+    '<div class="lspec-panel" hidden>' + lineDetailBody(l) + '</div>';
   const lineAccent = (ro && CUR_REQ && (CUR_REQ.status === 'issued' || (bcLineRec && bcLineRec.status === 'success')))
-    ? ' style="border-left:3px solid var(--success)"'
-    : ((showBC && bcFailRec) ? (' style="border-left:3px solid ' + (bcFailRec.fixed ? 'var(--primary)' : 'var(--error)') + '"') : '');
-  return '<div class="line"' + lineAccent + '><div class="line-bar" onclick="this.parentElement.classList.toggle(\'open\')">' +
+    ? ' is-ok'
+    : ((showBC && bcFailRec) ? (bcFailRec.fixed ? ' is-fixed' : ' is-err') : '');
+  return '<div class="line' + lineAccent + '"><div class="line-bar" onclick="this.parentElement.classList.toggle(\'open\')">' +
     '<span class="line-num">' + num + '</span><div class="line-info"><div class="line-title">' + title + '</div>' +
     descLine + '</div>' +
     statusGroup + draftActs + actGroup + ic('chev', 18) + '</div><div class="line-body">' + missingDropBox + bcIssueBox + specsDrop + acts + '</div></div>';
 }
 function deleteLineConfirm(i) {
-  openModal('<div class="modal" style="max-width:440px"><div class="modal-head">' + mhIc('trash', 'danger') + '<div class="mt">Delete this item line?</div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body"><p style="margin:0;color:var(--fg-2);line-height:1.5">This item line will be permanently deleted and cannot be recovered.</p></div>' +
-    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn" style="background:var(--error);border-color:var(--error);color:#fff" onclick="confirmDeleteLine(' + i + ')">Delete</button></div></div>');
+  openModal('<div class="modal sm">' + modalHeadHTML('Delete this item line?', { icon: 'trash', tone: 'danger' }) +
+    '<div class="modal-body"><p class="modal-lead">This item line will be permanently deleted and cannot be recovered.</p></div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-danger-solid" onclick="confirmDeleteLine(' + i + ')">Delete</button></div></div>');
 }
 function confirmDeleteLine(i) {
   reqLines.splice(i, 1);
@@ -501,14 +499,14 @@ function openEditLine(lineIdx, focusField) {
   const canBC = typeof hasPerm === 'function' ? hasPerm('createInBC') : ['admin', 'superadmin'].includes(ROLE);
   const effKind = ex.kind || (curScat ? seriesCatKind(typeId, curScat) : null);
   const serShortTitle = 'Series ' + (typeKind(typeId) === 'rm' ? '1' : '2');
-  const modalTitle = (canBC && pending) ? 'Fill in details ' : 'Edit item line ';
+  const modalTitle = (canBC && pending) ? 'Fill in details · ' : 'Edit item line · ';
   const bannerTxt = (canBC && pending)
-    ? 'This code was reserved by a bulk request. Fill in its item-line details — the reserved code itself stays the same.'
+    ? 'This code was reserved by a bulk request. Fill in its item-line details. The reserved code itself stays the same.'
     : (canBC
       ? 'You\'re editing the item-line data after the code was generated. The item code itself stays the same.'
       : 'Edit item-line details to fix typos or update information. The item code itself stays the same.');
-  openModal('<div class="modal wide line-modal" id="lineFormModal"><div class="modal-head">' + mhIc('pencil') + '<div><div class="mt">' + modalTitle + serShortTitle + '</div><div class="ms">' + r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b></div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane"><div class="banner">' + ic('info', 16) + '<div>' + bannerTxt + '</div></div>' + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
+  openModal('<div class="modal wide line-modal" id="lineFormModal">' + modalHeadHTML(modalTitle + serShortTitle, { icon: 'pencil', sub: r.no + ' · as ' + esc((ROLE_INFO[ROLE] || {}).role || 'Editor') + ' · item code <b>' + (ex.code || '—') + '</b>' }) +
+    '<div class="modal-body line-split-body" id="lineSplitBody"><div class="line-form-pane line-stack" id="lineFormPane">' + bannerHTML('', bannerTxt) + scatSec + lineFieldHTML(typeId, v, effKind) + '</div></div>' +
     '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Discard changes</button><button type="button" class="btn btn-primary" onclick="saveEditLine(' + lineIdx + ')">' + ((canBC && pending) ? 'Save details' : 'Save changes') + '</button></div></div>');
   if (!pending) {
     setSel('f_cat', ex.cat);
@@ -556,7 +554,7 @@ function openEditLine(lineIdx, focusField) {
             : 'Showing only the <b>' + allowed.size + ' field' + (allowed.size === 1 ? '' : 's') + '</b> that need to be filled for this item.';
         }
         pane.insertAdjacentHTML('beforeend',
-          '<div style="display:flex;justify-content:center;padding-top:4px">' +
+          '<div class="line-more">' +
           '<button type="button" class="btn btn-sm" id="toggleAllFieldsBtn" data-show-all="0">' + ic('chev', 14) + ' Show all item fields</button></div>');
         const tbtn = document.getElementById('toggleAllFieldsBtn');
         if (tbtn) {
@@ -638,13 +636,18 @@ function editLineFieldEl(f) {
   }
   return null;
 }
+/* Missing / BC-issue fields: shared form state (.field.is-miss + .field-flag helper line under the control) */
+function markEditLineField(fd, el, kind, text) {
+  fd.setAttribute('data-miss', kind);
+  fd.classList.add('is-miss');
+  const anchor = (el && (el.closest('.dsel') || el.closest('.input-group'))) || el;
+  const flag = '<span class="field-flag edit-req-warn">' + text + '</span>';
+  if (anchor && fd.contains(anchor)) anchor.insertAdjacentHTML('afterend', flag); else fd.insertAdjacentHTML('beforeend', flag);
+}
 function syncEditLineMissing(typeId, kind, doScroll, lineIdx) {
   const pane = document.getElementById('lineFormPane'); if (!pane) return [];
   pane.querySelectorAll('.edit-req-warn').forEach(el => el.remove());
-  pane.querySelectorAll('.field[data-miss]').forEach(fd => {
-    fd.removeAttribute('data-miss');
-    fd.style.background = ''; fd.style.border = ''; fd.style.borderRadius = ''; fd.style.padding = '';
-  });
+  pane.querySelectorAll('.field[data-miss]').forEach(fd => { fd.removeAttribute('data-miss'); fd.classList.remove('is-miss'); });
   const missing = [];
   let firstField = null;
   editLineReqFields(typeId, kind).forEach(f => {
@@ -655,13 +658,7 @@ function syncEditLineMissing(typeId, kind, doScroll, lineIdx) {
     if (!val || !String(val).trim()) {
       missing.push(f.k);
       if (fd) {
-        fd.setAttribute('data-miss', '1');
-        fd.style.background = 'var(--warning-bg)';
-        fd.style.border = '1px solid var(--warning-line)';
-        fd.style.borderRadius = 'var(--radius-field)';
-        fd.style.padding = '10px 12px';
-        const lbl = fd.querySelector('label');
-        if (lbl) lbl.insertAdjacentHTML('beforeend', '<span class="edit-req-warn" style="float:right;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--warning)">' + ic('alert', 13) + ' Required</span>');
+        markEditLineField(fd, el, '1', 'Required');
         if (!firstField) firstField = fd;
       }
     }
@@ -673,13 +670,7 @@ function syncEditLineMissing(typeId, kind, doScroll, lineIdx) {
         editLineProblemFieldEls(err.field).forEach(el => {
           const fd = el ? el.closest('.field') : null;
           if (!fd || fd.hasAttribute('data-miss')) return;
-          fd.setAttribute('data-miss', 'bc');
-          fd.style.background = 'var(--warning-bg)';
-          fd.style.border = '1px solid var(--warning-line)';
-          fd.style.borderRadius = 'var(--radius-field)';
-          fd.style.padding = '10px 12px';
-          const lbl = fd.querySelector('label');
-          if (lbl) lbl.insertAdjacentHTML('beforeend', '<span class="edit-req-warn" style="float:right;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--warning)">' + ic('alert', 13) + ' Issue to fix</span>');
+          markEditLineField(fd, el, 'bc', 'Issue to fix in Business Central');
           if (!firstField) firstField = fd;
         });
       });
@@ -731,7 +722,7 @@ function saveEditLine(lineIdx) {
   if (wasPending) {
     ex.filled = true;
     if (!r.activity) r.activity = [];
-    r.activity.unshift({ t: 'Item details filled', m: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + ROLE_INFO[ROLE].name, s: 'Filled details for reserved code ' + ex.code + ' — “' + ex.title + '”' });
+    r.activity.unshift({ t: 'Item details filled', m: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + ROLE_INFO[ROLE].name, s: 'Filled details for reserved code ' + ex.code + ': “' + ex.title + '”' });
     closeModal(); toast('Details saved for ' + ex.code);
     if (CUR_REVIEW_I != null) review(CUR_REVIEW_I); else renderItemDetail();
     return;
@@ -739,7 +730,7 @@ function saveEditLine(lineIdx) {
   if (!changes.length && !bcRec) { closeModal(); toast('No changes to save'); return; }
   if (!r.activity) r.activity = [];
   r.activity.unshift({ t: bcRec ? 'BC issue fields updated' : 'Item line edited', m: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + ROLE_INFO[ROLE].name, s: 'Updated “' + ex.title + '” · ' + changes.length + ' field' + (changes.length === 1 ? '' : 's') + ' changed', changes });
-  closeModal(); toast(bcRec ? 'Details saved — ready to send to BC' : 'Item line updated — ' + changes.length + ' field' + (changes.length > 1 ? 's' : '') + ' changed');
+  closeModal(); toast(bcRec ? 'Details saved, ready to send to BC' : 'Item line updated: ' + changes.length + ' field' + (changes.length > 1 ? 's' : '') + ' changed');
   if (CUR_REVIEW_I != null) review(CUR_REVIEW_I); else renderItemDetail();
 }
 let _runseq = 45;
@@ -783,14 +774,8 @@ function submitRequest() {
     reqLines = [];
     const msg = pic
       ? 'The offline approval is on file (screenshot attached). It now goes to <b>' + esc(pic) + '</b> (Bulk Request PIC) to <b>re-validate</b> in the system. Once approved, the <b>' + n + ' running codes are reserved</b> and the Editor fills in each item\'s details before <b>' + esc(flowFor(seriesByGroup(grp).id, reqSite).bcInput || 'Business Central PIC') + '</b> issues them in BC.'
-      : 'Offline approval is on file and this site is <b>auto-reserved</b> — the <b>' + n + ' running codes are reserved right away</b>. The Editor now fills in each item\'s details before BC issuance.';
-    openModal('<div class="modal" style="max-width:460px;text-align:center"><div class="modal-body" style="padding:32px 28px">' +
-      '<div class="center-icon" style="background:var(--success-bg);color:var(--success)">' + ic('check', 24) + '</div>' +
-      '<div style="font-size:var(--fs-page);font-weight:700;margin-bottom:6px">' + (pic ? 'Bulk request submitted' : 'Bulk codes reserved') + '</div>' +
-      '<div style="font-size:var(--fs-body);color:var(--fg-2);margin-bottom:8px">' + reqNo + ' · ' + n + ' code' + (n !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')</div>' +
-      '<div style="font-size:var(--fs-body);color:var(--fg-3);line-height:1.6">' + msg + '</div></div>' +
-      '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal();go(\'new\')">New request</button>' +
-      '<button class="btn btn-primary" onclick="closeModal();go(\'my\')">View my requests</button></div></div>');
+      : 'Offline approval is on file and this site is <b>auto-reserved</b>, so the <b>' + n + ' running codes are reserved right away</b>. The Editor now fills in each item\'s details before BC issuance.';
+    submitResultDialog(pic ? 'Bulk request submitted' : 'Bulk codes reserved', reqNo + ' · ' + n + ' code' + (n !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')', msg);
     return;
   }
   if (!reqTypes.length) { toast('Select a request type', false); return; }
@@ -802,13 +787,13 @@ function submitRequest() {
   const needEditor = reqTypes.some(g => groupEditor(g));
   if (!reqLines.length) { toast('Add at least one item line', false); return; }
   const c = reqLines.length;
-  const editorNote = needEditor ? ' Editor <b>' + esc(editorFor(site)) + '</b> (' + (reqSellable ? 'Sellable' : 'Non-sellable') + ') can then edit the item line before BC issuance — editors cannot approve.' : '';
-  const chain = steps.map(s => esc(s.name)).join(' → ');
+  const editorNote = needEditor ? ' Editor <b>' + esc(editorFor(site)) + '</b> (' + (reqSellable ? 'Sellable' : 'Non-sellable') + ') can then edit the item line before BC issuance. Editors cannot approve.' : '';
+  const chain = steps.map(s => esc(s.name)).join(', then ');
   const notif = notifiedFor(sel, reqSite);
   const notifNote = notif ? (' <b>' + esc(notif) + '</b> will be notified.') : '';
   const flow = needApproval
     ? 'Status is now <b>Pending Approval</b>. It routes through: <b>' + chain + '</b>. The item code is auto-generated once fully approved.' + notifNote + editorNote
-    : 'This site is <b>auto-approved</b> for this series — the item code is <b>generated right away</b>. Antonitte reviews it in the daily check.' + editorNote;
+    : 'This site is <b>auto-approved</b> for this series. The item code is <b>generated right away</b>. Antonitte reviews it in the daily check.' + editorNote;
   const icm = flowFor(seriesByGroup(sel).id, reqSite).bcInput || site.icm;
   const reqNo = nextReqNo();
   const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -817,9 +802,9 @@ function submitRequest() {
   if (!needApproval) {
     const rows = savedLines.map(l => {
       l.code = genItemCode(l.type, l.cat);
-      return '<div style="display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-label);padding:4px 0"><span style="color:var(--fg-3);text-align:left;min-width:0">' + esc(l.title) + '</span><span class="code-final">' + l.code + '</span></div>';
+      return '<div class="gen-code"><span class="t-sub">' + esc(l.title) + '</span><span class="mono">' + esc(l.code) + '</span></div>';
     }).join('');
-    codesBlock = '<div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;text-align:left"><div class="t-sub" style="margin-bottom:4px">Generated item codes</div>' + rows + '</div>';
+    codesBlock = '<div class="gen-codes"><div class="line-sec">Generated item codes</div>' + rows + '</div>';
   }
   MY_REQUESTS.unshift({
     no: reqNo,
@@ -839,11 +824,12 @@ function submitRequest() {
     activity: [{ t: needApproval ? 'Submitted' : 'Item code generated', m: today + ' · ' + ((ROLE_INFO[ROLE] || {}).name || 'Requestor'), s: savedLines.length + ' item line(s) · ' + site.name }]
   });
   reqLines = [];
-  openModal('<div class="modal" style="max-width:460px;text-align:center"><div class="modal-body" style="padding:32px 28px">' +
-    '<div class="center-icon" style="background:var(--success-bg);color:var(--success)">' + ic('check', 24) + '</div>' +
-    '<div style="font-size:var(--fs-page);font-weight:700;margin-bottom:6px">' + (needApproval ? 'Request submitted' : 'Item code generated') + '</div>' +
-    '<div style="font-size:var(--fs-body);color:var(--fg-2);margin-bottom:8px">' + reqNo + ' · ' + c + ' item line' + (c !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')</div>' +
-    '<div style="font-size:var(--fs-body);color:var(--fg-3);line-height:1.6">' + flow + '<br><br>Item Code Manager <b>' + icm + '</b> will be notified when the code is generated.</div>' + codesBlock + '</div>' +
-    '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal();go(\'new\')">New request</button>' +
-    '<button class="btn btn-primary" onclick="closeModal();go(\'my\')">View my requests</button></div></div>');
+  submitResultDialog(needApproval ? 'Request submitted' : 'Item code generated', reqNo + ' · ' + c + ' item line' + (c !== 1 ? 's' : '') + ' · ' + site.name + ' (' + site.tag + ')',
+    flow + '<span class="t-note">Item Code Manager <b>' + icm + '</b> will be notified when the code is generated.</span>' + codesBlock);
+}
+/* Result after submit: shared resultDialog (View my requests) plus a secondary "New request" button. */
+function submitResultDialog(title, meta, body) {
+  resultDialog({ title, body: '<span class="dialog-meta">' + meta + '</span>' + body,
+    action: { label: 'View my requests', onclick: 'closeModal();go(\'my\')' },
+    secondary: { label: 'New request', onclick: 'closeModal();go(\'new\')' } });
 }

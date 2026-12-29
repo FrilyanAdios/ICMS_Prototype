@@ -16,7 +16,7 @@ function pfFilterOpts(cat) {
   const activeSite = typeof scSite !== 'undefined' ? scSite : 'Bintan';
   if (cat === 'Series') {
     return SERIES.filter(s => s.itemCats || (s.fields || []).some(f => f.type === 'category'))
-      .map(s => [s.id, s.prefix + ' — ' + s.name]);
+      .map(s => [s.id, s.prefix + ' · ' + s.name]);
   }
   if (cat === 'BC Status') {
     return [['active', 'Used at ' + activeSite, 'Active in Business Central at ' + activeSite], ['hidden', 'Hidden', 'Switched off at ' + activeSite]];
@@ -90,37 +90,43 @@ function syncSeriesTopbar(isSeries) {
 
 function renderCategories() {
   syncSeriesTopbar(catTab === 'series');
-  setView('<div class="sc-tabs-bar"><div class="tabs sc-ul-tabs" role="tablist" aria-label="Series &amp; Category view">' +
-    '<button type="button" role="tab" aria-selected="' + (catTab === 'series') + '" class="tab' + (catTab === 'series' ? ' active' : '') + '" onclick="catTab=\'series\';renderCategories()">Series &amp; forms <span class="sc-tab-cnt">' + SERIES.length + '</span></button>' +
+  setView('<div class="sc-tabs-bar"><div class="tabs" role="tablist" aria-label="Series &amp; Category view">' +
+    '<button type="button" role="tab" aria-selected="' + (catTab === 'series') + '" class="tab' + (catTab === 'series' ? ' active' : '') + '" onclick="catTab=\'series\';renderCategories()">Series &amp; forms ' + countHTML(SERIES.length) + '</button>' +
     '<button type="button" role="tab" aria-selected="' + (catTab === 'categories') + '" class="tab' + (catTab === 'categories' ? ' active' : '') + '" onclick="catTab=\'categories\';renderCategories()">Category</button>' +
     '</div></div>' +
     (catTab === 'categories' ? catsView() : seriesView()));
   if (catTab === 'categories') renderPfFilterPop();
 }
 
+/* "N-series" tag: the shared .b-type tag, same colour rule everywhere (1 = raw materials, 8 = software, else finished goods) */
+function seriesTagHTML(prefix, group) {
+  const p = String(prefix);
+  const kind = p === '1' ? 'b-rm' : p === '8' ? 'b-sw' : (group && typeof typeKind === 'function' && typeKind(group) === 'rm' ? 'b-rm' : 'b-fg');
+  return '<span class="b-type ' + kind + '">' + esc(p) + '-series</span>';
+}
 function scFmtAllCards() {
   const cards = [
-    '<div class="fmt-card"><div class="fmt-h"><span class="b-type b-rm">1-series</span> Raw Materials, Accessories &amp; Semi-Finished</div>' +
+    '<div class="fmt-card"><div class="fmt-h">' + seriesTagHTML('1') + ' Raw Materials, Accessories &amp; Semi-Finished</div>' +
     '<div class="fmt-row"><span class="fmt-k">Format</span><span>starts with 1, fixed version</span></div>' +
     '<div class="fmt-row"><span class="fmt-k">Structure</span><code>1 + XXXXXXX-A0</code></div>' +
     '<div class="fmt-row"><span class="fmt-k">Example</span><code>10011111-A0</code></div>' +
-    '<div class="fmt-row"><span class="fmt-k"></span><span class="t-sub">A0 is the default version — change the digits behind if needed.</span></div></div>',
+    '<div class="fmt-row"><span class="fmt-k"></span><span class="t-sub">A0 is the default version. Change the digits behind it if needed.</span></div></div>',
 
-    '<div class="fmt-card"><div class="fmt-h"><span class="b-type b-fg">2-series</span> Finished Goods (Main Cabinets)</div>' +
+    '<div class="fmt-card"><div class="fmt-h">' + seriesTagHTML('2') + ' Finished Goods (Main Cabinets)</div>' +
     '<div class="fmt-row"><span class="fmt-k">Format</span><span>11-digit, starts with 2</span></div>' +
     '<div class="fmt-row"><span class="fmt-k">Structure</span><code>2 + XXX (Category) + XXXXXXX</code></div>' +
     '<div class="fmt-row"><span class="fmt-k">Example</span><code>22011111111</code></div></div>',
 
-    '<div class="fmt-card"><div class="fmt-h"><span class="b-type b-sw">8-series</span> Software</div>' +
+    '<div class="fmt-card"><div class="fmt-h">' + seriesTagHTML('8') + ' Software</div>' +
     '<div class="fmt-row"><span class="fmt-k">Format</span><span>starts with 8, fixed version</span></div>' +
     '<div class="fmt-row"><span class="fmt-k">Structure</span><code>8XXXXXXXXX-A0</code></div>' +
     '<div class="fmt-row"><span class="fmt-k">Example</span><code>80011111-A0</code></div>' +
-    '<div class="fmt-row"><span class="fmt-k"></span><span class="t-sub">A0 is the default version — change the digits behind if needed.</span></div></div>'
+    '<div class="fmt-row"><span class="fmt-k"></span><span class="t-sub">A0 is the default version. Change the digits behind it if needed.</span></div></div>'
   ];
   SERIES.forEach(s => {
     if (['1', '2', '8'].includes(String(s.prefix))) return;
     const hasPF = !!s.itemCats || (s.fields || []).some(f => f.type === 'category');
-    cards.push('<div class="fmt-card sc-fmt-extra"><div class="fmt-h"><span class="b-type b-fg">' + esc(s.prefix) + '-series</span> ' + esc(s.name) + '</div>' +
+    cards.push('<div class="fmt-card sc-fmt-extra"><div class="fmt-h">' + seriesTagHTML(s.prefix, s.group) + ' ' + esc(s.name) + '</div>' +
       '<div class="fmt-row"><span class="fmt-k">Format</span><span>' + (hasPF ? ('11-digit, starts with ' + esc(s.prefix)) : ('starts with ' + esc(s.prefix) + ', fixed version')) + '</span></div>' +
       '<div class="fmt-row"><span class="fmt-k">Structure</span><code>' + (hasPF ? (esc(s.prefix) + ' + XXX (Category) + XXXXXXX') : (esc(s.prefix) + ' + XXXXXXX-A0')) + '</code></div>' +
       '<div class="fmt-row"><span class="fmt-k">Example</span><code>' + (hasPF ? (esc(s.prefix) + esc(s.prefix) + '011111111') : (esc(s.prefix) + '0011111-A0')) + '</code></div></div>');
@@ -153,7 +159,7 @@ function scPfBodyHTML() {
   const activeSite = typeof scSite !== 'undefined' ? scSite : 'Bintan';
   const catSeries = SERIES.filter(s => s.itemCats || (s.fields || []).some(f => f.type === 'category'));
   if (!catSeries.length) {
-    return '<div class="empty" style="padding:28px;line-height:1.6">No series has <b>Product Family</b> enabled yet.<br>Go to <b>Series &amp; forms</b>, create or edit a series, and turn on <b>Product Family</b> to manage its codes here.</div>';
+    return emptyHTML('Go to <b>Series &amp; forms</b>, create or edit a series, and turn on <b>Product Family</b> to manage its codes here.', { title: 'No series has Product Family enabled yet', icon: 'tags' });
   }
   const q = scPfQ.trim().toLowerCase();
   const visibleSeries = pfApplied.Series.length ? catSeries.filter(s => pfApplied.Series.includes(s.id)) : catSeries;
@@ -185,12 +191,12 @@ function scPfBodyHTML() {
       return '<div class="sc-cat-card">' +
         '<div class="sc-cat-top">' +
           '<div class="sc-cat-badges">' +
-            '<span class="sc-cat-code">' + esc(c.code) + '</span>' +
+            '<span class="sc-cat-code mono">' + esc(c.code) + '</span>' +
             (c.entity ? '<span class="sc-cat-meta">' + ic('building', 12) + '<span>' + esc(c.entity) + '</span></span>' : '') +
           '</div>' +
           '<div class="cat-acts">' +
-            '<button type="button" class="icon-btn" title="Edit" onclick="openCatForm(' + idx + ')">' + ic('pencil', 15) + '</button>' +
-            '<button type="button" class="icon-btn danger" title="Delete" onclick="deleteCat(' + idx + ')">' + ic('trash', 15) + '</button>' +
+            '<button type="button" class="icon-btn" title="Edit" aria-label="Edit ' + esc(c.code) + '" onclick="openCatForm(' + idx + ')">' + ic('pencil', 15) + '</button>' +
+            '<button type="button" class="icon-btn danger" title="Delete" aria-label="Delete ' + esc(c.code) + '" onclick="deleteCat(' + idx + ')">' + ic('trash', 15) + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="sc-cat-body">' +
@@ -200,17 +206,17 @@ function scPfBodyHTML() {
           (c.note ? '<div class="sc-cat-note">' + esc(c.note) + '</div>' : '') +
         '</div>' +
         '<div class="sc-cat-foot">' +
-          '<label class="sc-cat-used"><span class="switch' + (usedOn ? ' on' : '') + '"><input type="checkbox"' + (usedOn ? ' checked' : '') + ' onchange="toggleCatSite(' + idx + ',this.checked)"><span class="switch-k"></span></span><span>Used at ' + esc(activeSite) + '</span></label>' +
+          '<label class="sc-cat-used"><span class="switch' + (usedOn ? ' on' : '') + '"><input type="checkbox" aria-label="Used at ' + esc(activeSite) + '"' + (usedOn ? ' checked' : '') + ' onchange="toggleCatSite(' + idx + ',this.checked)"><span class="switch-k"></span></span><span>Used at ' + esc(activeSite) + '</span></label>' +
           '<span class="badge ' + (usedOn ? 'b-approved' : 'b-draft') + '">' + (usedOn ? 'Active' : 'Hidden') + '</span>' +
         '</div>' +
       '</div>';
-    }).join('') + '</div>' : '<div class="empty" style="padding:18px">No Product Family Codes match the current filter in this series.</div>';
+    }).join('') + '</div>' : emptyHTML('No Product Family Codes match the current filter in this series.', { sm: true });
 
     return '<div class="sc-cat-grp' + (isOpen ? ' is-open' : '') + '">' +
       '<div class="sc-cat-grp-h" role="button" tabindex="0" aria-expanded="' + isOpen + '" onclick="togglePfSeries(\'' + esc(s.id) + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePfSeries(\'' + esc(s.id) + '\');}">' +
-        '<span class="sc-ic-tile">' + ic('tags', 15) + '</span>' +
+        '<span class="ic-tile md">' + ic('tags', 15) + '</span>' +
         '<span>' + esc(s.name) + '</span>' +
-        '<span class="badge b-draft">' + esc(s.prefix) + '-series</span>' +
+        seriesTagHTML(s.prefix, s.group) +
         '<span class="sc-cat-grp-cnt">' + filtered.length + ' code' + (filtered.length === 1 ? '' : 's') + '</span>' +
         '<span class="sc-chev-btn" aria-hidden="true">' + ic(isOpen ? 'chevup' : 'chev', 16) + '</span>' +
       '</div>' +
@@ -219,7 +225,7 @@ function scPfBodyHTML() {
   }).join('');
 
   return ((q || pfFilterCount(pfApplied)) && !totalShown)
-    ? '<div class="empty" style="padding:24px">No Product Family Codes match the current search or filters.</div>'
+    ? emptyHTML('No Product Family Codes match the current search or filters.', { sm: true })
     : html;
 }
 
@@ -248,7 +254,7 @@ function catsView() {
 
   const pfTools = '<div class="sc-pf-tools">' +
     '<div class="fb-search sc-pf-search"><span class="fb-ic">' + ic('search', 14) + '</span><input type="text" placeholder="Search code, name, description…" value="' + esc(scPfQ) + '" aria-label="Search product family codes" oninput="scPfQ=this.value;refreshPfBody()"></div>' +
-    '<div class="sc-pf-fp" style="position:relative">' +
+    '<div class="sc-pf-fp fp-anchor">' +
       fpBtnHTML({ id: 'pfFilterBtn', count: pfFilterCount(pfApplied), onclick: 'togglePfFilter()', label: 'Filter Product Family Codes' }) +
       '<div class="fp-pop" id="pfFilterPop" role="dialog" onclick="event.stopPropagation()" aria-label="Filter Product Family Codes"></div>' +
     '</div>' +
@@ -281,20 +287,20 @@ function openCatForm(idx) {
   const isEdit = idx !== null, c = isEdit ? CATEGORIES[idx] : {};
   const pfSeries = SERIES.filter(s => s.itemCats || (s.fields || []).some(f => f.type === 'category'));
   const selSerId = c.series || (pfSeries[0] ? pfSeries[0].id : '');
-  const serOpts = pfSeries.map(s => '<option value="' + esc(s.id) + '"' + (s.id === selSerId ? ' selected' : '') + '>' + esc(s.prefix + ' — ' + s.name) + '</option>').join('');
+  const serOpts = pfSeries.map(s => '<option value="' + esc(s.id) + '"' + (s.id === selSerId ? ' selected' : '') + '>' + esc(s.prefix + ' · ' + s.name) + '</option>').join('');
   const serObj = SERIES.find(s => s.id === selSerId) || { prefix: '2' };
   const previewCode = c.code ? (serObj.prefix + c.code + '0000001') : (serObj.prefix + 'XXX0000001');
-  openModal('<div class="modal"><div class="modal-head">' + mhIc('tags') + '<div class="mh-txt"><div class="mt">' + (isEdit ? 'Edit' : 'Add') + ' Product Family Code</div><div class="ms">Generates item codes as Series + 3-digit code + 7-digit running number.</div></div><button class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body"><div class="banner">' + ic('info', 16) + '<div>Product Family Codes are permanent once used in a request. Choosing <b>201</b> in 2-series generates <b>2201XXXXXXX</b>.</div></div>' +
-    '<div class="field" style="margin-bottom:16px"><label>Series <span class="req">*</span></label><select class="select" id="cf_series" onchange="catPreview()">' + serOpts + '</select></div>' +
-    '<div class="field" style="margin-bottom:16px"><label>ESCO entity <span class="req">*</span></label><select class="select" id="cf_entity">' + escoOpts(c.entity) + '</select><div class="hint">Which Esco office this code belongs to.</div></div>' +
-    '<div class="field" style="margin-bottom:16px"><label>Product Family Code <span class="req">*</span></label><input class="input" id="cf_code" value="' + esc(c.code || '') + '" placeholder="e.g. 201" oninput="catPreview()"><div class="hint">3-digit code shown in the item-line dropdown.</div></div>' +
-    '<div class="field" style="margin-bottom:16px"><label>Product Family Name <span class="req">*</span></label><input class="input" id="cf_name" value="' + esc(c.name || c.desc || '') + '" placeholder="e.g. AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)" oninput="catPreview()"></div>' +
-    '<div class="field" style="margin-bottom:16px"><label>Included Items / Description</label><textarea class="input" id="cf_desc" placeholder="e.g. BIOBOOTH, GARMENT STORAGE, DOWNFLOW BOOTH...">' + esc(c.name ? (c.desc || '') : '') + '</textarea><div class="hint">Full list of product types under this family.</div></div>' +
-    '<div class="field" style="margin-bottom:18px"><label>BC display label</label><input class="input" id="cf_label" value="' + esc(c.label || '') + '" placeholder="e.g. AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)"></div>' +
-    '<div class="field" style="margin-bottom:18px"><label>Personal note</label><textarea class="input" id="cf_note" placeholder="Private note for admins…">' + esc(c.note || '') + '</textarea></div>' +
-    '<div class="line-sec">Live item code preview</div><div class="preview-box"><div class="pc" id="cf_pvc">' + esc(previewCode) + '</div><div class="cat-desc" id="cf_pvd">' + esc(c.name || c.desc || '—') + '</div></div></div>' +
-    '<div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveCat(' + (isEdit ? idx : 'null') + ')">' + (isEdit ? 'Save changes' : 'Add Product Family Code') + '</button></div></div>');
+  openModal('<div class="modal">' + modalHeadHTML((isEdit ? 'Edit' : 'Add') + ' Product Family Code', { icon: 'tags', sub: 'Generates item codes as Series + 3-digit code + 7-digit running number.' }) +
+    '<div class="modal-body form-stack">' + bannerHTML('', 'Product Family Codes are permanent once used in a request. Choosing <b>201</b> in 2-series generates <b>2201XXXXXXX</b>.') +
+    '<div class="field"><label>Series <span class="req">*</span></label><select class="select" id="cf_series" aria-label="Series" onchange="catPreview()">' + serOpts + '</select></div>' +
+    '<div class="field"><label>ESCO entity <span class="req">*</span></label><select class="select" id="cf_entity" aria-label="ESCO entity">' + escoOpts(c.entity) + '</select><div class="hint">Which Esco office this code belongs to.</div></div>' +
+    '<div class="field"><label for="cf_code">Product Family Code <span class="req">*</span></label><input class="input" id="cf_code" value="' + esc(c.code || '') + '" placeholder="e.g. 201" oninput="catPreview()"><div class="hint">3-digit code shown in the item-line dropdown.</div></div>' +
+    '<div class="field"><label for="cf_name">Product Family Name <span class="req">*</span></label><input class="input" id="cf_name" value="' + esc(c.name || c.desc || '') + '" placeholder="e.g. AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)" oninput="catPreview()"></div>' +
+    '<div class="field"><label for="cf_desc">Included Items / Description</label><textarea class="input" id="cf_desc" placeholder="e.g. BIOBOOTH, GARMENT STORAGE, DOWNFLOW BOOTH...">' + esc(c.name ? (c.desc || '') : '') + '</textarea><div class="hint">Full list of product types under this family.</div></div>' +
+    '<div class="field"><label for="cf_label">BC display label</label><input class="input" id="cf_label" value="' + esc(c.label || '') + '" placeholder="e.g. AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)"></div>' +
+    '<div class="field"><label for="cf_note">Personal note</label><textarea class="input" id="cf_note" placeholder="Private note for admins…">' + esc(c.note || '') + '</textarea></div>' +
+    '<div class="line-sec">Live item code preview</div><div class="preview-box"><div class="pc mono" id="cf_pvc">' + esc(previewCode) + '</div><div class="cat-desc" id="cf_pvd">' + esc(c.name || c.desc || '—') + '</div></div></div>' +
+    '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveCat(' + (isEdit ? idx : 'null') + ')">' + (isEdit ? 'Save changes' : 'Add Product Family Code') + '</button></div></div>');
 }
 
 function catPreview() {
@@ -315,7 +321,7 @@ function saveCat(idx) {
   if (!ser) { toast('Select a valid series first.', false); return; }
   const obj = { code, name, desc, series: ser.id, entity: document.getElementById('cf_entity').value, label: document.getElementById('cf_label').value.trim() || name, note: document.getElementById('cf_note').value.trim() };
   if (idx === null || idx === 'null') CATEGORIES.push(obj); else CATEGORIES[idx] = obj;
-  closeModal(); renderCategories(); toast('Product Family Code saved — added to ' + ser.name);
+  closeModal(); renderCategories(); toast('Product Family Code saved and added to ' + ser.name);
 }
 
 function deleteCat(idx) {

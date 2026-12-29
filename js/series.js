@@ -26,6 +26,12 @@ function scSiteCardHTML(hintHtml) {
     '</div>');
 }
 
+/* Series on/off flag (Product Family, Approval, Editor, Bulk): one badge, same wording on the
+   Series cards and in User Management > Request flow setup. */
+function seriesFlagBadge(on, label) {
+  return '<span class="badge ' + (on ? 'b-active' : 'b-draft') + ' no-dot">' + label + ' ' + (on ? 'on' : 'off') + '</span>';
+}
+
 function seriesView() {
   if (scOpenSeriesId === null && SERIES.length) scOpenSeriesId = SERIES[0].id;
   if (scOpenSeriesId && !SERIES.some(s => s.id === scOpenSeriesId)) scOpenSeriesId = SERIES.length ? SERIES[0].id : '';
@@ -36,7 +42,6 @@ function seriesView() {
     const ff = s.fields.filter(f => !f.section);
     const hasPF = !!s.itemCats || ff.some(f => f.type === 'category');
     const isOpen = scOpenSeriesId === s.id;
-    const menuOpen = scMenuOpen === s.id;
     const chipHtml = ff.slice(0, 8).map(f => {
       const isCat = f.type === 'category';
       return '<span class="chip' + (isCat ? ' sc-chip-cat' : '') + '">' + esc(f.label) + (f.req || isCat ? '<span class="star">*</span>' : '') + '</span>';
@@ -45,24 +50,21 @@ function seriesView() {
     return '<div class="series-card sc-card' + (isOpen ? ' is-open' : '') + '" data-sid="' + esc(s.id) + '">' +
       '<div class="series-top sc-card-toggle" role="button" tabindex="0" aria-expanded="' + isOpen + '" onclick="toggleSeriesCard(\'' + s.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleSeriesCard(\'' + s.id + '\');}">' +
       '<div class="sc-card-head">' +
-      '<span class="sc-ic-tile">' + ic('layers', 15) + '</span>' +
+      '<span class="ic-tile md">' + ic('layers', 15) + '</span>' +
       '<div class="sc-card-info">' +
       '<div class="sc-title-row">' +
       '<span class="series-name">' + esc(s.name) + '</span>' +
       '<span class="series-meta">Prefix <b>' + esc(s.prefix) + '*</b> · ' + ff.length + ' form fields</span>' +
       '</div>' +
       '<div class="sc-pills">' +
-      '<span class="badge ' + (hasPF ? 'b-issued' : 'b-draft') + '">' + ic(hasPF ? 'checkc' : 'x', 11) + ' Product Family ' + (hasPF ? 'on' : 'off') + '</span>' +
-      '<span class="badge ' + (s.approval ? 'b-wait' : 'b-approved') + '">' + ic(s.approval ? 'clock' : 'checkc', 11) + ' Approval ' + (s.approval ? 'on' : 'auto') + '</span>' +
-      '<span class="badge ' + (s.editor ? 'sc-ed-on' : 'b-draft') + '">' + ic('pencil', 11) + ' Editor ' + (s.editor ? 'on' : 'off') + '</span>' +
+      seriesFlagBadge(hasPF, 'Product Family') + seriesFlagBadge(!!s.approval, 'Approval') + seriesFlagBadge(!!s.editor, 'Editor') +
       '</div>' +
       '</div>' +
       '</div>' +
-      '<div class="cat-acts sc-card-acts" data-sacts="' + esc(s.id) + '" style="position:relative" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">' +
+      '<div class="cat-acts sc-card-acts menu-anchor" data-sacts="' + esc(s.id) + '" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">' +
       '<button type="button" class="btn btn-sm" onclick="closeSeriesMenus();openSeriesForm(\'' + s.id + '\')">' + ic('pencil', 14) + ' Edit series</button>' +
-      '<button type="button" class="icon-btn" title="More actions" aria-label="More actions" onclick="toggleSeriesMenu(\'' + s.id + '\')">' + ic('dots', 16) + '</button>' +
+      '<button type="button" class="icon-btn" title="More actions" aria-label="More actions for ' + esc(s.name) + '" aria-haspopup="menu" onclick="toggleSeriesMenu(\'' + s.id + '\')">' + ic('dots', 16) + '</button>' +
       '<span class="sc-chev-btn" aria-hidden="true" onclick="toggleSeriesCard(\'' + s.id + '\')">' + ic(isOpen ? 'chevup' : 'chev', 16) + '</span>' +
-      (menuOpen ? scCardMenuHTML(s.id) : '') +
       '</div>' +
       '</div>' +
       (isOpen ? '<div class="sc-forms-box">' +
@@ -78,17 +80,22 @@ function seriesView() {
   });
 }
 
+/* Overflow menu: the shared .row-menu, anchored under its button (.menu-anchor parent) */
+function scMenuItem(icon, label, onclick, cls) {
+  return '<button type="button" role="menuitem" class="row-menu-item' + (cls ? ' ' + cls : '') + '" onclick="' + onclick + '">' + ic(icon, 15) + label + '</button>';
+}
 function scCardMenuHTML(id) {
-  return '<div class="sc-menu" onclick="event.stopPropagation()">' +
-    '<button type="button" onclick="closeSeriesMenus();openSeriesRefModal(\'' + id + '\')">' + ic('book', 14) + ' Series reference</button>' +
-    '<button type="button" onclick="closeSeriesMenus();duplicateSeries(\'' + id + '\')">' + ic('copy', 14) + ' Duplicate series</button>' +
-    '<button type="button" class="danger" onclick="closeSeriesMenus();deleteSeries(\'' + id + '\')">' + ic('trash', 14) + ' Delete series</button>' +
+  return '<div class="row-menu anchored" role="menu" onclick="event.stopPropagation()">' +
+    scMenuItem('book', 'Series reference', 'closeSeriesMenus();openSeriesRefModal(\'' + id + '\')') +
+    scMenuItem('copy', 'Duplicate series', 'closeSeriesMenus();duplicateSeries(\'' + id + '\')') +
+    '<div class="row-menu-sep" role="separator"></div>' +
+    scMenuItem('trash', 'Delete series', 'closeSeriesMenus();deleteSeries(\'' + id + '\')', 'danger') +
     '</div>';
 }
 
 function closeSeriesMenus() {
   scMenuOpen = null;
-  document.querySelectorAll('.sc-card-acts .sc-menu').forEach(m => m.remove());
+  document.querySelectorAll('.sc-card-acts .row-menu').forEach(m => m.remove());
 }
 
 function toggleSeriesMenu(id) {
@@ -135,32 +142,20 @@ document.addEventListener('click', () => {
 });
 
 let scExpSite = '';
-let scExpDropOpen = false;
 let scExpSel = new Set();
 
 function exportSeriesFields() {
   scExpSite = '';
-  scExpDropOpen = false;
   scExpSel = new Set(SERIES.map(s => s.id));
-  openModal('<div class="modal sc-exp-dlg">' +
-    '<div class="modal-head">' + mhIc('download') +
-      '<div class="mh-txt"><div class="mt">Export fields</div><div class="ms">Download series form fields as an Excel workbook</div></div>' +
-      '<button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button>' +
-    '</div>' +
+  openModal('<div class="modal md">' + modalHeadHTML('Export fields', { icon: 'download', sub: 'Download series form fields as an Excel workbook' }) +
     '<div class="modal-body" id="scExpBody"></div>' +
     '<div class="modal-foot" id="scExpFoot"></div>' +
     '</div>');
   renderExportFieldsModal();
 }
 
-function toggleExportSiteDrop() {
-  scExpDropOpen = !scExpDropOpen;
-  renderExportFieldsModal();
-}
-
 function pickExportSite(name) {
   scExpSite = name;
-  scExpDropOpen = false;
   if (scExpSite && !scExpSel.size) scExpSel = new Set(SERIES.map(s => s.id));
   renderExportFieldsModal();
 }
@@ -176,56 +171,36 @@ function renderExportFieldsModal() {
   const totalFields = picked.reduce((n, s) => n + s.fields.filter(f => !f.section).length, 0);
   const allChecked = SERIES.length > 0 && picked.length === SERIES.length;
 
-  const customChk = on => '<span class="sc-chk' + (on ? ' on' : '') + '" aria-hidden="true">' + (on ? ic('check', 12) : '') + '</span>';
+  // single choice: the standard select (enhanced into the shared dropdown)
+  const siteSel = '<select class="select" id="scExpSite" aria-label="Site" onchange="pickExportSite(this.value)">' +
+    '<option value=""' + (hasSite ? '' : ' selected') + '>Select a site…</option>' +
+    sites.map(s => '<option value="' + esc(s.name) + '"' + (s.name === scExpSite ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>';
 
-  const siteDrop = '<div class="sc-exp-dd' + (scExpDropOpen ? ' open' : '') + '">' +
-    '<button type="button" class="sc-exp-dd-btn' + (hasSite ? ' has-val' : '') + '" aria-expanded="' + scExpDropOpen + '" onclick="toggleExportSiteDrop()">' +
-      '<span>' + (hasSite ? esc(scExpSite) : 'Select a site...') + '</span>' +
-      ic('chev', 15) +
-    '</button>' +
-    (scExpDropOpen ? '<div class="sc-exp-dd-menu" role="listbox">' +
-      sites.map(s => {
-        const on = s.name === scExpSite;
-        return '<button type="button" role="option" aria-selected="' + on + '" class="sc-exp-dd-opt' + (on ? ' on' : '') + '" onclick="pickExportSite(\'' + esc(s.name) + '\')">' +
-          '<span>' + esc(s.name) + '</span>' +
-          (on ? ic('check', 14) : '') +
-          '</button>';
-      }).join('') +
-    '</div>' : '') +
-    '</div>';
-
-  const seriesSection = hasSite ? '<div class="sc-exp-sec">' +
-    '<div class="sc-exp-sh">' +
-      '<span>Series</span>' +
-      '<label class="sc-exp-all"><input type="checkbox"' + (allChecked ? ' checked' : '') + ' onchange="toggleExportAllSeries(this.checked)">' + customChk(allChecked) + '<span>Select all</span></label>' +
-    '</div>' +
-    '<div class="sc-exp-list">' +
+  // multi choice: native checkboxes in the shared option rows (.fp-opt, as in the filter popovers)
+  const seriesSection = hasSite ? '<div class="line-sec">Series</div>' +
+    '<label class="fp-opt"><input type="checkbox"' + (allChecked ? ' checked' : '') + ' onchange="toggleExportAllSeries(this.checked)"><span class="fp-opt-t"><b>Select all</b></span></label>' +
+    '<div class="fp-opts">' +
       SERIES.map(s => {
         const cnt = s.fields.filter(f => !f.section).length;
         const on = scExpSel.has(s.id);
-        return '<label class="sc-exp-row' + (on ? ' is-on' : '') + '">' +
-          '<input type="checkbox"' + (on ? ' checked' : '') + ' onchange="toggleExportSeries(\'' + esc(s.id) + '\',this.checked)">' +
-          customChk(on) +
-          '<span class="sc-exp-name"><b>' + esc(s.prefix) + '</b> — ' + esc(s.name) + '</span>' +
-          '<span class="sc-exp-cnt">' + cnt + ' field' + (cnt === 1 ? '' : 's') + '</span>' +
-          '</label>';
+        return '<label class="fp-opt"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="toggleExportSeries(\'' + esc(s.id) + '\',this.checked)">' +
+          '<span><span class="fp-opt-t"><b>' + esc(s.prefix) + '</b> · ' + esc(s.name) + '</span><span class="fp-opt-d">' + cnt + ' field' + (cnt === 1 ? '' : 's') + '</span></span></label>';
       }).join('') +
-    '</div>' +
     '</div>' : '';
 
   bodyEl.innerHTML =
-    '<div class="banner">' + ic('info', 16) + '<div>Downloads one Excel file with a tab per series, listing every field under its section and sub section, with dropdown values as shown at the chosen site.</div></div>' +
-    '<div class="field"><label>Site</label>' + siteDrop +
+    bannerHTML('', 'Downloads one Excel file with a tab per series, listing every field under its section and sub section, with dropdown values as shown at the chosen site.') +
+    '<div class="field"><label>Site</label>' + siteSel +
     '<div class="hint">Fields switched off for a site are left out of its export.</div></div>' +
     seriesSection;
+  if (typeof initSelects === 'function') initSelects(bodyEl);
 
   const footInfo = (hasSite && picked.length)
     ? picked.length + ' series · ' + totalFields + ' fields · 1 file, ' + picked.length + ' tab' + (picked.length === 1 ? '' : 's')
     : 'Nothing selected';
 
   footEl.innerHTML =
-    '<span class="sc-exp-foot-info">' + footInfo + '</span>' +
-    '<div class="sp"></div>' +
+    '<span class="mf-note">' + footInfo + '</span>' +
     '<button type="button" class="btn" onclick="closeModal()">Cancel</button>' +
     '<button type="button" class="btn btn-primary"' + (hasSite && picked.length ? '' : ' disabled') + ' onclick="confirmExportSeriesFields()">' + ic('table', 15) + ' Export</button>';
 }
@@ -255,7 +230,7 @@ function duplicateSeries(id) {
   copy.name = s.name + ' (Copy)';
   copy.group = copy.name;
   if (typeof GROUP_SHORT !== 'undefined') GROUP_SHORT[copy.group] = copy.prefix + ' Series';
-  if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[copy.group] = copy.prefix + ' Series — ' + copy.name;
+  if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[copy.group] = copy.prefix + ' Series: ' + copy.name;
   SERIES.push(copy);
   if (typeof seedFlow === 'function') seedFlow();
   persistSeries();
@@ -326,8 +301,8 @@ function renderSeriesModal(id) {
 
   const moduleBody = '<label class="sc-mod-row"><input type="checkbox" id="sf_itemcats"' + (efProdFam ? ' checked' : '') + ' onchange="toggleEfProdFam(this.checked)"><span><b>Product Family</b><small>Adds a "Product Family Code" field to the request form</small></span></label>';
 
-  const catsBody = (efCats.length ? '<div class="sc-cats-list">' + efCats.map((c, ci) => '<div class="sc-cat-item"><input class="input" value="' + esc(c) + '" placeholder="Category name…" oninput="efCats[' + ci + ']=this.value;syncSeriesSaveBtn()"><button type="button" class="icon-btn danger" onclick="efCats.splice(' + ci + ',1);renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('x', 14) + '</button></div>').join('') + '</div>' : '') +
-    '<button type="button" class="sc-link-btn" onclick="efCats.push(\'\');renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('plus', 14) + ' Add series category</button>';
+  const catsBody = (efCats.length ? '<div class="sc-cats-list">' + efCats.map((c, ci) => '<div class="sc-cat-item"><input class="input" value="' + esc(c) + '" placeholder="Category name…" aria-label="Series category ' + (ci + 1) + '" oninput="efCats[' + ci + ']=this.value;syncSeriesSaveBtn()"><button type="button" class="icon-btn danger" title="Remove category" aria-label="Remove category" onclick="efCats.splice(' + ci + ',1);renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('x', 14) + '</button></div>').join('') + '</div>' : '') +
+    '<button type="button" class="btn-link" onclick="efCats.push(\'\');renderSeriesModal(' + (isEdit ? '\'' + id + '\'' : 'null') + ')">' + ic('plus', 14) + ' Add series category</button>';
 
   const fieldsBody = '<div id="fieldList"></div>' +
     '<div class="sc-add-row">' +
@@ -338,7 +313,7 @@ function renderSeriesModal(id) {
 
   const leftPane = '<div class="sc-left">' +
     secCardHTML('Series details', detailsBody) +
-    secCardHTML('Module integration', moduleBody, 'Approval and Editor are configured per series in Admin → User Management → Approval setup.') +
+    secCardHTML('Module integration', moduleBody, 'Approval and Editor are configured per series in Admin → User Management → Request flow setup.') +
     secCardHTML('Series categories', catsBody, 'The requestor picks one per line. With none at ' + scSite + ', its fields follow Hint & wording there.',
       '<button type="button" class="btn btn-sm" ' + (efCats.length ? 'onclick="toast(\'Per-category fields configured\', \'info\')"' : 'disabled') + '>Set fields per category</button>') +
     secCardHTML('Form fields (' + efFields.filter(f => !f.section).length + ')', fieldsBody, '',
@@ -361,7 +336,7 @@ function renderSeriesModal(id) {
     }) +
     '</div>' : '';
 
-  openModal('<div class="' + modalCls + '"><div class="modal-head">' + mhIc(isEdit ? 'layers' : 'plus') + '<div class="mh-txt"><div class="mt">' + (isEdit ? 'Edit series' : 'Add series') + '</div><div class="ms">' + esc(scSite) + ' — Changes here apply to this site only.</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="' + modalCls + '">' + modalHeadHTML(isEdit ? 'Edit series' : 'Add series', { icon: isEdit ? 'layers' : 'plus', sub: esc(scSite) + ': changes here apply to this site only.' }) +
     '<div class="modal-body sc-modal-body">' +
     (hasRef ? '<div class="sc-split' + (efRefExpanded ? ' is-wide' : '') + (efRefHideForm ? ' is-full' : '') + '">' + (efRefHideForm ? '' : leftPane) + rightPane + '</div>' : leftPane) +
     '</div>' +
@@ -389,7 +364,7 @@ function renderSeriesModal(id) {
   };
   if (mb) {
     mb.onclick = e => {
-      if (!e.target.closest('.sc-fcard, .sc-float-acts, .sc-field-menu')) collapseActive();
+      if (!e.target.closest('.sc-fcard, .sc-float-acts, .row-menu')) collapseActive();
     };
     mb.addEventListener('scroll', collapseActive, { passive: true });
   }
@@ -455,7 +430,7 @@ function richEditorHTML(edId, html, opts) {
     '<label><span>Columns</span><input type="number" class="input" id="' + edId + '_tcols" value="2" min="1" max="50"></label>' +
     '</div>' +
     '<label class="sc-rte-tblhdr"><input type="checkbox" id="' + edId + '_thdr" checked><span>Header row</span></label>' +
-    '<button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="scInsertCustomTable(\'' + edId + '\')">Insert</button>' +
+    '<button type="button" class="btn btn-primary btn-sm btn-full" onclick="scInsertCustomTable(\'' + edId + '\')">Insert</button>' +
     '</div>' +
     '</div>' +
     '<button type="button" class="sc-rte-btn" title="Add row to table" onclick="scRteAddRow(\'' + edId + '\')">' + ic('tbladd', 14) + '</button>' +
@@ -552,7 +527,7 @@ function scFilterRteTable(edId, query) {
   let shown = 0;
   rows.forEach(tr => {
     const match = !q || tr.textContent.toLowerCase().includes(q);
-    tr.style.display = match ? '' : 'none';
+    tr.hidden = !match;
     if (match) shown++;
   });
   const cnt = document.getElementById(edId + '_cnt');
@@ -562,7 +537,8 @@ function scFilterRteTable(edId, query) {
 function scCleanRteHtml(ed) {
   if (!ed) return '';
   const clone = ed.cloneNode(true);
-  clone.querySelectorAll('table tbody tr').forEach(tr => { tr.style.display = ''; });
+  // drop the search filter state (and any legacy inline display:none) before saving
+  clone.querySelectorAll('table tbody tr').forEach(tr => { tr.removeAttribute('hidden'); tr.style.removeProperty('display'); if (!tr.getAttribute('style')) tr.removeAttribute('style'); });
   return clone.innerHTML;
 }
 
@@ -596,7 +572,7 @@ function openFieldRef(i, id) {
 
 function openSeriesRefModal(id) {
   const s = SERIES.find(x => x.id === id); if (!s) return;
-  openModal('<div class="modal wide sc-modal-std"><div class="modal-head"><div><div class="mt">Series reference — ' + esc(s.name) + '</div><div class="t-sub">Shown and saved at ' + esc(scSite) + ' only.</div></div><button type="button" class="x-btn" onclick="closeModal()">' + ic('x', 18) + '</button></div>' +
+  openModal('<div class="modal wide sc-modal-std">' + modalHeadHTML('Series reference: ' + esc(s.name), { icon: 'book', sub: 'Shown and saved at ' + esc(scSite) + ' only.' }) +
     '<div class="modal-body">' + richEditorHTML('scSeriesRefEd', s.seriesRefHtml || '', {
       searchEnabled: !!s.seriesRefSearch,
       onToggleSearch: 'toggleSeriesRefSearch(this.checked,\'' + s.id + '\')'
@@ -642,11 +618,12 @@ function renderFieldEditor(modalId) {
 
     const refBtn = '<button type="button" class="icon-btn sc-ref-btn' + (efRefIdx === i ? ' on' : '') + '" title="Field reference" onclick="event.stopPropagation();openFieldRef(' + i + ',' + idArg + ')">' + ic('book', 15) + '</button>';
     const moreBtn = (!isCat && !isReqBuiltIn)
-      ? '<div style="position:relative"><button type="button" class="icon-btn" title="More options" onclick="event.stopPropagation();efFieldMenu=efFieldMenu===' + i + '?null:' + i + ';renderFieldEditor(' + idArg + ')">' + ic('dots', 15) + '</button>' +
-      (efFieldMenu === i ? '<div class="sc-menu" onclick="event.stopPropagation()">' +
-        '<button type="button" onclick="efFields[' + i + '].req=!efFields[' + i + '].req;efFieldMenu=null;renderFieldEditor(' + idArg + ')">' + ic('check', 14) + (f.req ? ' Make optional' : ' Make required') + '</button>' +
-        '<button type="button" onclick="efFieldMenu=null;openFieldMore(' + i + ')">' + ic('settings', 14) + ' Per-site options</button>' +
-        '<button type="button" class="danger" onclick="efFieldMenu=null;efFields.splice(' + i + ',1);if(efActive===' + i + ')efActive=null;renderFieldEditor(' + idArg + ')">' + ic('trash', 14) + ' Delete field</button>' +
+      ? '<div class="menu-anchor"><button type="button" class="icon-btn" title="More options" aria-label="More options for ' + esc(f.label || 'field') + '" aria-haspopup="menu" onclick="event.stopPropagation();efFieldMenu=efFieldMenu===' + i + '?null:' + i + ';renderFieldEditor(' + idArg + ')">' + ic('dots', 15) + '</button>' +
+      (efFieldMenu === i ? '<div class="row-menu anchored" role="menu" onclick="event.stopPropagation()">' +
+        scMenuItem('check', f.req ? 'Make optional' : 'Make required', 'efFields[' + i + '].req=!efFields[' + i + '].req;efFieldMenu=null;renderFieldEditor(' + idArg + ')') +
+        scMenuItem('settings', 'Per-site options', 'efFieldMenu=null;openFieldMore(' + i + ')') +
+        '<div class="row-menu-sep" role="separator"></div>' +
+        scMenuItem('trash', 'Delete field', 'efFieldMenu=null;efFields.splice(' + i + ',1);if(efActive===' + i + ')efActive=null;renderFieldEditor(' + idArg + ')', 'danger') +
         '</div>' : '') + '</div>'
       : '';
 
@@ -691,14 +668,14 @@ function openFieldMore(i) {
       '<div class="fm-toggles"><label class="fm-toggle"><input type="checkbox" id="fm_app_' + s.id + '" ' + (c.applies ? 'checked' : '') + ' onchange="fmSync(\'' + s.id + '\')"> <span>Applies here</span></label>' +
       '<label class="fm-toggle"><input type="checkbox" id="fm_req_' + s.id + '" ' + (c.req ? 'checked' : '') + ' ' + (c.applies ? '' : 'disabled') + '> <span>Required</span></label></div></div>';
   }).join('');
-  openModal2('<div class="modal" style="max-width:560px"><div class="modal-head">' + mhIc('settings') + '<div><div class="mt">Field options — ' + esc(f.label || 'Field') + '</div></div><button class="x-btn" onclick="closeModal2()">' + ic('x', 18) + '</button></div>' +
-    '<div class="modal-body">' +
-    '<div class="field" style="margin-bottom:18px"><label>Field description</label><input class="input" id="fm_desc" value="' + esc(f.desc || '') + '" placeholder="e.g. Use the exact dimension and grade, no symbols"><div class="hint">Shows as a small hint under the field in the request form.</div></div>' +
-    '<div class="line-sec" style="margin-bottom:6px">Per-site configuration</div>' +
-    '<div class="t-sub" style="margin-bottom:10px"><b>Applies here</b> = this field/addition shows up at that site. <b>Required</b> = it must be filled there.</div>' +
-    '<div class="fm-head"><span>Site</span><span class="fm-toggles" style="color:var(--fg-3);font-size:var(--fs-help);text-transform:uppercase;letter-spacing:.04em"><span style="width:110px">Applies</span><span style="width:90px">Required</span></span></div>' +
+  // each row labels its own checkboxes (Applies here / Required), so no separate column header row
+  openModal2('<div class="modal md">' + modalHeadHTML('Field options: ' + esc(f.label || 'Field'), { icon: 'settings', close: 'closeModal2()' }) +
+    '<div class="modal-body form-stack">' +
+    '<div class="field"><label for="fm_desc">Field description</label><input class="input" id="fm_desc" value="' + esc(f.desc || '') + '" placeholder="e.g. Use the exact dimension and grade, no symbols"><div class="hint">Shows as a small hint under the field in the request form.</div></div>' +
+    '<div class="line-sec">Per-site configuration</div>' +
+    '<p class="t-sub fm-lead"><b>Applies here</b> = this field/addition shows up at that site. <b>Required</b> = it must be filled there.</p>' +
     '<div class="fm-list">' + rows + '</div>' +
-    '</div><div class="modal-foot"><button class="btn" onclick="closeModal2()">Cancel</button><button class="btn btn-primary" onclick="saveFieldMore(' + i + ')">Save</button></div></div>');
+    '</div><div class="modal-foot"><button type="button" class="btn" onclick="closeModal2()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveFieldMore(' + i + ')">Save</button></div></div>');
 }
 function saveFieldMore(i) {
   const f = efFields[i];
@@ -714,12 +691,12 @@ function setFieldType(i, val) { efFields[i].type = val; if (val === 'select') { 
 function toggleOpts(i) { efOpen = efOpen === i ? null : i; renderFieldEditor(); }
 function optionsPanel(i, f) {
   return '<div class="opts-panel" onclick="event.stopPropagation()"><div class="opts-head">Dropdown values for “' + esc(f.label) + '” <span class="t-sub">' + f.options.length + ' value' + (f.options.length !== 1 ? 's' : '') + '</span></div>' +
-    '<div class="opts-list">' + (f.options.length ? f.options.map((o, k) => '<div class="opt-row"><span class="opt-n">' + (k + 1) + '</span><input class="input" value="' + esc(o) + '" oninput="efFields[' + i + '].options[' + k + ']=this.value" placeholder="Value ' + (k + 1) + '"><button class="icon-btn danger" title="Remove" onclick="efFields[' + i + '].options.splice(' + k + ',1);renderFieldEditor()">' + ic('trash', 14) + '</button></div>').join('')
-      : '<div class="empty" style="padding:12px">No values yet — add one, or paste a list below.</div>') + '</div>' +
-    '<button class="add-line" style="margin-top:8px" onclick="efFields[' + i + '].options.push(\'\');renderFieldEditor()">' + ic('plus', 15) + ' Add value</button>' +
-    '<div class="opts-bulk"><label class="meta-label" style="display:block;margin-bottom:6px">Bulk add — paste one value per line</label>' +
+    '<div class="opts-list">' + (f.options.length ? f.options.map((o, k) => '<div class="opt-row"><span class="opt-n">' + (k + 1) + '</span><input class="input" value="' + esc(o) + '" aria-label="Value ' + (k + 1) + '" oninput="efFields[' + i + '].options[' + k + ']=this.value" placeholder="Value ' + (k + 1) + '"><button type="button" class="icon-btn danger" title="Remove" aria-label="Remove value ' + (k + 1) + '" onclick="efFields[' + i + '].options.splice(' + k + ',1);renderFieldEditor()">' + ic('trash', 14) + '</button></div>').join('')
+      : emptyHTML('No values yet. Add one, or paste a list below.', { sm: true })) + '</div>' +
+    '<button type="button" class="add-line opts-add" onclick="efFields[' + i + '].options.push(\'\');renderFieldEditor()">' + ic('plus', 15) + ' Add value</button>' +
+    '<div class="opts-bulk field"><label for="bulkOpts">Bulk add: paste one value per line</label>' +
     '<textarea class="input" id="bulkOpts" placeholder="ACTIVE&#10;SLOW MOVING&#10;NON-MOVING"></textarea>' +
-    '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn-sm" onclick="bulkAddOpts(' + i + ')">' + ic('plus', 14) + ' Add these</button></div></div></div>';
+    '<div class="opts-bulk-foot"><button type="button" class="btn btn-sm" onclick="bulkAddOpts(' + i + ')">' + ic('plus', 14) + ' Add these</button></div></div></div>';
 }
 function bulkAddOpts(i) {
   const t = document.getElementById('bulkOpts').value || '';
@@ -751,7 +728,7 @@ function saveSeries(id) {
   if (id === null || id === 'null') {
     SERIES.push({ id: 's' + Date.now(), name, prefix, group: name, reviewer: 'Antonitte', entity: ESCO_ENTITIES[1], itemCats, approval: false, bulk, editor, seriesCats, seriesRefHtml: '', seriesRefSearch: false, fields });
     if (typeof GROUP_SHORT !== 'undefined') GROUP_SHORT[name] = prefix + ' Series';
-    if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[name] = prefix + ' Series — ' + name;
+    if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[name] = prefix + ' Series: ' + name;
   }
   else {
     const s = SERIES.find(x => x.id === id);
@@ -760,17 +737,17 @@ function saveSeries(id) {
     if (oldGroup && !GROUP_KIND[oldGroup]) {
       s.group = name;
       if (typeof GROUP_SHORT !== 'undefined') GROUP_SHORT[name] = prefix + ' Series';
-      if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[name] = prefix + ' Series — ' + name;
+      if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[name] = prefix + ' Series: ' + name;
     }
   }
   if (typeof seedFlow === 'function') seedFlow();
   persistSeries();
-  closeModal(); catTab = 'series'; renderCategories(); toast('Series saved — now available in New Request', true);
+  closeModal(); catTab = 'series'; renderCategories(); toast('Series saved. It is now available in New Request', true);
 }
 function deleteSeries(id) {
   const s = SERIES.find(x => x.id === id);
   const used = CATEGORIES.filter(c => c.series === id).length;
-  if (used) { toast('Cannot delete — ' + used + ' categories still use this series', false); return; }
+  if (used) { toast('Cannot delete: ' + used + ' categories still use this series', false); return; }
   confirmModal('Delete series?', '“' + s.name + '” and its form will be removed.', 'Delete series', () => { SERIES = SERIES.filter(x => x.id !== id); persistSeries(); renderCategories(); toast('Series deleted'); });
 }
 
@@ -791,7 +768,7 @@ function loadPersistedSeries() {
       SERIES.forEach(s => {
         if (s.group && (typeof GROUP_KIND === 'undefined' || !GROUP_KIND[s.group])) {
           if (typeof GROUP_SHORT !== 'undefined') GROUP_SHORT[s.group] = (s.prefix || '') + ' Series';
-          if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[s.group] = (s.prefix || '') + ' Series — ' + s.name;
+          if (typeof GROUP_LABEL !== 'undefined') GROUP_LABEL[s.group] = (s.prefix || '') + ' Series: ' + s.name;
         }
       });
       if (typeof seedFlow === 'function') seedFlow();
@@ -799,12 +776,8 @@ function loadPersistedSeries() {
   } catch (_) { }
 }
 loadPersistedSeries();
-function confirmModal(title, sub, btn, onYes) {
-  window._confirmYes = onYes;
-  openModal('<div class="modal" style="max-width:420px"><div class="modal-body" style="padding:26px 24px;text-align:center">' +
-    '<div class="center-icon" style="background:var(--error-bg);color:var(--error)">' + ic('alert', 24) + '</div>' +
-    '<div style="font-size:var(--fs-section);font-weight:700;margin-bottom:6px">' + title + '</div>' +
-    '<div style="font-size:var(--fs-body);color:var(--fg-2)">' + sub + '</div></div>' +
-    '<div class="modal-foot" style="justify-content:center"><button class="btn" onclick="closeModal()">Cancel</button>' +
-    '<button class="btn btn-danger" onclick="closeModal();window._confirmYes&&window._confirmYes()">' + btn + '</button></div></div>');
+/* Destructive confirm (kept for callers in other files): thin wrapper over confirmDialog().
+   o (optional) is passed through, e.g. { tone: 'warn', danger: false, icon }. */
+function confirmModal(title, sub, btn, onYes, o) {
+  confirmDialog(Object.assign({ title, body: sub, confirm: btn, onConfirm: onYes, tone: 'danger', icon: 'alert' }, o || {}));
 }

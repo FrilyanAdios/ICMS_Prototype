@@ -4,6 +4,7 @@
   flex-direction: column;
   gap: var(--sp-4);
   width: 100%;
+  padding-bottom: var(--sp-6);
 }
 
 .guide-card {
@@ -32,23 +33,6 @@
   flex-shrink: 0;
 }
 
-.guide-prog-pill {
-  flex-shrink: 0;
-  transition: background-color .2s ease, color .2s ease;
-}
-
-.guide-hero-ic {
-  width: var(--h-md);
-  height: var(--h-md);
-  border-radius: var(--radius-field);
-  background: var(--primary-50);
-  color: var(--primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .guide-hero-top h2 {
   margin: 0;
   font-size: var(--fs-card);
@@ -57,51 +41,40 @@
 }
 
 .guide-hero-top p {
-  margin: 2px 0 0;
+  margin: var(--sp-1) 0 0;
   font-size: var(--fs-sub);
   color: var(--fg-3);
-}
-
-.guide-proc-row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  margin-bottom: var(--sp-3);
 }
 
 .guide-proc-lbl {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  font-size: var(--fs-sub);
+  margin-top: var(--sp-4);
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-label);
   font-weight: 600;
   color: var(--primary);
   white-space: nowrap;
 }
 
-.guide-prog-track {
-  flex: 1;
-  height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--muted-2);
-  overflow: hidden;
+/* reviewer roles only: a quiet way down to "For your role", which sits under the long step card */
+.guide-role-jump {
+  color: var(--primary);
 }
 
-.guide-prog-fill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--primary);
-  transition: width .3s cubic-bezier(.4, 0, .2, 1);
+.guide-role-jump:hover {
+  color: var(--primary);
 }
 
 .guide-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-3);
+  gap: var(--sp-2);
 }
 
 .guide-step-btn {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -112,18 +85,33 @@
   text-align: left;
   font-family: var(--font);
   cursor: pointer;
-  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .15s ease;
+  transition: border-color .22s cubic-bezier(.22, 1, .36, 1), background-color .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s cubic-bezier(.22, 1, .36, 1), transform .18s cubic-bezier(.22, 1, .36, 1);
 }
 
 .guide-step-btn:hover {
   border-color: var(--border-hover);
   background: var(--surface-2);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
 }
 
 .guide-step-btn:active:not(.locked) {
-  transform: scale(.985);
+  transform: translateY(0) scale(.99);
+}
+
+.guide-step-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.guide-step-btn.on {
+  border-color: var(--primary);
+  background: var(--bg);
+}
+
+.guide-step-btn.done .guide-step-num {
+  background: var(--approved-bg);
+  color: var(--approved-fg);
 }
 
 .guide-step-btn.locked {
@@ -136,8 +124,6 @@
 .guide-step-btn.locked:hover {
   border-color: var(--border-2);
   background: var(--muted);
-  transform: none;
-  box-shadow: none;
 }
 
 .guide-step-btn.locked .guide-step-num {
@@ -165,35 +151,493 @@
   }
 }
 
-.guide-step-btn:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.guide-step-btn.on {
-  border-color: var(--primary);
-  background: var(--primary-50);
-  box-shadow: 0 0 0 1px var(--primary);
-}
-
-.guide-step-btn.done .guide-step-num {
-  background: var(--approved-bg);
-  color: var(--approved-fg);
-}
-
 .guide-panel-in {
-  animation: guideSlideIn .2s cubic-bezier(.22, 1, .36, 1);
+  animation: guideSlideIn .28s cubic-bezier(.22, 1, .36, 1);
 }
 
 @keyframes guideSlideIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--sp-2));
   }
   to {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Staggered entrance motion when first opening Guide */
+.guide-enter .guide-hero {
+  animation: guideSectionIn .36s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.guide-enter .guide-step-btn {
+  animation: guideSectionIn .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.guide-enter .guide-step-btn:nth-child(1) { animation-delay: 40ms; }
+.guide-enter .guide-step-btn:nth-child(2) { animation-delay: 90ms; }
+.guide-enter .guide-step-btn:nth-child(3) { animation-delay: 140ms; }
+.guide-enter .guide-step-btn:nth-child(4) { animation-delay: 190ms; }
+
+.guide-enter .guide-main {
+  animation: guideSectionIn .38s cubic-bezier(.22, 1, .36, 1) 100ms both;
+}
+
+.guide-enter .guide-role {
+  animation: guideSectionIn .38s cubic-bezier(.22, 1, .36, 1) 180ms both;
+}
+
+.guide-enter .guide-acc {
+  animation: guideSectionIn .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.guide-enter .guide-acc:nth-child(1) { animation-delay: 140ms; }
+.guide-enter .guide-acc:nth-child(2) { animation-delay: 190ms; }
+.guide-enter .guide-acc:nth-child(3) { animation-delay: 240ms; }
+.guide-enter .guide-acc:nth-child(4) { animation-delay: 290ms; }
+
+@keyframes guideSectionIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Floating Back to Guide pill after exploring a feature */
+.guide-ret-bar {
+  position: fixed;
+  right: var(--sp-5);
+  bottom: var(--sp-5);
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 4px 4px;
+  background: var(--navy);
+  color: var(--navy-text);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-lg);
+  animation: guideSectionIn .26s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.guide-ret-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--h-sm);
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--navy-text);
+  font-family: var(--font);
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.guide-ret-btn:hover {
+  background: var(--navy-hover);
+}
+
+.guide-ret-step {
+  font-weight: 400;
+  color: var(--nav-user-sub);
+  padding-left: var(--sp-2);
+  border-left: 1px solid var(--navy-border);
+}
+
+/* while a tour runs its tip has the close and end buttons; the bar is the way back after closing it */
+body.is-guide-tour .guide-ret-bar {
+  display: none;
+}
+
+/* shared .icon-btn.on-dark.sm, round to match the pill bar */
+.guide-ret-close {
+  border-radius: var(--radius-full);
+}
+
+/* Interactive Feature Coachmark Tour (triggered from Guide action buttons) */
+.guide-tour-spotbox {
+  position: fixed;
+  z-index: 84;
+  pointer-events: none;
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 9999px var(--scrim), 0 0 0 3px var(--primary), 0 0 0 7px var(--primary-50);
+  transition: left .42s cubic-bezier(.22, 1, .36, 1), top .42s cubic-bezier(.22, 1, .36, 1), width .42s cubic-bezier(.22, 1, .36, 1), height .42s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1);
+  will-change: left, top, width, height;
+}
+
+.guide-tour-spotbox.is-soft {
+  box-shadow: 0 0 0 9999px var(--scrim);
+}
+
+.guide-tour-pop {
+  position: fixed;
+  z-index: 86;
+  width: 344px;
+  max-width: calc(100vw - 32px);
+  padding: var(--sp-4);
+  background: var(--bg);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  transition: left .42s cubic-bezier(.22, 1, .36, 1), top .42s cubic-bezier(.22, 1, .36, 1), opacity .28s ease;
+  animation: guideSectionIn .3s cubic-bezier(.22, 1, .36, 1) both;
+  will-change: left, top;
+}
+
+.guide-tour-arrow {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--bg);
+  border: 1px solid var(--primary);
+  transform: rotate(45deg);
+  transition: left .32s cubic-bezier(.22, 1, .36, 1), top .32s cubic-bezier(.22, 1, .36, 1);
+}
+
+.guide-tour-pop[data-pos="top"] .guide-tour-arrow {
+  top: -6px;
+  left: 50%;
+  margin-left: -5px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.guide-tour-pop[data-pos="bottom"] .guide-tour-arrow {
+  bottom: -6px;
+  left: 50%;
+  margin-left: -5px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.guide-tour-pop[data-pos="left"] .guide-tour-arrow {
+  left: -6px;
+  top: 24px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.guide-tour-pop[data-pos="right"] .guide-tour-arrow {
+  right: -6px;
+  top: 24px;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.guide-tour-pop[data-pos="none"] .guide-tour-arrow {
+  display: none;
+}
+
+.guide-tour-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.guide-tour-t {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+  font-size: var(--fs-card);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fg);
+}
+
+/* shared grey .badge beside the title */
+.guide-tour-tag {
+  margin-left: var(--sp-1);
+  vertical-align: 1px;
+}
+
+/* shared .icon-btn.ghost.sm, pulled into the card corner */
+.guide-tour-x {
+  margin: calc(-1 * var(--sp-1)) calc(-1 * var(--sp-2)) 0 0;
+}
+
+.guide-tour-x:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 0;
+}
+
+.guide-tour-b {
+  font-size: var(--fs-sub);
+  color: var(--fg-2);
+  line-height: 1.55;
+}
+
+.guide-tour-b p {
+  margin: 0;
+}
+
+.guide-tour-b p + p,
+.guide-tour-b p + .guide-tour-list {
+  margin-top: var(--sp-2);
+}
+
+.guide-tour-b b {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-tour-b .req {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.guide-tour-b .guide-tour-lead {
+  font-size: var(--fs-help);
+  font-weight: 600;
+  color: var(--fg-3);
+}
+
+.guide-tour-b .guide-tour-lead + .guide-tour-list {
+  margin-top: var(--sp-1);
+}
+
+.guide-tour-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.guide-tour-list li {
+  position: relative;
+  padding-left: var(--sp-4);
+}
+
+.guide-tour-list li::before {
+  content: "";
+  position: absolute;
+  left: var(--sp-1);
+  top: .66em;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  opacity: .55;
+}
+
+.guide-tour-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-2);
+}
+
+.guide-tour-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.guide-tour-count {
+  font-size: var(--fs-help);
+  font-weight: 500;
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.guide-tour-prog {
+  position: relative;
+  width: var(--sp-7);
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-2);
+  overflow: hidden;
+}
+
+.guide-tour-prog i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width .32s cubic-bezier(.22, 1, .36, 1);
+}
+
+.guide-tour-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+body.is-guide-tour #view,
+body.is-guide-tour .topbar-right {
+  pointer-events: none;
+}
+
+body.is-guide-tour .itip:hover .itip-bub,
+body.is-guide-tour .itip:focus .itip-bub {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.guide-sim-tab {
+  background-color: var(--primary-50) !important;
+  color: var(--primary) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: background-color .28s cubic-bezier(.22, 1, .36, 1), color .28s ease, box-shadow .28s ease !important;
+}
+
+.guide-sim-hl:not(tr):not(.btn-primary):not(.dsel-opt):not(.row-menu-item) {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px;
+  background-color: var(--primary-50) !important;
+  transition: background-color .35s cubic-bezier(.22, 1, .36, 1), outline-color .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1) !important;
+}
+
+.dsel-opt.guide-sim-hl {
+  background-color: var(--primary-50) !important;
+  color: var(--primary) !important;
+  font-weight: 600;
+  transition: background-color .28s ease, color .28s ease !important;
+}
+
+.btn-primary.guide-sim-hl {
+  background-color: var(--primary-700) !important;
+  box-shadow: 0 0 0 3px var(--primary-100) !important;
+  transition: background-color .22s cubic-bezier(.22, 1, .36, 1), box-shadow .22s cubic-bezier(.22, 1, .36, 1) !important;
+}
+
+tr.guide-sim-hl td {
+  background-color: var(--row-sel) !important;
+  box-shadow: inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+  transition: background-color .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1);
+}
+
+body.is-guide-tour .dsel-pop,
+body.is-guide-tour .fp-pop.open {
+  animation: guideSectionIn .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+tr.guide-sim-hl td:first-child {
+  box-shadow: inset 3px 0 0 var(--primary), inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+}
+
+tr.guide-sim-hl td:last-child {
+  box-shadow: inset -3px 0 0 var(--primary), inset 0 2px 0 var(--primary), inset 0 -2px 0 var(--primary);
+}
+
+/* Adobe / CapCut-style animated mini-preview inside coachmark tooltip */
+.row-menu {
+  animation: guideSectionIn .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.row-menu-item.guide-sim-hl {
+  background-color: var(--primary-50) !important;
+  color: var(--primary) !important;
+  outline: none !important;
+  transition: background-color .28s ease, color .28s ease !important;
+}
+
+.guide-tour-viz {
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-2);
+  border-radius: var(--radius-field);
+  background: var(--muted);
+  border: 1px solid var(--border-2);
+  overflow: hidden;
+}
+
+.gtv {
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.gtv-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gtv-rows i {
+  display: block;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+}
+
+.gtv-r1 { width: 78%; }
+.gtv-r2 { width: 52%; }
+
+.gtv-pill-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--muted-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--fg-3);
+  text-align: center;
+}
+
+.gtv-pill-bar span { position: relative; z-index: 1; line-height: 18px; }
+
+.gtv-pill-bg {
+  position: absolute !important;
+  top: 2px;
+  left: 2px;
+  width: calc(33.333% - 2px);
+  height: 18px;
+  border-radius: var(--radius-xs);
+  background: var(--bg);
+  box-shadow: var(--shadow-sm);
+  animation: gtvSlide 2.6s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+
+@keyframes gtvSlide {
+  0%, 20% { transform: translateX(0); }
+  45%, 65% { transform: translateX(100%); }
+  90%, 100% { transform: translateX(0); }
+}
+
+.gtv-pill-bar--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.gtv-pill-bar--2 .gtv-pill-bg {
+  width: calc(50% - 2px);
+  animation: gtvSlide2 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+
+@keyframes gtvSlide2 {
+  0%, 25% { transform: translateX(0); }
+  50%, 75% { transform: translateX(100%); }
+  100% { transform: translateX(0); }
+}
+
+.gtv-r1.hit {
+  background: var(--primary);
+  animation: gtvHit 2.8s ease infinite;
+}
+
+@keyframes gtvHit {
+  0%, 30% { background: var(--border); width: 78%; }
+  50%, 85% { background: var(--primary); width: 64%; }
+  100% { background: var(--border); width: 78%; }
 }
 
 .guide-step-num {
@@ -203,7 +647,7 @@
   background: var(--muted-2);
   color: var(--fg-2);
   font-size: var(--fs-sub);
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,39 +664,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
   flex: 1;
-}
-
-.guide-step-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-
-.guide-step-tag {
-  font-size: var(--fs-micro);
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.guide-step-btn.on .guide-step-tag {
-  background: var(--primary);
-  color: var(--navy-text);
-}
-
-.guide-step-btn.done .guide-step-tag {
-  background: var(--approved-bg);
-  color: var(--approved-fg);
-}
-
-.guide-step-btn.locked .guide-step-tag {
-  background: var(--border-2);
-  color: var(--fg-3);
 }
 
 .guide-step-txt b {
@@ -273,25 +686,24 @@
 }
 
 .guide-main-hd {
-  position: sticky;
-  top: -28px;
-  z-index: 5;
-  background: var(--bg);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--sp-3);
-  margin: calc(var(--sp-4) * -1) calc(var(--sp-5) * -1) 0;
-  padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  padding-bottom: var(--sp-3);
   border-bottom: 1px solid var(--border-2);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
-.guide-main-title-row {
-  display: flex;
+.guide-main-hd-txt {
+  min-width: 0;
+  flex: 1;
+}
+
+.guide-main-hd-actions {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--sp-2);
+  flex-shrink: 0;
 }
 
 .guide-main-hd h3 {
@@ -302,54 +714,86 @@
 }
 
 .guide-main-hd p {
-  margin: 4px 0 0;
+  margin: var(--sp-1) 0 0;
   font-size: var(--fs-sub);
   color: var(--fg-3);
 }
 
-.guide-review-hd {
-  font-size: var(--fs-help);
-  font-weight: 600;
-  letter-spacing: .04em;
-  color: var(--fg-3);
-  padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border-2);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.guide-review-sub {
-  font-size: var(--fs-sub);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--fg-3);
-}
-
-.guide-onboard-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
+/* Approver & BC admin tasks: a section of its own after the step card. Heading outside the card (grouped-list
+   style) marks a new chapter rather than another task of the step */
+.guide-role {
   margin-top: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  background: var(--primary-50);
-  border: 1px solid var(--primary-100);
-  border-radius: var(--radius-field);
-  color: var(--primary);
-  font-size: var(--fs-sub);
-  line-height: 1.45;
+  scroll-margin-top: var(--sp-4);
 }
 
-.guide-onboard-txt {
-  display: inline-flex;
+.guide-role-hd {
+  display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-2);
-  min-width: 0;
+  padding: 0 var(--sp-1) var(--sp-3);
 }
 
-.guide-onboard-txt svg {
-  flex-shrink: 0;
+.guide-role-hd h3 {
+  margin: 0;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* inset grouped: one card, rows split by hairlines (no card-in-card, the section has no header of its own) */
+.guide-role-card {
+  padding: 0;
+}
+
+.guide-role-card .guide-acc-list {
+  gap: 0;
+  margin-top: 0;
+}
+
+.guide-role-card .guide-acc,
+.guide-role-card .guide-acc.open {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.guide-role-card .guide-acc + .guide-acc {
+  border-top: 1px solid var(--border-2);
+}
+
+.guide-role-card .guide-acc-btn,
+.guide-role-card .guide-acc.open > .guide-acc-btn {
+  border-radius: 0;
+}
+
+.guide-role-card .guide-acc:first-child > .guide-acc-btn {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: var(--radius-card);
+}
+
+.guide-role-card .guide-acc:last-child:not(.open) > .guide-acc-btn {
+  border-bottom-left-radius: var(--radius-card);
+  border-bottom-right-radius: var(--radius-card);
+}
+
+.guide-role-card .guide-acc-btn:focus-visible {
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+/* lands from the hero link: the card edge lights up briefly so the eye finds where it scrolled to */
+.guide-role-card.flash {
+  animation: guideRoleFlash 1.6s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes guideRoleFlash {
+  0%, 45% {
+    border-color: var(--primary);
+  }
+  100% {
+    border-color: var(--border);
+  }
 }
 
 .guide-acc-list {
@@ -380,25 +824,21 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: 12px var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
   border: 0;
   border-radius: var(--radius-card);
   background: transparent;
   text-align: left;
   font-family: var(--font);
   cursor: pointer;
-  transition: background-color .15s ease, transform .12s ease;
+  transition: background-color .15s ease;
 }
 
 .guide-acc-btn:hover {
   background: var(--surface-2);
 }
 
-.guide-acc-btn:active {
-  transform: scale(.995);
-}
-
-.guide-acc.open>.guide-acc-btn {
+.guide-acc.open > .guide-acc-btn {
   border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
@@ -408,24 +848,12 @@
   border-radius: var(--radius-xs);
 }
 
-.guide-acc-ic {
-  width: var(--h-sm);
-  height: var(--h-sm);
-  border-radius: var(--radius-field);
-  background: var(--primary-50);
-  color: var(--primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .guide-acc-meta {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sp-1);
 }
 
 .guide-acc-t {
@@ -454,7 +882,7 @@
 }
 
 .guide-task-badge {
-  transition: opacity .18s ease, transform .18s ease, background-color .18s ease, color .18s ease;
+  transition: background-color .18s ease, color .18s ease;
 }
 
 .guide-chev {
@@ -464,8 +892,8 @@
   transition: transform .2s cubic-bezier(.22, 1, .36, 1);
 }
 
-.guide-acc.open>.guide-acc-btn .guide-chev,
-.guide-sub.open>.guide-sub-btn .guide-chev {
+.guide-acc.open > .guide-acc-btn .guide-chev,
+.guide-sub.open > .guide-sub-btn .guide-chev {
   transform: rotate(180deg);
 }
 
@@ -473,7 +901,7 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+  transition: grid-template-rows .28s cubic-bezier(.22, 1, .36, 1), opacity .22s ease;
 }
 
 .guide-collapse.open {
@@ -484,20 +912,195 @@
 .guide-collapse-in {
   overflow: hidden;
   min-height: 0;
-  transform: translateY(-4px);
-  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
-}
-
-.guide-collapse.open > .guide-collapse-in {
-  transform: translateY(0);
 }
 
 .guide-acc-body {
-  padding: var(--sp-4) 56px var(--sp-4) 56px;
+  padding: var(--sp-4);
   border-top: 1px solid var(--border-2);
   font-size: var(--fs-sub);
   color: var(--fg-2);
   line-height: 1.55;
+}
+
+.guide-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.guide-split.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.guide-col-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.guide-col-media {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.guide-ia-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.guide-ia-kicker {
+  font-size: var(--fs-help);
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: var(--fg-3);
+}
+
+.guide-ia-block.outcome {
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-2);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 var(--radius-field) var(--radius-field) 0;
+}
+
+.guide-ia-block.outcome .guide-ia-kicker {
+  color: var(--primary);
+}
+
+/* "Watch the video or try the interactive tutorial to unlock the next step", with the ways to do it.
+   Shared .banner.sm.flush (info); the guide only adds the wrapping layout and the done state. */
+.guide-unlock {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-1);
+  transition: background-color .3s ease, border-color .3s ease;
+}
+
+/* .banner svg tints every icon; the lock/check and the buttons keep their own colour and alignment */
+.guide-unlock-ic svg,
+.guide-unlock .btn svg {
+  margin-top: 0;
+  color: inherit;
+}
+
+.guide-unlock-msg {
+  flex: 1 1 260px;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.guide-unlock-ic {
+  display: inline-flex;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.guide-unlock-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* long tutorial names ("Start Interactive Tutorial: Item Code Summary") shorten instead of leaving the box */
+.guide-unlock-actions .btn {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.guide-unlock-actions .btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-unlock-actions .btn {
+  border-color: var(--primary-100);
+  color: var(--primary);
+}
+
+.guide-unlock-actions .btn:hover {
+  border-color: var(--primary);
+}
+
+/* once it counts: quiet, the buttons stay for a replay */
+.guide-unlock.done {
+  background: var(--surface-2);
+  border-color: var(--border-2);
+}
+
+.guide-unlock.done .guide-unlock-msg {
+  color: var(--approved-fg);
+}
+
+.guide-unlock.done .guide-unlock-actions .btn {
+  border-color: var(--border);
+  color: var(--fg-2);
+}
+
+/* the start line sits above the task's content */
+.guide-acc-body > .guide-unlock:first-child,
+.guide-acc-body > .guide-task-actions:first-child {
+  margin: 0 0 var(--sp-3);
+}
+
+/* landed on from a click on the locked Next */
+.guide-unlock.flash {
+  animation: guideUnlockFlash 1.4s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes guideUnlockFlash {
+  0%, 40% {
+    border-color: var(--primary);
+    background: var(--primary-100);
+  }
+  100% {
+    border-color: var(--primary-100);
+    background: var(--primary-50);
+  }
+}
+
+/* Next / Complete Guide until the step's tasks count: looks disabled, still clickable (it leads to the task) */
+.guide-gate-btn .gg-lock {
+  display: none;
+}
+
+.guide-gate-btn.is-locked {
+  opacity: .5;
+}
+
+.guide-gate-btn.is-locked .gg-lock {
+  display: inline-flex;
+}
+
+.guide-gate-btn.is-locked .gg-go {
+  display: none;
+}
+
+.guide-gate-btn.unlock-pop {
+  animation: guideUnlockPop .32s cubic-bezier(.22, 1, .36, 1);
+}
+
+.guide-gate-btn > span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.guide-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
 .guide-p {
@@ -519,14 +1122,14 @@
 
 .guide-ol li {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-columns: var(--pill-h) minmax(0, 1fr);
   gap: var(--sp-2);
   align-items: start;
 }
 
 .guide-num {
-  width: 22px;
-  height: 22px;
+  width: var(--pill-h);
+  height: var(--pill-h);
   border-radius: var(--radius-full);
   background: var(--primary-50);
   color: var(--primary);
@@ -535,12 +1138,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 1px;
 }
 
 .guide-li-txt {
   min-width: 0;
   line-height: 1.55;
+}
+
+.guide-li-txt .badge {
+  vertical-align: middle;
+  margin-inline: 2px;
 }
 
 .guide-bullets {
@@ -551,49 +1158,70 @@
   gap: var(--sp-1);
 }
 
+/* Reference tables inside a task: no box of their own (the task card already is one). Column labels read like
+   the OBJECTIVE / INSTRUCTIONS kickers and hairlines split the rows. Resets the app-wide pill header
+   (pages.css thead th): its own border and radius drew a second outline inside the old boxed table. */
 .guide-tbl-wrap {
   overflow-x: auto;
-  overflow-y: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
   margin: var(--sp-2) 0;
 }
 
 .guide-tbl {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--fs-sub);
 }
 
-.guide-tbl th {
-  text-align: left;
-  padding: var(--sp-2) var(--sp-3);
-  background: var(--muted);
-  color: var(--fg-3);
+.guide-tbl thead th,
+.guide-tbl thead th:first-child,
+.guide-tbl thead th:last-child {
+  height: auto;
+  padding: 0 var(--sp-5) var(--sp-2) 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
   font-size: var(--fs-help);
   font-weight: 600;
-  letter-spacing: .03em;
-  border-bottom: 1px solid var(--border);
+  letter-spacing: .04em;
+  color: var(--fg-3);
+  text-align: left;
+  white-space: nowrap;
 }
 
-.guide-tbl td {
-  padding: var(--sp-2) var(--sp-3);
-  border-top: 1px solid var(--border-2);
+.guide-tbl tbody td {
+  padding: var(--sp-2) var(--sp-5) var(--sp-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-2);
+  font-size: var(--fs-sub);
   color: var(--fg-2);
   vertical-align: middle;
 }
 
-.guide-tbl tbody tr {
-  transition: background-color .15s ease;
+.guide-tbl tbody tr:last-child td {
+  border-bottom: 0;
 }
 
-.guide-tbl tbody tr:hover {
-  background: var(--row-hover);
+.guide-tbl thead th:last-child,
+.guide-tbl tbody td:last-child {
+  padding-right: 0;
 }
 
-.guide-tbl tr:first-child td {
-  border-top: 0;
+/* the status / series column hugs its badges */
+.guide-tbl tbody td:first-child {
+  width: 1%;
+  white-space: nowrap;
 }
+
+/* a tag + its qualifier stay on one line; the two pending badges stack */
+.guide-tbl td:first-child .tag-row {
+  flex-wrap: nowrap;
+}
+
+.guide-tbl td:first-child .guide-tag-stack {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 
 .guide-sub-hd {
   margin: var(--sp-4) 0 var(--sp-2);
@@ -632,15 +1260,11 @@
   font-family: var(--font);
   cursor: pointer;
   text-align: left;
-  transition: background-color .15s ease, transform .12s ease;
+  transition: background-color .15s ease;
 }
 
 .guide-sub-btn:hover {
   background: var(--surface-2);
-}
-
-.guide-sub-btn:active {
-  transform: scale(.995);
 }
 
 .guide-sub-btn:focus-visible {
@@ -662,28 +1286,8 @@
   color: var(--fg-2);
 }
 
-.guide-callout {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  margin-top: var(--sp-3);
-  padding: var(--sp-3);
-  background: var(--warning-bg);
-  border: 1px solid var(--warning-line);
-  border-radius: var(--radius-field);
-  color: var(--warning);
-  font-size: var(--fs-sub);
-  line-height: 1.5;
-}
-
-.guide-callout svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
 .guide-vid-wrap {
-  margin-top: var(--sp-3);
-  max-width: 760px;
+  margin-top: 0;
   width: 100%;
 }
 
@@ -696,37 +1300,207 @@
   border: 1px solid var(--border);
   background: var(--navy-2);
   box-shadow: var(--shadow-sm);
-  transition: box-shadow .2s ease;
 }
 
-.guide-vid:hover {
-  box-shadow: var(--shadow);
+/* inline preview: a still frame, a play button and the length; it opens the video modal */
+.guide-vid-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  font-family: var(--font);
+  cursor: pointer;
 }
 
-.guide-vid-note {
+.guide-vid-thumb .guide-vid {
+  pointer-events: none;
+}
+
+.guide-vid-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--scrim);
+  opacity: .35;
+  transition: opacity .2s ease;
+  pointer-events: none;
+}
+
+.guide-vid-thumb:hover::after {
+  opacity: .5;
+}
+
+.guide-vid-thumb:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.guide-vid-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: calc(var(--h-xl) + var(--sp-3));
+  height: calc(var(--h-xl) + var(--sp-3));
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-1);
-  margin-top: var(--sp-2);
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  color: var(--primary);
+  box-shadow: var(--shadow-lg);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* a play triangle looks off-centre when centred by its box */
+.guide-vid-play svg {
+  margin-left: 3px;
+  fill: currentColor;
+}
+
+.guide-vid-thumb:hover .guide-vid-play {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.guide-vid-dur {
+  position: absolute;
+  right: var(--sp-2);
+  bottom: var(--sp-2);
+  z-index: 1;
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-xs);
+  background: var(--scrim);
+  color: var(--bg);
   font-size: var(--fs-help);
-  color: var(--fg-3);
-  transition: color .18s ease;
-}
-
-.guide-vid-note.done {
-  color: var(--approved-fg);
   font-weight: 600;
+  line-height: 1.5;
 }
 
+/* the video modal: only the player, centred on the shared overlay, with a close button on its corner */
+.gvm {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  animation: pop .2s ease;
+}
+
+.gvm-box {
+  position: relative;
+  width: min(1100px, 100%);
+}
+
+.gvm-vid {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 2 * var(--sp-7));
+  border-radius: var(--radius-card);
+  background: var(--navy-2);
+  box-shadow: var(--shadow-lg);
+}
+
+/* shared .icon-btn, round and lifted: it floats on the scrim at the player's corner */
+.gvm-x {
+  position: absolute;
+  top: calc(-1 * var(--sp-3));
+  right: calc(-1 * var(--sp-3));
+  border-radius: var(--radius-full);
+  color: var(--fg);
+  box-shadow: var(--shadow-lg);
+}
+
+.gvm-x:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Step footer, sticky INSIDE its card: position:sticky is bounded by the card, so the bar rides the bottom
+   of the screen while the step is in view and settles at the card's end, never over what follows the card.
+   It spans the card's full width (negative margins = the card padding). guideSyncFootStuck() sets .stuck. */
 .guide-foot {
+  position: sticky;
+  /* .content keeps 72px of bottom padding as room for the Demo view dock, and sticky insets count that
+     padding, so bottom:0 left the bar floating 72px above the screen edge. This keeps an sp-4 gap instead. */
+  bottom: calc(-72px + var(--sp-4));
+  z-index: 6;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-3);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--border-2);
+  /* sits over the card's own side and bottom border (the extra -1px), with transparent borders of its own, so
+     when stuck it can draw the card's end itself: rounded bottom corners, border, then page background */
+  margin: var(--sp-4) calc(-1 * var(--sp-5) - 1px) calc(-1 * var(--sp-4) - 1px);
+  padding: var(--sp-3) var(--sp-5);
+  border: 1px solid transparent;
+  border-top-color: var(--border-2);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--bg);
+  background-clip: padding-box;
   flex-wrap: wrap;
+}
+
+/* stuck: the bar reads as the card's end, floating an sp-4 gap above the screen edge. Its own box goes
+   transparent and two layers draw it instead: ::before paints page background over the card under the bar and
+   beside its rounded corners (the card's straight border showed there), ::after draws the rounded bar on top. */
+.guide-foot.stuck {
+  background: transparent;
+  border-color: transparent;
+}
+
+.guide-foot.stuck::before,
+.guide-foot.stuck::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* -1px border plus 2px for the card's shadow-sm, which would otherwise peek out at the sides */
+.guide-foot.stuck::before {
+  left: -3px;
+  right: -3px;
+  top: calc(100% + 1px - var(--radius-card));
+  height: calc(var(--radius-card) + var(--sp-4) + 1px);
+  background: var(--muted);
+}
+
+.guide-foot.stuck::after {
+  inset: -1px;
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--bg);
+}
+
+/* while the bar is pinned to the screen bottom, the Demo view dock rides just above it instead of covering it.
+   Scoped to the guide page (it has a .guide-foot) so the shell dock is untouched elsewhere. */
+body:has(.guide-foot.stuck) .role-dock {
+  bottom: calc(var(--guide-foot-h, 62px) + var(--sp-4) + var(--sp-3));
+}
+
+body:has(.guide-foot) .role-dock {
+  transition: bottom .24s cubic-bezier(.22, 1, .36, 1);
+}
+
+.guide-foot-prog {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-right: auto;
+  font-size: var(--fs-sub);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.guide-foot-prog b {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.guide-back-short {
+  display: none;
 }
 
 .guide-foot-right {
@@ -736,31 +1510,14 @@
   margin-left: auto;
 }
 
-.guide-foot-hint {
-  font-size: var(--fs-help);
-  color: var(--fg-3);
-}
-
-.guide-foot .btn {
-  transition: background-color .18s ease, border-color .18s ease, opacity .18s ease, transform .12s ease;
-}
-
-.guide-foot .btn:active:not(:disabled) {
-  transform: scale(.985);
-}
-
-.guide-foot .btn:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .guide-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .guide-acc-body {
-    padding: var(--sp-3) var(--sp-4) var(--sp-4) 56px;
+  .guide-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
   }
 }
 
@@ -773,21 +1530,34 @@
     flex-wrap: wrap;
   }
 
+  .guide-unlock-actions {
+    width: 100%;
+  }
+
+  .guide-unlock-actions .btn {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  /* own line under the hero text (it squeezed the text into a narrow column). Text starts at icon + gap; the
+     button's own sp-3 padding cancels that gap, so the label lines up with the text */
+  .guide-hero-actions {
+    flex-basis: 100%;
+    padding-left: var(--h-md);
+    margin-top: calc(-1 * var(--sp-2));
+  }
   .guide-steps {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-2);
   }
 
   .guide-main-hd {
-    position: static;
-    margin: 0;
-    padding: 0 0 var(--sp-3);
     flex-direction: column;
     align-items: stretch;
   }
 
-  .guide-main-hd .btn {
-    align-self: flex-start;
+  .guide-main-hd-actions {
+    justify-content: space-between;
   }
 
   .guide-acc-btn {
@@ -807,23 +1577,35 @@
     padding: 0 var(--sp-3) var(--sp-3);
   }
 
-  .guide-vid-wrap {
-    max-width: 100%;
+  /* sticky bar stays two short lines on a phone: progress, then Back + Next side by side */
+  .guide-foot {
+    margin: var(--sp-4) calc(-1 * var(--sp-3) - 1px) calc(-1 * var(--sp-3) - 1px);
+    padding: var(--sp-2) var(--sp-3);
+    row-gap: var(--sp-2);
   }
 
-  .guide-foot {
-    flex-direction: column;
-    align-items: stretch;
+  .guide-foot-prog {
+    order: -1;
+    flex-basis: 100%;
+    justify-content: center;
+    margin-right: 0;
+  }
+
+  /* Back shrinks to its word so Back + Next share one line; the step name stays in its label and title */
+  .guide-back-full {
+    display: none;
+  }
+
+  .guide-back-short {
+    display: inline;
   }
 
   .guide-foot-right {
-    flex-direction: column;
-    align-items: stretch;
-    margin-left: 0;
+    flex: 1;
   }
 
-  .guide-foot-hint {
-    text-align: center;
+  .guide-foot-right .btn {
+    width: 100%;
   }
 
   .guide-foot .btn {
@@ -832,25 +1614,43 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body:has(.guide-foot) .role-dock,
+  .guide-unlock {
+    transition: none;
+  }
+
+  .guide-unlock.flash,
+  .guide-gate-btn.unlock-pop,
+  .gvm {
+    animation: none;
+  }
+
+  .guide-vid-play,
+  .guide-vid-thumb::after {
+    transition: none;
+  }
+
   .guide-panel-in,
-  .guide-step-btn.unlock-pop {
+  .guide-enter .guide-hero,
+  .guide-enter .guide-step-btn,
+  .guide-enter .guide-main,
+  .guide-enter .guide-role,
+  .guide-enter .guide-acc,
+  .guide-role-card.flash,
+  .guide-ret-bar,
+  .guide-tour-pop,
+  .gtv-pill-bg,
+  .gtv-r1.hit {
     animation: none;
   }
 
   .guide-step-btn,
   .guide-step-num,
-  .guide-prog-pill,
-  .guide-prog-fill,
   .guide-acc-btn,
   .guide-sub-btn,
-  .guide-task-badge,
   .guide-chev,
   .guide-collapse,
-  .guide-collapse-in,
-  .guide-sub,
-  .guide-tbl tbody tr,
-  .guide-vid,
-  .guide-foot .btn {
+  .guide-sub {
     transition: none;
   }
 }

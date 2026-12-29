@@ -6,20 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ESCO Micro — Item Code System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css?v=20261211a">
-  <link rel="stylesheet" href="css/layout.css?v=20261202i">
-  <link rel="stylesheet" href="css/components.css?v=20261208b">
-  <link rel="stylesheet" href="css/pages.css?v=20261218a">
-  <link rel="stylesheet" href="css/admin.css?v=20261203i">
-  <link rel="stylesheet" href="css/modal.css?v=20261211a">
-  <link rel="stylesheet" href="css/bc-modal.css?v=20261202f">
-  <link rel="stylesheet" href="css/bc-integration.css?v=20261202f">
-  <link rel="stylesheet" href="css/bc-code-panel.css?v=20261211a">
-  <link rel="stylesheet" href="css/phase3-bc.css?v=20261221b">
-  <link rel="stylesheet" href="css/guide.css?v=20261221a">
-  <link rel="stylesheet" href="css/dashboard.css?v=20261222a">
+  <link rel="stylesheet" href="css/tokens.css?v=20261229a">
+  <link rel="stylesheet" href="css/layout.css?v=20261229a">
+  <link rel="stylesheet" href="css/components.css?v=20261229a">
+  <link rel="stylesheet" href="css/pages.css?v=20261229a">
+  <link rel="stylesheet" href="css/admin.css?v=20261229a">
+  <link rel="stylesheet" href="css/modal.css?v=20261229a">
+  <link rel="stylesheet" href="css/bc-modal.css?v=20261229a">
+  <link rel="stylesheet" href="css/bc-integration.css?v=20261229a">
+  <link rel="stylesheet" href="css/bc-code-panel.css?v=20261229a">
+  <link rel="stylesheet" href="css/phase3-bc.css?v=20261229a">
+  <link rel="stylesheet" href="css/guide.css?v=20261229b">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261229a">
 </head>
 
 <body>
@@ -53,10 +53,12 @@
         <div class="sf-sub">ESCO Micro · Item Code System</div>
       </div>
     </aside>
+    <aside class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications"></aside>
     <div class="main">
       <header class="topbar">
         <h1 id="pageTitle">Dashboard</h1>
         <div class="topbar-right">
+          <div id="tbDashActions" class="dash-topbar-actions" style="display:none"></div>
           <button type="button" class="btn btn-primary" id="tbRegister" style="display:none"
             onclick="if(typeof p3SumStartSelect==='function')p3SumStartSelect()"><span id="tbRegIco"></span>
             Select to register</button>
@@ -74,12 +76,12 @@
     <div class="rd-panel">
       <span class="rd-label">View as</span>
       <div class="rd-seg" id="roleSwitch">
-        <button data-role="requestor" class="active" onclick="setRole('requestor')">Requestor</button>
-        <button data-role="approver" onclick="setRole('approver')">Approver</button>
-        <button data-role="admin" onclick="setRole('admin')">BC Admin</button>
-        <button data-role="superadmin" onclick="setRole('superadmin')">System Admin</button>
-        <button data-role="editor" onclick="setRole('editor')">Editor</button>
-        <button data-role="entity" onclick="setRole('entity')">Entity Admin</button>
+        <button type="button" data-role="requestor" class="active" onclick="setRole('requestor')">Requestor</button>
+        <button type="button" data-role="approver" onclick="setRole('approver')">Approver</button>
+        <button type="button" data-role="admin" onclick="setRole('admin')">BC Admin</button>
+        <button type="button" data-role="superadmin" onclick="setRole('superadmin')">System Admin</button>
+        <button type="button" data-role="editor" onclick="setRole('editor')">Editor</button>
+        <button type="button" data-role="entity" onclick="setRole('entity')">Entity Admin</button>
       </div>
       <button type="button" class="rd-hide" id="rdHide" onclick="toggleDock()" title="Hide"
         aria-label="Hide demo view"></button>
@@ -95,34 +97,34 @@
 
   <!-- Plain (non-module) scripts: every function stays global so inline onclick handlers keep working.
      Load order matters only for main.js, which boots the app. -->
-  <script src="js/utils.js?v=20261202f"></script>
-  <script src="js/icons.js?v=20261217a"></script>
-  <script src="js/nav.js?v=20261215j"></script>
-  <script src="js/notifications.js?v=20261202f"></script>
-  <script src="js/data.js?v=20261215a"></script>
-  <script src="js/router.js?v=20261217a"></script>
-  <script src="js/dashboard.js?v=20261202f"></script>
-  <script src="js/guide.js?v=20261221a"></script>
-  <script src="js/request-new.js?v=20261215a"></script>
-  <script src="js/item-detail.js?v=20261215a"></script>
-  <script src="js/filter-bar.js?v=20261218a"></script>
-  <script src="js/timeline.js?v=20261208b"></script>
-  <script src="js/approval.js?v=20261211a"></script>
-  <script src="js/request-detail.js?v=20261211a"></script>
-  <script src="js/requests-my.js?v=20261211a"></script>
-  <script src="js/queue.js?v=20261211a"></script>
-  <script src="js/bc-precheck.js?v=20261211a"></script>
-  <script src="js/bc-integration.js?v=20261211a"></script>
-  <script src="js/bc-code-panel.js?v=20261209h"></script>
-  <script src="js/phase3-bc.js?v=20261221a"></script>
-  <script src="js/phase3-v5.js?v=20261218h"></script>
-  <script src="js/phase3-fields-link.js?v=20261214a"></script>
-  <script src="js/archive.js?v=20261211a"></script>
-  <script src="js/categories.js?v=20261211a"></script>
-  <script src="js/series.js?v=20261215a"></script>
-  <script src="js/users.js?v=20261211a"></script>
-  <script src="js/email.js?v=20261211a"></script>
-  <script src="js/modal.js?v=20261216c"></script>
+  <script src="js/utils.js?v=20261229a"></script>
+  <script src="js/icons.js?v=20261229a"></script>
+  <script src="js/nav.js?v=20261229a"></script>
+  <script src="js/notifications.js?v=20261229a"></script>
+  <script src="js/data.js?v=20261229a"></script>
+  <script src="js/router.js?v=20261229a"></script>
+  <script src="js/dashboard.js?v=20261229a"></script>
+  <script src="js/guide.js?v=20261229d"></script>
+  <script src="js/request-new.js?v=20261229a"></script>
+  <script src="js/item-detail.js?v=20261229a"></script>
+  <script src="js/filter-bar.js?v=20261229a"></script>
+  <script src="js/timeline.js?v=20261229a"></script>
+  <script src="js/approval.js?v=20261229a"></script>
+  <script src="js/request-detail.js?v=20261229a"></script>
+  <script src="js/requests-my.js?v=20261229a"></script>
+  <script src="js/queue.js?v=20261229a"></script>
+  <script src="js/bc-precheck.js?v=20261229a"></script>
+  <script src="js/bc-integration.js?v=20261229a"></script>
+  <script src="js/bc-code-panel.js?v=20261229a"></script>
+  <script src="js/phase3-bc.js?v=20261229a"></script>
+  <script src="js/phase3-v5.js?v=20261229a"></script>
+  <script src="js/phase3-fields-link.js?v=20261229a"></script>
+  <script src="js/archive.js?v=20261229a"></script>
+  <script src="js/categories.js?v=20261229a"></script>
+  <script src="js/series.js?v=20261229a"></script>
+  <script src="js/users.js?v=20261229a"></script>
+  <script src="js/email.js?v=20261229a"></script>
+  <script src="js/modal.js?v=20261229a"></script>
   <script src="js/select.js?v=20261202f"></script>
   <script src="js/main.js?v=20261202f"></script>
 </body>

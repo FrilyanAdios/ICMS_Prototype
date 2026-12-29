@@ -102,7 +102,7 @@ const FORM_FIELDS = {
     {
       sec: 'Identification', fields: [
         { k: 'SKU category code', t: 'cat', req: true },
-        { k: 'SKU description 1', t: 'text', req: true, max: 100, ph: 'Max 100 characters', desc: 'Primary item description — include material, size and grade.' },
+        { k: 'SKU description 1', t: 'text', req: true, max: 100, ph: 'Max 100 characters', desc: 'Primary item description. Include material, size and grade.' },
         { k: 'Description 2', t: 'text', max: 50, ph: 'Max 50 characters' },
         { k: 'Item status', t: 'sel', req: true, opts: ITEM_STATUS }
       ]
@@ -716,7 +716,7 @@ let CATEGORIES = [
   { code: '202', name: 'CCFIB (PHARMA)', desc: 'AIRSHOWER PASSBOX MODULAR AIRLOCK SWAB BOOTH BIOPASS HARD CAPSULE SOFT CAPSULE', label: 'CCFIB (PHARMA)', series: 's2', entity: 'Esco Bintan Indonesia' },
   { code: '203', name: 'VENTILATION CONTAINMENT (VBE)', desc: 'VBE', label: 'VBE', series: 's2', entity: 'Esco Bintan Indonesia' },
   { code: '206', name: 'ISOLATION CONTAINMENT (ISOLATOR)', desc: '', label: 'ISOLATION CONTAINMENT (ISOLATOR)', series: 's2', entity: 'Esco Bintan Indonesia' },
-  { code: '207', name: 'IVF MEDICAL INSTRUMENT & SYSTEM (MAW, MIRI, EVIDENCE)', desc: 'MAW / MIRI / MLF / MIRI - BSC / EVIDENCE', label: 'MAW / MIRI / MLF / MIRI - BSC / EVIDENCE', series: 's2', entity: 'Esco Micro', note: 'EMT/EM only — confirm regulatory class with QA before use.' },
+  { code: '207', name: 'IVF MEDICAL INSTRUMENT & SYSTEM (MAW, MIRI, EVIDENCE)', desc: 'MAW / MIRI / MLF / MIRI - BSC / EVIDENCE', label: 'MAW / MIRI / MLF / MIRI - BSC / EVIDENCE', series: 's2', entity: 'Esco Micro', note: 'EMT/EM only. Confirm regulatory class with QA before use.' },
   { code: '213', name: 'COLD STORAGE (LAB REF / FREEZER, ULT FREEZER, LN TANK)', desc: '', label: 'COLD STORAGE (LAB REF / FREEZER, ULT FREEZER, LN TANK)', series: 's2', entity: 'Esco Micro' },
   { code: '217', name: 'INCUBATION (CO2 INCUBATOR)', desc: '', label: 'INCUBATION (CO2 INCUBATOR)', series: 's2', entity: 'Esco Micro' },
   { code: '219', name: 'AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)', desc: 'BIOBOOTH GARMENT STORAGE STRADDLE UNITS DOWNFLOW BOOTH CEILING LAMINAR FLOW LAMINAR FLOW TROLLEY LF STORAGE CABINET SPUTUM BOOTH FLOWHOOD EVIDENCE CABINET AIRSTREAM PURE FFU, LAMINAR FLOW EXTRACTION HOOD CYTOCULTURE', label: 'AIRFLOW CONTAINMENT (A/FLOW CONTAINMENT)', series: 's2', entity: 'Esco Bintan Indonesia' }
@@ -731,7 +731,7 @@ const MY_REQUESTS = [
       { type: 'Raw materials', title: 'WORKTOP, EPOXY, BLACK 4-SIDE', cat: '—', code: '10000070-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '260', 'Base unit of measure': 'PCS', 'Vendor no.': 'VE00019', 'Vendor name (Slimstock)': 'Erp Hychem', 'Lead time (weeks)': '4', 'Inventory posting group': 'Trading' } },
       { type: 'Raw materials', title: 'HEPA FILTER H14 610×610MM', cat: '—', code: '11000034-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '180', 'Base unit of measure': 'PCS', 'Vendor no.': 'VE00071', 'Vendor name (Slimstock)': 'Cleanair', 'Lead time (weeks)': '5' } }
     ],
-    activity: [{ t: 'Create in BC', m: '27 May · Antonitte', s: '2 item records created in Business Central' }, { t: 'Item line edited', m: '26 May · Chua Wira Dirgantara', s: 'Edited “BRACKET MOUNT SS304” · 2 fields changed', changes: [{ f: 'Description 2', from: 'SS304 BRKT', to: 'SS304 BRACKET MNT' }, { f: 'Unit of measure', from: 'PCS', to: 'SET' }] }, { t: 'Email Sent', m: '27 May · System', s: 'Sent to Item Code Manager — Create in BC' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Editor — item line ready to edit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — item code generated' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Antonitte — daily 1-series review' }, { t: 'Item code generated', m: '26 May · System', s: 'Auto-approved (1-series) — codes generated on submit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor — submission received' }, { t: 'Submitted', m: '26 May · Hussein M.' }]
+    activity: [{ t: 'Create in BC', m: '27 May · Antonitte', s: '2 item records created in Business Central' }, { t: 'Item line edited', m: '26 May · Chua Wira Dirgantara', s: 'Edited “BRACKET MOUNT SS304” · 2 fields changed', changes: [{ f: 'Description 2', from: 'SS304 BRKT', to: 'SS304 BRACKET MNT' }, { f: 'Unit of measure', from: 'PCS', to: 'SET' }] }, { t: 'Email Sent', m: '27 May · System', s: 'Sent to Item Code Manager: Create in BC' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Editor: item line ready to edit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor: item code generated' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to Antonitte: daily 1-series review' }, { t: 'Item code generated', m: '26 May · System', s: 'Auto-approved (1-series). Codes generated on submit' }, { t: 'Email Sent', m: '26 May · System', s: 'Sent to requestor: submission received' }, { t: 'Submitted', m: '26 May · Hussein M.' }]
   },
   {
     no: 'REQ-2026-038', site: 'bintan', sellable: true, due: '—', types: ['Raw materials'], items: 2, status: 'generated', submitted: '20 May 2026', requested: '20 May 2026', approved: '20 May 2026', issued: '—',
@@ -741,12 +741,12 @@ const MY_REQUESTS = [
       { type: 'Raw materials', title: 'ALUMINIUM PROFILE 40×40', cat: '—', code: '10000045-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '42', 'Base unit of measure': 'METER', 'Vendor no.': 'VE00088', 'Vendor name (Slimstock)': 'Metalix', 'Lead time (weeks)': '3' } },
       { type: 'Raw materials', title: 'POWER SUPPLY 24V 5A', cat: '—', code: '10000046-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '88', 'Base unit of measure': 'PCS', 'Vendor no.': 'VE00033', 'Vendor name (Slimstock)': 'Elektra', 'Lead time (weeks)': '6' } }
     ],
-    activity: [{ t: 'Item code generated', m: '20 May · System', s: 'Auto-approved (1-series) — codes generated on submit, pending BC issuance' }, { t: 'Submitted', m: '20 May · Hussein M.' }]
+    activity: [{ t: 'Item code generated', m: '20 May · System', s: 'Auto-approved (1-series). Codes generated on submit, pending BC issuance' }, { t: 'Submitted', m: '20 May · Hussein M.' }]
   },
   {
     no: 'REQ-2026-041', site: 'bintan', due: '28 May 2026', types: ['Finished goods'], items: 1, status: 'pendingfinal', submitted: '24 May 2026', requested: '24 May 2026', approved: '25 May 2026', issued: '—',
     header: { ref: 'PRJ-CR-204', remarks: 'New BSC variant for project CR-204.' },
-    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager — Bintan', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'cur' }],
+    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager, Bintan', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'cur' }],
     lines: [
       { type: 'Finished goods', title: 'BSC CONTROL PANEL V5', cat: '201', code: '—', vals: { 'Item status': 'BASED ON PROJECT', 'Standard cost (SGD)': '1250', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW', 'Product category': 'BSC', 'Storage temperature': 'Ambient' } }
     ],
@@ -755,18 +755,18 @@ const MY_REQUESTS = [
   {
     no: 'REQ-2026-044', site: 'emt', due: '05 Jun 2026', types: ['Finished goods'], items: 2, status: 'pending', submitted: '01 Jun 2026', requested: '01 Jun 2026', approved: '—', issued: '—',
     header: { ref: 'EMS-70450', remarks: '' },
-    hierarchy: [{ name: 'Gintautas Jonaitis', role: 'Plant Manager — EMT', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
+    hierarchy: [{ name: 'Gintautas Jonaitis', role: 'Plant Manager, EMT', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
     lines: [
       { type: 'Finished goods', title: 'LAB FUME HOOD 1.2M', cat: '209', code: '—', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '2000', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } },
       { type: 'Finished goods', title: 'LAB INCUBATOR 170L', cat: '210', code: '—', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '1900', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } }
     ],
-    activity: [{ t: 'Submitted', m: '01 Jun · Hussein M.', s: 'Awaiting Plant Manager approval — EMT' }]
+    activity: [{ t: 'Submitted', m: '01 Jun · Hussein M.', s: 'Awaiting Plant Manager approval, EMT' }]
   },
   {
     no: 'REQ-2026-029', site: 'bintan', due: '18 May 2026', types: ['Finished goods'], items: 2, status: 'revision', submitted: '14 May 2026', requested: '14 May 2026', approved: '—', issued: '—',
     reason: 'SKU description for line 2 is incomplete. Please add the exact dimension and grade, then resubmit.',
     header: { ref: 'EMS-69500', remarks: 'BSC project parts.' },
-    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager — Bintan', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
+    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager, Bintan', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
     lines: [
       { type: 'Finished goods', title: 'BSC SIDE PANEL 1.2M', cat: '201', code: '—', vals: { 'Item status': 'BASED ON REQUEST', 'Standard cost (SGD)': '310', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW', 'Product category': 'BSC' } },
       { type: 'Finished goods', title: 'LAB FUME HOOD (INCOMPLETE)', cat: '209', code: '—', vals: { 'Item status': 'BASED ON REQUEST', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } }
@@ -775,7 +775,7 @@ const MY_REQUESTS = [
   },
   {
     no: 'REQ-2026-052', site: 'tc', sellable: false, due: '—', types: ['Raw materials'], items: 1, status: 'draft', submitted: '—', requested: '21 May 2026', approved: '—', issued: '—',
-    header: { ref: '', remarks: 'Draft — still gathering vendor info.' },
+    header: { ref: '', remarks: 'Draft. Still gathering vendor info.' },
     hierarchy: [],
     lines: [
       { type: 'Raw materials', title: 'SILICONE TUBING 8MM', cat: '—', code: '—', vals: { 'Item status': 'ACTIVE', 'Base unit of measure': 'METER' } }
@@ -789,18 +789,18 @@ const QUEUE = [
   {
     no: 'REQ-2026-050', site: 'bintan', requestor: 'Rina Tanggara', email: 'rina.t@escolifesciences.com', due: '06 Jun 2026', entity: 'Esco Bintan Indonesia', types: ['Finished goods'], submitted: '02 Jun 2026', requested: '02 Jun 2026', stage: 'approve', status: 'pending',
     header: { ref: 'EMS-70620', remarks: 'New BSC variant for the Bintan line.' },
-    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager — Bintan', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
+    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager, Bintan', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
     lines: [
       { type: 'Finished goods', title: 'BSC CABINET 1.2M CLASS II', cat: '201', temp: '201*', code: '—', vals: { 'Item status': 'BASED ON PROJECT', 'Standard cost (SGD)': '4200', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW', 'Product category': 'BSC', 'Storage temperature': 'Ambient' } },
       { type: 'Finished goods', title: 'DUCTLESS FUME HOOD 0.9M', cat: '204', temp: '204*', code: '—', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '2600', 'Base unit of measure': 'PCS', 'Product family': 'CONTAINMENT' } },
       { type: 'Finished goods', title: 'LAB INCUBATOR 170L', cat: '210', temp: '210*', code: '—', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '1900', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } }
     ],
-    activity: [{ t: 'Submitted', m: '02 Jun · Rina T.', s: 'Awaiting Plant Manager approval — Bintan' }]
+    activity: [{ t: 'Submitted', m: '02 Jun · Rina T.', s: 'Awaiting Plant Manager approval, Bintan' }]
   },
   {
     no: 'REQ-2026-049', site: 'bintan', requestor: 'Budi Prakoso', email: 'budi.p@escolifesciences.com', due: '07 Jun 2026', entity: 'Esco Bintan Indonesia', types: ['Finished goods'], submitted: '01 Jun 2026', requested: '01 Jun 2026', stage: 'approve', status: 'pendingfinal',
     header: { ref: 'EMS-70588', remarks: '' },
-    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager — Bintan', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'cur' }],
+    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager, Bintan', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'cur' }],
     lines: [
       { type: 'Finished goods', title: 'BSC CONTROL PANEL V6', cat: '201', temp: '201*', code: '—', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '1300', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW', 'Product category': 'BSC' } }
     ],
@@ -808,7 +808,7 @@ const QUEUE = [
   },
   {
     no: 'REQ-2026-057', site: 'bintan', requestor: 'Wisnu Aditya Samiadji', email: 'wisnu.samiadji@escolifesciences.com', due: '—', entity: 'Esco Bintan Indonesia', types: ['Raw materials'], submitted: '02 Jul 2026', requested: '02 Jul 2026', stage: 'issue', status: 'generated', bulk: true, shot: true,
-    header: { ref: 'BULK-RM-07', remarks: 'Bulk reservation of 6 raw-material codes — offline approval attached. Editor to fill details.' },
+    header: { ref: 'BULK-RM-07', remarks: 'Bulk reservation of 6 raw-material codes. Offline approval attached. Editor to fill details.' },
     hierarchy: [],
     lines: [
       { type: 'Raw materials', title: 'STAINLESS SHEET SS304 1.2MM', cat: '—', code: '1000000061-A0', booked: true, filled: true, vals: { 'Base unit of measure': 'SHT', 'Vendor code': 'VND-2201' } },
@@ -818,11 +818,11 @@ const QUEUE = [
       { type: 'Raw materials', title: '(pending details)', cat: '—', code: '1000000065-A0', booked: true, filled: false, vals: {} },
       { type: 'Raw materials', title: '(pending details)', cat: '—', code: '1000000066-A0', booked: true, filled: false, vals: {} }
     ],
-    activity: [{ t: 'Item details filled', m: '02 Jul · Chua Wira Dirgantara', s: 'Filled details for reserved code 1000000062-A0 — “ALUMINIUM PROFILE 40X40”' }, { t: 'Item details filled', m: '02 Jul · Chua Wira Dirgantara', s: 'Filled details for reserved code 1000000061-A0 — “STAINLESS SHEET SS304 1.2MM”' }, { t: 'Item code generated', m: '02 Jul · System', s: '6 codes reserved (bulk) — pending Editor details' }, { t: 'Email Sent', m: '02 Jul · System', s: 'Sent to Editor — reserved codes ready to fill' }, { t: 'Email Sent', m: '02 Jul · System', s: 'Sent to requestor — bulk codes reserved' }, { t: 'Submitted', m: '02 Jul · Wisnu A.', s: 'Bulk request — offline approval screenshot attached' }]
+    activity: [{ t: 'Item details filled', m: '02 Jul · Chua Wira Dirgantara', s: 'Filled details for reserved code 1000000062-A0: “ALUMINIUM PROFILE 40X40”' }, { t: 'Item details filled', m: '02 Jul · Chua Wira Dirgantara', s: 'Filled details for reserved code 1000000061-A0: “STAINLESS SHEET SS304 1.2MM”' }, { t: 'Item code generated', m: '02 Jul · System', s: '6 codes reserved (bulk). Pending Editor details' }, { t: 'Email Sent', m: '02 Jul · System', s: 'Sent to Editor: reserved codes ready to fill' }, { t: 'Email Sent', m: '02 Jul · System', s: 'Sent to requestor: bulk codes reserved' }, { t: 'Submitted', m: '02 Jul · Wisnu A.', s: 'Bulk request. Offline approval screenshot attached' }]
   },
   {
     no: 'REQ-2026-058', site: 'bintan', requestor: 'Wisnu Aditya Samiadji', email: 'wisnu.samiadji@escolifesciences.com', due: '—', entity: 'Esco Bintan Indonesia', types: ['Raw materials'], submitted: '03 Jul 2026', requested: '03 Jul 2026', stage: 'issue', status: 'generated', bulk: true, shot: true,
-    header: { ref: 'BULK-RM-08', remarks: 'Bulk reservation of 12 raw-material codes — offline approval attached. All codes still need Editor details.' },
+    header: { ref: 'BULK-RM-08', remarks: 'Bulk reservation of 12 raw-material codes. Offline approval attached. All codes still need Editor details.' },
     hierarchy: [],
     lines: [
       { type: 'Raw materials', title: '(pending details)', cat: '—', code: '1000000067-A0', booked: true, filled: false, vals: {} },
@@ -838,23 +838,23 @@ const QUEUE = [
       { type: 'Raw materials', title: '(pending details)', cat: '—', code: '1000000077-A0', booked: true, filled: false, vals: {} },
       { type: 'Raw materials', title: '(pending details)', cat: '—', code: '1000000078-A0', booked: true, filled: false, vals: {} }
     ],
-    activity: [{ t: 'Item code generated', m: '03 Jul · System', s: '12 codes reserved (bulk) — all pending Editor details' }, { t: 'Approved by Bulk Request PIC', m: '03 Jul · Antonitte', s: 'Re-validated offline approval — codes reserved' }, { t: 'Email Sent', m: '03 Jul · System', s: 'Sent to Editor — 12 reserved codes ready to fill' }, { t: 'Submitted', m: '03 Jul · Wisnu A.', s: 'Bulk request — offline approval screenshot attached' }]
+    activity: [{ t: 'Item code generated', m: '03 Jul · System', s: '12 codes reserved (bulk). All pending Editor details' }, { t: 'Approved by Bulk Request PIC', m: '03 Jul · Antonitte', s: 'Re-validated offline approval. Codes reserved' }, { t: 'Email Sent', m: '03 Jul · System', s: 'Sent to Editor: 12 reserved codes ready to fill' }, { t: 'Submitted', m: '03 Jul · Wisnu A.', s: 'Bulk request. Offline approval screenshot attached' }]
   },
   {
     no: 'REQ-2026-055', site: 'emt', requestor: 'Sari Lestari', email: 'sari.l@escolifesciences.com', due: '09 Jun 2026', entity: 'Esco Micro', types: ['Finished goods'], submitted: '03 Jun 2026', requested: '03 Jun 2026', stage: 'issue', status: 'generated',
-    header: { ref: 'PRJ-CR-310', remarks: '4 finished-good parts of project CR-310 — codes generated, pending BC issuance.' },
-    hierarchy: [{ name: 'Gintautas Jonaitis', role: 'Plant Manager — EMT', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'done' }],
+    header: { ref: 'PRJ-CR-310', remarks: '4 finished-good parts of project CR-310. Codes generated, pending BC issuance.' },
+    hierarchy: [{ name: 'Gintautas Jonaitis', role: 'Plant Manager, EMT', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'done' }],
     lines: [
       { type: 'Finished goods', title: 'BSC CONTROL PANEL V5', cat: '201', temp: '201*', code: '2010000045', vals: { 'Item status': 'BASED ON PROJECT', 'Standard cost (SGD)': '1250', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW', 'Product category': 'BSC' } },
       { type: 'Finished goods', title: 'DUCTLESS FUME HOOD 1.2M', cat: '204', temp: '204*', code: '2040000031', vals: { 'Item status': 'BASED ON PROJECT', 'Standard cost (SGD)': '2900', 'Base unit of measure': 'PCS', 'Product family': 'CONTAINMENT' } },
       { type: 'Finished goods', title: 'LAB FUME HOOD 1.5M', cat: '209', temp: '209*', code: '2090000012', vals: { 'Item status': 'BASED ON PROJECT', 'Standard cost (SGD)': '2100', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } },
       { type: 'Finished goods', title: 'LAB INCUBATOR 240L', cat: '210', temp: '210*', code: '2100000019', vals: { 'Item status': 'BASED ON PROJECT', 'Standard cost (SGD)': '2300', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } }
     ],
-    activity: [{ t: 'Item line edited', m: '06 Jun · Chua Wira Dirgantara', s: 'Edited “LAMINAR FLOW PANEL” · 2 fields changed', changes: [{ f: 'Description 2', from: 'LF PANEL', to: 'LAMINAR FLOW PNL' }, { f: 'Vendor code', from: '—', to: 'VND-4471' }] }, { t: 'Item line edited', m: '06 Jun · Chua Wira Dirgantara', s: 'Edited “HEPA FILTER H14” · 1 field changed', changes: [{ f: 'Unit of measure', from: 'PCS', to: 'UNIT' }] }, { t: 'Item code generated', m: '05 Jun · System', s: '4 codes auto-generated — ready to issue in BC' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to Editor — item lines ready to edit' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to requestor — item codes generated' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to Item Code Manager — EMT' }, { t: 'Approved by final approver', m: '05 Jun · Antonitte' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to admin — final approval done' }, { t: 'Email Sent', m: '04 Jun · System', s: 'Sent to Antonitte — awaiting final approval' }, { t: 'Approved by Plant Manager', m: '04 Jun · Gintautas Jonaitis' }, { t: 'Email Sent', m: '03 Jun · System', s: 'Sent to Plant Manager — EMT' }, { t: 'Email Sent', m: '03 Jun · System', s: 'Sent to requestor — submission received' }, { t: 'Submitted', m: '03 Jun · Sari L.' }]
+    activity: [{ t: 'Item line edited', m: '06 Jun · Chua Wira Dirgantara', s: 'Edited “LAMINAR FLOW PANEL” · 2 fields changed', changes: [{ f: 'Description 2', from: 'LF PANEL', to: 'LAMINAR FLOW PNL' }, { f: 'Vendor code', from: '—', to: 'VND-4471' }] }, { t: 'Item line edited', m: '06 Jun · Chua Wira Dirgantara', s: 'Edited “HEPA FILTER H14” · 1 field changed', changes: [{ f: 'Unit of measure', from: 'PCS', to: 'UNIT' }] }, { t: 'Item code generated', m: '05 Jun · System', s: '4 codes auto-generated. Ready to issue in BC' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to Editor: item lines ready to edit' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to requestor: item codes generated' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to Item Code Manager, EMT' }, { t: 'Approved by final approver', m: '05 Jun · Antonitte' }, { t: 'Email Sent', m: '05 Jun · System', s: 'Sent to admin: final approval done' }, { t: 'Email Sent', m: '04 Jun · System', s: 'Sent to Antonitte: awaiting final approval' }, { t: 'Approved by Plant Manager', m: '04 Jun · Gintautas Jonaitis' }, { t: 'Email Sent', m: '03 Jun · System', s: 'Sent to Plant Manager, EMT' }, { t: 'Email Sent', m: '03 Jun · System', s: 'Sent to requestor: submission received' }, { t: 'Submitted', m: '03 Jun · Sari L.' }]
   },
   {
     no: 'REQ-2026-038', site: 'bintan', requestor: 'Hussein Maulana', email: 'husein.maulana@escolifesciences.com', due: '—', entity: 'Esco Bintan Indonesia', types: ['Raw materials'], submitted: '20 May 2026', requested: '20 May 2026', stage: 'issue', status: 'bc_partial',
-    header: { ref: 'EMS-70011', remarks: '1-series — auto-approved, codes generated on submit.' },
+    header: { ref: 'EMS-70011', remarks: '1-series. Auto-approved, codes generated on submit.' },
     hierarchy: [{ name: 'Auto-approved (1-series)', role: 'No approval workflow', state: 'done' }],
     lines: [
       /* Fully filled — this request is the "no empty fields" example for the BC pre-flight check. */
@@ -877,29 +877,29 @@ const QUEUE = [
         { time: '16 Sep 2026, 14:57', result: 'Started', detail: 'Sent 2 items to Business Central', actor: 'System' }
       ]
     },
-    activity: [{ t: 'BC integration partially completed', tone: 'error', m: '16 Sep 2026, 14:58 · Muhammad Fadhil Hidayatullah', s: '1 item created successfully; 1 item requires manual creation in Business Central.' }, { t: 'Item code generated', m: '20 May · System', s: 'Auto-approved (1-series) — codes 10000045-A0, 10000046-A0 generated on submit' }, { t: 'Submitted', m: '20 May · Hussein M.' }]
+    activity: [{ t: 'BC integration partially completed', tone: 'error', m: '16 Sep 2026, 14:58 · Muhammad Fadhil Hidayatullah', s: '1 item created successfully; 1 item requires manual creation in Business Central.' }, { t: 'Item code generated', m: '20 May · System', s: 'Auto-approved (1-series). Codes 10000045-A0, 10000046-A0 generated on submit' }, { t: 'Submitted', m: '20 May · Hussein M.' }]
   },
   /* Already archived by Antonitte — seeded so the Archive page has content on first open. */
   {
     no: 'REQ-2026-031', site: 'emt', requestor: 'Dani Saputra', email: 'dani.s@escolifesciences.com', due: '22 Apr 2026', entity: 'Esco Micro', types: ['Finished goods'], submitted: '14 Apr 2026', requested: '14 Apr 2026', stage: 'issue', status: 'issued',
     archived: true, archivedAt: '12 Aug 2026', archivedBy: 'Antonitte',
-    header: { ref: 'PRJ-CR-244', remarks: 'Closed project CR-244 — codes live in BC since April.' },
-    hierarchy: [{ name: 'Gintautas Jonaitis', role: 'Plant Manager — EMT', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'done' }],
+    header: { ref: 'PRJ-CR-244', remarks: 'Closed project CR-244. Codes live in BC since April.' },
+    hierarchy: [{ name: 'Gintautas Jonaitis', role: 'Plant Manager, EMT', state: 'done' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'done' }],
     lines: [
       { type: 'Finished goods', title: 'BSC FILTER ASSEMBLY MODEL V5', cat: '201', temp: '201*', code: '2010000031', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '980', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW', 'Product category': 'BSC' } },
       { type: 'Finished goods', title: 'LAMINAR FLOW PANEL 0.9M', cat: '209', temp: '209*', code: '2090000008', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '1450', 'Base unit of measure': 'PCS', 'Product family': 'LAB' } }
     ],
-    activity: [{ t: 'Archived', m: '12 Aug · Antonitte', s: 'Moved out of the active request queue — details and history kept in the Archive.' }, { t: 'Issued in BC', m: '17 Apr · Antonitte', s: '2 records created in Business Central' }, { t: 'Item code generated', m: '16 Apr · System', s: '2 codes auto-generated — ready to issue in BC' }, { t: 'Approved by final approver', m: '16 Apr · Antonitte' }, { t: 'Approved by Plant Manager', m: '15 Apr · Gintautas Jonaitis' }, { t: 'Submitted', m: '14 Apr · Dani S.' }]
+    activity: [{ t: 'Archived', m: '12 Aug · Antonitte', s: 'Moved out of the active request queue. Details and history kept in the Archive.' }, { t: 'Issued in BC', m: '17 Apr · Antonitte', s: '2 records created in Business Central' }, { t: 'Item code generated', m: '16 Apr · System', s: '2 codes auto-generated. Ready to issue in BC' }, { t: 'Approved by final approver', m: '16 Apr · Antonitte' }, { t: 'Approved by Plant Manager', m: '15 Apr · Gintautas Jonaitis' }, { t: 'Submitted', m: '14 Apr · Dani S.' }]
   },
   {
     no: 'REQ-2026-027', site: 'bintan', requestor: 'Rina Tanggara', email: 'rina.t@escolifesciences.com', due: '—', entity: 'Esco Bintan Indonesia', types: ['Raw materials'], submitted: '02 Apr 2026', requested: '02 Apr 2026', stage: 'issue', status: 'issued',
     archived: true, archivedAt: '12 Aug 2026', archivedBy: 'Antonitte',
-    header: { ref: 'EMS-69840', remarks: '1-series — auto-approved, issued in BC April.' },
+    header: { ref: 'EMS-69840', remarks: '1-series. Auto-approved, issued in BC April.' },
     hierarchy: [{ name: 'Auto-approved (1-series)', role: 'No approval workflow', state: 'done' }],
     lines: [
       { type: 'Raw materials', title: 'WORKTOP, EPOXY, BLACK 4-SIDE', cat: '—', temp: '—', code: '10000031-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '310', 'Base unit of measure': 'PCS', 'Vendor no.': 'VE00121', 'Vendor name (Slimstock)': 'Durcon' } }
     ],
-    activity: [{ t: 'Archived', m: '12 Aug · Antonitte', s: 'Moved out of the active request queue — details and history kept in the Archive.' }, { t: 'Issued in BC', m: '03 Apr · Antonitte', s: '1 record created in Business Central' }, { t: 'Item code generated', m: '02 Apr · System', s: 'Auto-approved (1-series) — code 10000031-A0 generated on submit' }, { t: 'Submitted', m: '02 Apr · Rina T.' }]
+    activity: [{ t: 'Archived', m: '12 Aug · Antonitte', s: 'Moved out of the active request queue. Details and history kept in the Archive.' }, { t: 'Issued in BC', m: '03 Apr · Antonitte', s: '1 record created in Business Central' }, { t: 'Item code generated', m: '02 Apr · System', s: 'Auto-approved (1-series). Code 10000031-A0 generated on submit' }, { t: 'Submitted', m: '02 Apr · Rina T.' }]
   }
 ];
 const RECENT = [

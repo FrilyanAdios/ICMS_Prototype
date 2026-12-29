@@ -64,7 +64,8 @@ const ROLE_PERMS = {
   },
   editor: {
     editItem: true,
-    assignCoEditor: true
+    assignCoEditor: true,
+    viewDashboardCharts: true
   },
   entity: {
     registerItemCodes: true,
@@ -194,7 +195,7 @@ function visibleNavItems(role) {
 function buildNav() {
   document.getElementById('nav').innerHTML = visibleNavItems(ROLE).map(n => {
     if (n.g) return '<div class="nav-group">' + n.g + '</div>';
-    if (n.s) return '<div class="nav-item is-soon" role="link" aria-disabled="true" tabindex="0" data-soon="' + n.t + '" title="' + n.t + ' — coming soon">' + ic(n.i, 18) + '<span>' + n.t + '</span><em class="nav-soon">Soon</em></div>';
+    if (n.s) return '<div class="nav-item is-soon" role="link" aria-disabled="true" tabindex="0" data-soon="' + n.t + '" title="' + n.t + ' is coming soon">' + ic(n.i, 18) + '<span>' + n.t + '</span><em class="nav-soon">Soon</em></div>';
     // b:1 only flags "show a count"; the Request Queue count is computed live so it matches the table
     const b = n.b && n.p === 'pending' && typeof queueWaitingCount === 'function' ? queueWaitingCount() : n.b;
     return '<div class="nav-item" role="link" tabindex="0" data-page="' + n.p + '" title="' + n.t + '">' + ic(n.i, 18) + '<span>' + n.t + '</span>' + (b ? '<span class="nav-badge" aria-label="' + b + ' waiting for your action">' + b + '</span>' : '') + '</div>';
