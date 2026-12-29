@@ -7,6 +7,7 @@ const DASH_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 const DASH_BASE = Date.UTC(2026, 6, 3);
 const DASH_BASE_REG = Date.UTC(2026, 11, 10);
 const DASH_LATE = 3;
+const DASH_CAP = 6;
 
 function dashParse(s, year) {
   const m = /(\d{1,2}) ([A-Z][a-z]{2})(?:[a-z]*)(?: (\d{4}))?/.exec(s || '');
@@ -131,18 +132,173 @@ function dashSpan(a, b) { return a === b ? dashFmt(a) : dashFmt(a, new Date(a).g
 function dashRange() { return '<span class="dash-rg">' + ic('calendar', 13) + esc(DASH.label) + '</span>'; }
 function dashBtn(label, click, primary) { return '<button type="button" class="btn btn-sm' + (primary ? ' btn-primary' : '') + '" onclick="event.stopPropagation();' + click + '">' + label + '</button>'; }
 function dashLink(label, to) { return to ? '<button type="button" class="dash-link" onclick="event.stopPropagation();' + to + '">' + label + ic('aright', 14) + '</button>' : ''; }
+function dashMore(shown, total, unit, to) {
+  return total > shown ? '<div class="dash-more"><span>Showing ' + shown + ' of ' + total.toLocaleString('en-US') + ' ' + unit + '</span>' + (to ? dashLink('View all', to) : '') + '</div>' : '';
+}
 function dashSub(text, to) { return to ? '<button type="button" class="dash-sub" onclick="event.stopPropagation();' + to + '">' + text + '</button>' : text; }
 
 function dashStats(tiles) {
-  return '<div class="stat-grid">' + tiles.map(o => {
+  const layout = DASH ? dashGetLayout(DASH.role, [], tiles.map((t, i) => t.k || String(i))) : null;
+  const byK = {};
+  tiles.forEach((t, i) => { byK[t.k || String(i)] = Object.assign({ _k: t.k || String(i) }, t); });
+  const ordered = layout && layout.stats ? layout.stats.map(k => byK[k]).filter(Boolean) : tiles.map((t, i) => Object.assign({ _k: t.k || String(i) }, t));
+  return '<div class="stat-grid">' + ordered.map(o => {
     const click = o.to || '';
-    return '<div class="stat' + (click ? ' is-link' : '') + '">' +
+    return '<div class="stat' + (click ? ' is-link' : '') + '" data-stat-id="' + esc(o._k) + '">' +
       (click ? '<button type="button" class="dash-hit" onclick="' + click + '" aria-label="' + esc(o.l) + ': ' + o.v + '"></button>' : '') +
+      '<span class="dash-drag dash-stat-drag" title="Drag to reorder" aria-label="Drag to reorder" onmousedown="dashArmDrag(this)">' + gripIcon() + '</span>' +
       '<div class="stat-label">' + o.l + '</div>' +
       '<div class="stat-num' + (o.accent ? ' accent' : '') + '">' + o.v + '</div>' +
       '<div class="stat-foot"><span>' + (o.f || '') + '</span>' + (o.btn ? '<span class="dash-stat-act">' + o.btn + '</span>' : '') + '</div>' +
       '</div>';
   }).join('') + '</div>';
+}
+
+/* ════════ CUSTOMIZABLE DRAG & DROP LAYOUT ════════ */
+let dashEditing = false;
+const DASH_LAYOUT_DEFS = {
+  requestor: { stats: ['need', 'wait', 'gen', 'done'], zones: { left: ['req-where', 'req-search'], right: ['req-finish', 'req-recent'] } },
+  approver: { stats: ['main', 'late', 'ret', 'dec'], zones: { top: ['app-queue'], bottom: ['app-decisions', 'app-time', 'app-returned'] } },
+  editor: { stats: ['main', 'late', 'ret', 'dec'], zones: { top: ['app-queue'], bottom: ['app-decisions', 'app-time', 'app-returned'] } },
+  admin: { stats: [], zones: { top: ['adm-pipe'], left: ['adm-work', 'adm-missing'], right: ['adm-refused', 'adm-volume'] } },
+  entity: { stats: ['fix', 'sync', 'can', 'conn'], zones: { left: ['ent-fix', 'ent-bcs'], right: ['ent-skips', 'ent-new'] } }
+};
+function dashLayoutKey(role) { return 'icms.dash.layout.v2.' + role; }
+function dashToggleEdit() { dashEditing = !dashEditing; dashRefresh(); }
+function dashHasCustomLayout(role) { try { return !!localStorage.getItem(dashLayoutKey(role)); } catch (e) { return false; } }
+function dashResetLayout() {
+  if (!DASH) return;
+  try { localStorage.removeItem(dashLayoutKey(DASH.role)); } catch (e) { }
+  dashRefresh();
+  if (typeof toast === 'function') toast('Dashboard layout reset to default', true);
+}
+function dashGetLayout(role, availWidgets, availStats) {
+  const def = DASH_LAYOUT_DEFS[role] || { stats: [], zones: {} };
+  let saved = null;
+  try { const raw = localStorage.getItem(dashLayoutKey(role)); if (raw) saved = JSON.parse(raw); } catch (e) { }
+  const defZones = Object.keys(def.zones);
+  const zones = {};
+  defZones.forEach(z => { zones[z] = []; });
+  if (availWidgets && availWidgets.length) {
+    const used = new Set();
+    if (saved && saved.zones) {
+      defZones.forEach(z => {
+        (saved.zones[z] || []).forEach(id => {
+          if (availWidgets.includes(id) && !used.has(id)) { zones[z].push(id); used.add(id); }
+        });
+      });
+    }
+    defZones.forEach(z => {
+      (def.zones[z] || []).forEach(id => {
+        if (availWidgets.includes(id) && !used.has(id)) { zones[z].push(id); used.add(id); }
+      });
+    });
+    availWidgets.forEach(id => { if (!used.has(id) && defZones[0]) { zones[defZones[0]].push(id); used.add(id); } });
+  }
+  const stats = [];
+  if (availStats && availStats.length) {
+    const usedS = new Set();
+    ((saved && saved.stats) || def.stats || []).forEach(id => {
+      if (availStats.includes(id) && !usedS.has(id)) { stats.push(id); usedS.add(id); }
+    });
+    availStats.forEach(id => { if (!usedS.has(id)) { stats.push(id); usedS.add(id); } });
+  }
+  return { stats, zones };
+}
+function dashSaveLayout(role, layout) {
+  try { localStorage.setItem(dashLayoutKey(role), JSON.stringify(layout)); } catch (e) { }
+}
+function dashWidget(id, title, icon, body, o) {
+  const html = block(title, icon, body, Object.assign({}, o, { cls: ((o && o.cls ? o.cls + ' ' : '') + 'dash-widget') }));
+  return html.replace('<section ', '<section data-widget="' + esc(id) + '" ')
+    .replace('<header class="block-h">', '<header class="block-h"><span class="dash-drag" title="Drag to move" aria-label="Drag to move" onmousedown="dashArmDrag(this)">' + gripIcon() + '</span>');
+}
+function dashZone(name, cls, ids, widgets) {
+  const content = ids.map(id => widgets[id] || '').join('');
+  return '<div class="dash-zone ' + cls + (ids.length ? '' : ' is-empty') + '" data-zone="' + esc(name) + '">' +
+    content + '<div class="dash-drop-empty">Drop section here</div></div>';
+}
+function dashGrid21(leftIds, rightIds, widgets) {
+  return '<div class="dash-grid g21' + (!leftIds.length || !rightIds.length ? ' is-single' : '') + '">' +
+    dashZone('left', 'dash-col', leftIds, widgets) +
+    dashZone('right', 'dash-col', rightIds, widgets) + '</div>';
+}
+function dashArmDrag(handle) {
+  if (!dashEditing) return;
+  const el = handle.closest('.dash-widget, .stat');
+  if (el) el.setAttribute('draggable', 'true');
+}
+function dashBindDrag(role) {
+  const root = document.querySelector('.dash');
+  if (!root) return;
+  let dragKind = null, dragId = null;
+  const clearOver = () => root.querySelectorAll('.is-drag-over').forEach(x => x.classList.remove('is-drag-over'));
+  const disarmAll = () => root.querySelectorAll('[draggable="true"]').forEach(x => x.removeAttribute('draggable'));
+
+  root.addEventListener('mouseup', disarmAll);
+  root.addEventListener('dragstart', e => {
+    const w = e.target.closest('.dash-widget'), s = e.target.closest('.stat');
+    if (w) { dragKind = 'widget'; dragId = w.dataset.widget; w.classList.add('is-dragging'); }
+    else if (s) { dragKind = 'stat'; dragId = s.dataset.statId; s.classList.add('is-dragging'); }
+    else return;
+    if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); }
+    setTimeout(() => root.classList.add('dash-is-dragging'), 0);
+  });
+  root.addEventListener('dragend', () => {
+    dragKind = null; dragId = null;
+    root.classList.remove('dash-is-dragging');
+    root.querySelectorAll('.is-dragging').forEach(x => x.classList.remove('is-dragging'));
+    clearOver(); disarmAll();
+  });
+  root.addEventListener('dragover', e => {
+    if (!dragKind) return;
+    if (dragKind === 'stat') {
+      const t = e.target.closest('.stat');
+      if (!t || t.dataset.statId === dragId) return;
+      e.preventDefault(); clearOver(); t.classList.add('is-drag-over');
+    } else {
+      const tw = e.target.closest('.dash-widget'), tz = e.target.closest('.dash-zone');
+      if (tw && tw.dataset.widget !== dragId) { e.preventDefault(); clearOver(); tw.classList.add('is-drag-over'); }
+      else if (tz && !tw) { e.preventDefault(); clearOver(); tz.classList.add('is-drag-over'); }
+    }
+  });
+  root.addEventListener('drop', e => {
+    if (!dragKind) return;
+    e.preventDefault();
+    const availW = [...root.querySelectorAll('.dash-widget')].map(x => x.dataset.widget);
+    const availS = [...root.querySelectorAll('.stat[data-stat-id]')].map(x => x.dataset.statId);
+    const layout = dashGetLayout(role, availW, availS);
+    if (dragKind === 'stat') {
+      const t = e.target.closest('.stat');
+      if (!t || t.dataset.statId === dragId) return;
+      const from = layout.stats.indexOf(dragId), to = layout.stats.indexOf(t.dataset.statId);
+      if (from < 0 || to < 0) return;
+      layout.stats.splice(from, 1);
+      layout.stats.splice(to, 0, dragId);
+      dashSaveLayout(role, layout);
+      dashRefresh();
+      return;
+    }
+    const tw = e.target.closest('.dash-widget'), tz = e.target.closest('.dash-zone');
+    const targetZone = tw ? tw.closest('.dash-zone') : tz;
+    if (!targetZone) return;
+    const zName = targetZone.dataset.zone;
+    if (!layout.zones[zName]) return;
+    Object.keys(layout.zones).forEach(z => { layout.zones[z] = layout.zones[z].filter(id => id !== dragId); });
+    if (tw && tw.dataset.widget !== dragId) {
+      const rect = tw.getBoundingClientRect();
+      const after = targetZone.classList.contains('g3') || targetZone.classList.contains('g2')
+        ? e.clientX > rect.left + rect.width / 2
+        : e.clientY > rect.top + rect.height / 2;
+      let idx = layout.zones[zName].indexOf(tw.dataset.widget);
+      if (idx < 0) layout.zones[zName].push(dragId);
+      else layout.zones[zName].splice(after ? idx + 1 : idx, 0, dragId);
+    } else {
+      layout.zones[zName].push(dragId);
+    }
+    dashSaveLayout(role, layout);
+    dashRefresh();
+  });
 }
 
 /* ════════ FROM THE DASHBOARD TO A FILTERED LIST ════════ */
@@ -227,8 +383,9 @@ function renderDashboard() {
   const c = DASH = dashContext();
   DASH_CHARTS = {}; DASH_LINKS = [];
   const body = { requestor: dashRequestor, approver: dashApprover, editor: dashApprover, admin: dashAdmin, entity: dashEntity }[c.role](c);
-  setView('<div class="dash dash-role-' + esc(c.role) + '">' + dashBarHTML(c) + body + '</div>');
+  setView('<div class="dash dash-role-' + esc(c.role) + (dashEditing ? ' is-editing' : '') + '">' + dashBarHTML(c) + body + '</div>');
   document.querySelectorAll('.dash-grid>:last-child .itip').forEach(t => t.classList.add('right'));
+  if (dashEditing) dashBindDrag(c.role);
   dashDrawCharts();
 }
 function dashRefresh() { const sc = document.querySelector('.content'), y = sc.scrollTop; renderDashboard(); sc.scrollTop = y; }
@@ -257,7 +414,9 @@ function dashBarHTML(c) {
   }
   if (c.role === 'editor') left += '<span class="badge dash-chip">' + ic('eye', 12) + 'View only</span>';
 
-  return '<div class="dash-bar"><div class="dash-who">' + left + '</div><div class="dash-filters">' + siteCtrl + dashDateHTML(c) + '</div></div>';
+  const resetBtn = dashEditing && dashHasCustomLayout(c.role) ? '<button type="button" class="btn btn-sm dash-reset-btn" onclick="dashResetLayout()" title="Restore default dashboard layout">' + ic('rotate', 13) + 'Reset layout</button>' : '';
+  const editBtn = '<button type="button" class="btn btn-sm' + (dashEditing ? ' btn-primary' : '') + ' dash-edit-btn" onclick="dashToggleEdit()">' + ic(dashEditing ? 'check' : 'pencil', 13) + (dashEditing ? 'Done' : 'Edit dashboard') + '</button>';
+  return '<div class="dash-bar"><div class="dash-who">' + left + '</div><div class="dash-filters">' + resetBtn + editBtn + siteCtrl + dashDateHTML(c) + '</div></div>';
 }
 
 /* ── Requestor ── */
@@ -274,10 +433,10 @@ function dashRequestor(c) {
   const doneTo = done.length ? dashDone('Created in BC') : '';
 
   const stats = dashStats([
-    { l: 'Needs ' + me + ' action', v: rev.length + drafts.length, accent: 1, f: rev.length + ' to revise · ' + dashPlural(drafts.length, 'draft'), to: needTo, btn: needTo && !pov ? dashBtn('Continue', needTo, true) : '' },
-    { l: 'Waiting for approval', v: pend.length, to: pendTo, f: pend.length ? 'Longest: ' + dashPlural(Math.max(...pend.map(o => dashAge(o.since))), 'day') : 'Nothing waiting' },
-    { l: 'Code generated, not in BC yet', v: gen.length, to: genTo, f: gen.filter(o => o.r.status === 'generated').length + ' being filled in · ' + dashPlural(gen.filter(o => o.r.status === 'bc_partial').length, 'BC issue') },
-    { l: 'Created in BC', v: done.length, to: doneTo, f: dashRange() }
+    { k: 'need', l: 'Needs ' + me + ' action', v: rev.length + drafts.length, accent: 1, f: rev.length + ' to revise · ' + dashPlural(drafts.length, 'draft'), to: needTo, btn: needTo && !pov ? dashBtn('Continue', needTo, true) : '' },
+    { k: 'wait', l: 'Waiting for approval', v: pend.length, to: pendTo, f: pend.length ? 'Longest: ' + dashPlural(Math.max(...pend.map(o => dashAge(o.since))), 'day') : 'Nothing waiting' },
+    { k: 'gen', l: 'Code generated, not in BC yet', v: gen.length, to: genTo, f: gen.filter(o => o.r.status === 'generated').length + ' being filled in · ' + dashPlural(gen.filter(o => o.r.status === 'bc_partial').length, 'BC issue') },
+    { k: 'done', l: 'Created in BC', v: done.length, to: doneTo, f: dashRange() }
   ]);
 
   const openAll = rev.concat(pend, gen).sort((a, b) => a.r.status === 'revision' ? -1 : b.r.status === 'revision' ? 1 : a.since - b.since);
@@ -291,28 +450,27 @@ function dashRequestor(c) {
   const names = ['Submitted', 'Approval', 'Code', 'Details', 'In BC'];
   const track = o => { const n = step(o), warn = o.r.status === 'revision' || o.r.status === 'bc_partial'; return '<div class="dash-track" role="img" aria-label="Step: ' + names[n] + (warn ? ', needs attention' : '') + '">' + names.map((x, i) => '<i class="' + (i < n ? 'done' : i === n ? (warn ? 'warn' : 'cur') : '') + '" title="' + x + '"></i>').join('') + '</div>'; };
 
+  const openTo = openAll.length ? dashReq('Open requests', { Status: ['revision', 'pending', 'generated'] }, { sort: 'oldest' }) : '';
   const reqTable = dashTable(
     [{ t: 'Request no.' }, { t: 'Items' }, { t: '<span class="dash-track-h">' + names.map(x => '<span>' + x + '</span>').join('') + '</span>' }, { t: 'Now with' }, { t: 'In this step', r: 1 }],
-    openAll.map(o => [dashNo(o, !pov), '<span class="dash-cut" title="' + esc(o.r.lines[0].title) + '">' + esc(o.r.lines[0].title) + '</span>' + (o.n > 1 ? '<span class="t-sub">+' + (o.n - 1) + ' more</span>' : ''), track(o), '<div class="dash-now">' + now(o) + '</div>', dashAgeCell(dashAge(o.since))]),
+    openAll.slice(0, DASH_CAP).map(o => [dashNo(o, !pov), '<span class="dash-cut" title="' + esc(o.r.lines[0].title) + '">' + esc(o.r.lines[0].title) + '</span>' + (o.n > 1 ? '<span class="t-sub">+' + (o.n - 1) + ' more</span>' : ''), track(o), '<div class="dash-now">' + now(o) + '</div>', dashAgeCell(dashAge(o.since))]),
     'No open requests.'
-  );
+  ) + dashMore(Math.min(DASH_CAP, openAll.length), openAll.length, 'open requests', openTo);
 
   const todo = rev.map(o => ({ t: esc(o.r.no) + ' · returned', s: '“' + esc(o.r.reason || 'See the comments') + '”', r: pov ? '' : dashBtn('Revise', dashOne(o)) }))
     .concat(drafts.map(o => ({ t: esc(o.r.no) + ' · draft', s: esc(o.r.lines[0] ? o.r.lines[0].title : 'No items yet'), r: pov ? '' : dashBtn('Open', dashOne(o)) })));
+  const finishBody = dashList(todo.slice(0, DASH_CAP), 'Nothing needs ' + me + ' action.') + dashMore(Math.min(DASH_CAP, todo.length), todo.length, 'items', needTo);
 
   const searchForm = '<form class="dash-search" onsubmit="event.preventDefault();dashSearch(this.q.value)"><div class="fb-search"><span class="fb-ic">' + ic('search', 15) + '</span><input type="text" name="q" aria-label="Search item code or description" placeholder="Search item code or description"></div><button type="submit" class="btn btn-md">Search</button></form>';
 
-  return stats +
-    '<div class="dash-grid g21">' +
-      '<div class="dash-col">' +
-        block(pov ? 'Where their requests are' : 'Where my requests are', 'route', reqTable, { bodyCls: 'flush', actions: openAll.length ? dashLink(pov ? 'Request Queue' : 'My Requests', dashReq('Open requests', { Status: ['revision', 'pending', 'generated'] }, { sort: 'oldest' })) : '', sub: 'Open requests except drafts, with current step and waiting days' }) +
-        block('Search before you request', 'search', searchForm, { sub: 'Check if an item code already exists before raising a new request' }) +
-      '</div>' +
-      '<div class="dash-col">' +
-        block(pov ? 'Waiting for the requestor' : 'Finish these', 'pencil', dashList(todo, 'Nothing needs ' + me + ' action.'), { sub: 'Returned requests and drafts waiting for action' }) +
-        block('Recently created in BC', 'checkc', dashList(done.slice(0, 5).map(d => ({ t: esc(d.code), s: esc(d.title) + (d.n > 1 ? ' · +' + (d.n - 1) + ' more' : ''), r: '<span class="t-sub">' + dashFmt(d.at) + '</span>' })), 'Nothing created in BC in this period.'), { sub: 'The 5 newest item codes created in BC', actions: dashRange() + (done.length ? dashLink('View all', doneTo) : '') }) +
-      '</div>' +
-    '</div>';
+  const widgets = {
+    'req-where': dashWidget('req-where', pov ? 'Where their requests are' : 'Where my requests are', 'route', reqTable, { bodyCls: 'flush', actions: openAll.length ? dashLink(pov ? 'Request Queue' : 'My Requests', openTo) : '', sub: 'Open requests except drafts, with current step and waiting days' }),
+    'req-search': dashWidget('req-search', 'Search before you request', 'search', searchForm, { sub: 'Check if an item code already exists before raising a new request' }),
+    'req-finish': dashWidget('req-finish', pov ? 'Waiting for the requestor' : 'Finish these', 'pencil', finishBody, { sub: 'Returned requests and drafts waiting for action' }),
+    'req-recent': dashWidget('req-recent', 'Recently created in BC', 'checkc', dashList(done.slice(0, 5).map(d => ({ t: esc(d.code), s: esc(d.title) + (d.n > 1 ? ' · +' + (d.n - 1) + ' more' : ''), r: '<span class="t-sub">' + dashFmt(d.at) + '</span>' })), 'Nothing created in BC in this period.'), { sub: 'The 5 newest item codes created in BC', actions: dashRange() + (done.length ? dashLink('View all', doneTo) : '') })
+  };
+  const lay = dashGetLayout('requestor', Object.keys(widgets));
+  return stats + dashGrid21(lay.zones.left, lay.zones.right, widgets);
 }
 
 /* ── Approver, and Editor ── */
@@ -340,20 +498,21 @@ function dashApprover(c) {
   const retTo = ret.length ? dashReq('Returned to requestor', { Status: ['revision'] }, { sort: 'oldest' }) : '';
 
   const stats = dashStats([
-    { l: mainT, v: main.length, accent: !ro, f: main.length ? 'Longest: ' + dashPlural(dashAge(main[0].since), 'day') : 'Nothing waiting', to: mainTo, btn: you && main.length ? dashBtn('Review', mainTo, true) : '' },
-    { l: 'Waiting over ' + DASH_LATE + ' days', v: late.length, to: lateTo, f: c.sites.map(s => late.filter(o => o.site === s).length + ' ' + sName(s)).join(' · ') },
-    { l: 'Returned to requestor', v: ret.length, to: retTo, f: 'Not resubmitted yet' },
-    { l: you ? 'You decided' : 'Decided by site approvers', v: dec.length, f: ok + ' approved · ' + (dec.length - ok) + ' returned · ' + dashRange() }
+    { k: 'main', l: mainT, v: main.length, accent: !ro, f: main.length ? 'Longest: ' + dashPlural(dashAge(main[0].since), 'day') : 'Nothing waiting', to: mainTo, btn: you && main.length ? dashBtn('Review', mainTo, true) : '' },
+    { k: 'late', l: 'Waiting over ' + DASH_LATE + ' days', v: late.length, to: lateTo, f: c.sites.map(s => late.filter(o => o.site === s).length + ' ' + sName(s)).join(' · ') },
+    { k: 'ret', l: 'Returned to requestor', v: ret.length, to: retTo, f: 'Not resubmitted yet' },
+    { k: 'dec', l: you ? 'You decided' : 'Decided by site approvers', v: dec.length, f: ok + ' approved · ' + (dec.length - ok) + ' returned · ' + dashRange() }
   ]);
 
+  const qTo = pend.length ? dashReq('Approval queue', { Status: ['pending'] }, { sort: 'oldest' }) : '';
   const qTable = dashTable(
     [{ t: 'Request no.' }, { t: 'Requestor' }, { t: 'Site' }, { t: 'Type' }, { t: 'Items', r: 1 }, { t: 'Waiting for' }, { t: 'Waiting', r: 1 }, { t: '', r: 1 }],
-    pend.map(o => {
+    pend.slice(0, DASH_CAP).map(o => {
       const f = dashIsFinal(o.r), s = dashCurStep(o.r), mine = you && !f;
       return [dashNo(o), esc(o.who), esc(sName(o.site)), dashType(o.r), o.n, mine ? '<span class="badge b-wait">Your approval</span>' : '<div class="dash-now">' + esc(s ? s.name : 'Approver') + '<span class="t-sub">' + (f ? 'Final approver' : 'Plant Manager') + '</span></div>', dashAgeCell(dashAge(o.since)), dashBtn(mine || (c.pov && !ro) ? 'Review' : 'View', dashOne(o))];
     }),
     'Nothing waiting for approval.'
-  );
+  ) + dashMore(Math.min(DASH_CAP, pend.length), pend.length, 'pending requests', qTo);
 
   const editorNote = ro ? '<div class="banner dash-note">' + ic('info', 16) + '<div>This dashboard is view only. To edit item lines, open a request in Request Queue. Editing opens once the item code is generated and closes when the line is created in BC.</div>' + dashLink('Lines you can edit', dashReq('Lines you can edit', { Status: ['generated'] }, { sort: 'oldest' })) + '</div>' : '';
 
@@ -363,17 +522,21 @@ function dashApprover(c) {
 
   const retList = dashList(ret.slice(0, 5).map(o => ({ t: dashNo(o), s: esc(o.who) + ' · ' + esc(sName(o.site)), r: dashAgeCell(dashAge(o.since)) })), 'Nothing is waiting for a requestor.');
 
-  const bottomCols = [];
+  const widgets = {
+    'app-queue': dashWidget('app-queue', 'Approval queue', 'list', qTable, { bodyCls: 'flush', actions: pend.length ? dashLink('Request Queue', dashReq('Approval queue', { Status: ['pending'] }, { sort: 'oldest' })) : '', sub: 'All pending requests at your sites, longest waiting first' }),
+    'app-time': dashWidget('app-time', you ? 'Your time to decide' : 'Time to decide', 'clock', time, { actions: dashRange(), sub: 'Median days from submitted to the site decision' }),
+    'app-returned': dashWidget('app-returned', 'Returned, waiting for requestor', 'rotate', retList, { actions: ret.length ? dashLink('View all', retTo) : '', sub: 'Returned requests not resubmitted yet' })
+  };
   if (dashCharts()) {
-    bottomCols.push(block(you ? 'Your decisions' : 'Decisions by site approvers', 'chart', dashChartHTML('dec', [{ n: 'Approved', d: all.filter(d => d.ok).map((d, i) => [d.at, 1, dashHour(i)]) }, { n: 'Returned', d: all.filter(d => !d.ok).map((d, i) => [d.at, 1, dashHour(i)]) }], { one: ['approved', 'returned'] }), { actions: dashRange() }));
+    widgets['app-decisions'] = dashWidget('app-decisions', you ? 'Your decisions' : 'Decisions by site approvers', 'chart', dashChartHTML('dec', [{ n: 'Approved', d: all.filter(d => d.ok).map((d, i) => [d.at, 1, dashHour(i)]) }, { n: 'Returned', d: all.filter(d => !d.ok).map((d, i) => [d.at, 1, dashHour(i)]) }], { one: ['approved', 'returned'] }), { actions: dashRange() });
   }
-  bottomCols.push(block(you ? 'Your time to decide' : 'Time to decide', 'clock', time, { actions: dashRange(), sub: 'Median days from submitted to the site decision' }));
-  bottomCols.push(block('Returned, waiting for requestor', 'rotate', retList, { actions: ret.length ? dashLink('View all', retTo) : '', sub: 'Returned requests not resubmitted yet' }));
+  const lay = dashGetLayout(c.role, Object.keys(widgets));
+  const botN = lay.zones.bottom.length, botCls = 'dash-grid ' + (botN >= 3 ? 'g3' : botN === 2 ? 'g2' : '');
 
   return stats +
-    block('Approval queue', 'list', qTable, { bodyCls: 'flush', actions: pend.length ? dashLink('Request Queue', dashReq('Approval queue', { Status: ['pending'] }, { sort: 'oldest' })) : '', sub: 'All pending requests at your sites, longest waiting first' }) +
+    dashZone('top', 'dash-col', lay.zones.top, widgets) +
     editorNote +
-    '<div class="dash-grid ' + (bottomCols.length === 3 ? 'g3' : 'g2') + '">' + bottomCols.join('') + '</div>';
+    '<div style="margin-top:var(--sp-4)">' + dashZone('bottom', botCls, lay.zones.bottom, widgets) + '</div>';
 }
 
 /* ── BC Admin ── */
@@ -394,13 +557,15 @@ function dashAdmin(c) {
 
   const box = (icon, t, v, q, cls, btn, link, name) => '<div class="dash-step ' + (cls || '') + (link ? ' is-link' : '') + '"><div class="dash-step-t"><i class="dash-step-ic" aria-hidden="true">' + ic(icon, 15) + '</i>' + t + '</div><div class="dash-step-v">' + (link ? '<button type="button" class="dash-hit" onclick="' + link + '" aria-label="' + esc(name || t) + ': ' + v + '">' + v + '</button>' : v) + (cls === 'is-own' ? '<em>Your step</em>' : '') + '</div><div class="dash-step-q">' + q + '</div>' + (btn || '') + '</div>';
   const arrow = '<span class="dash-arrow" aria-hidden="true">' + ic('aright', 12) + '</span>';
-  const pipe = block('Requests at ' + (you ? 'your sites' : dashV.site === 'all' ? 'all sites' : siteById(dashV.site).name), 'route', '<div class="dash-pipe">' + [
-    box('clock', 'In approval', pend.length, fin.length ? dashSub(fin.length + (you ? ' waiting for your final approval' : ' waiting for final approval'), to(1, 'Waiting for final approval', { 'Next step': ['final'] })) : 'None waiting for final approval', '', you && pend.length ? dashBtn('Review', pendTo) : '', pendTo),
-    box('rotate', 'Returned', ret.length, 'With the requestor', '', '', to(ret.length, 'Returned to requestor', { Status: ['revision'] })),
-    box('barcode', 'Item code generated', gen.length, dashSub(fill.length + ' to fill in, ' + dashPlural(left, 'item line') + ' left', to(fill.length, 'To fill in', { 'Next step': ['fill'] })) + '<br>' + dashSub(ready.length + ' ready to create in BC, ' + dashPlural(nReady, 'item line'), to(ready.length, 'Ready to create in BC', { 'Next step': ['ready'] })), you ? 'is-own' : '', you && gen.length ? dashBtn('Continue', genTo, true) : '', genTo, 'Item code generated'),
-    box('alert', 'BC issues', iss.length, dashPlural(nBad, 'item line') + ' to fix', iss.length ? 'is-bad' : '', '', to(iss.length, 'BC issues', { Status: ['bc_partial'] })),
-    box('checkc', 'Created in BC', done.length, dashPlural(done.reduce((n, o) => n + o.n, 0), 'item code') + '<br>' + dashRange(), 'is-ok', '', done.length ? dashDone('Created in BC') : '')
-  ].join(arrow) + '</div>', { bodyCls: 'flush', sub: 'Live counts for open steps; Created in BC follows the date filter' });
+  const widgets = {
+    'adm-pipe': dashWidget('adm-pipe', 'Requests at ' + (you ? 'your sites' : dashV.site === 'all' ? 'all sites' : siteById(dashV.site).name), 'route', '<div class="dash-pipe">' + [
+      box('clock', 'In approval', pend.length, fin.length ? dashSub(fin.length + (you ? ' waiting for your final approval' : ' waiting for final approval'), to(1, 'Waiting for final approval', { 'Next step': ['final'] })) : 'None waiting for final approval', '', you && pend.length ? dashBtn('Review', pendTo) : '', pendTo),
+      box('rotate', 'Returned', ret.length, 'With the requestor', '', '', to(ret.length, 'Returned to requestor', { Status: ['revision'] })),
+      box('barcode', 'Item code generated', gen.length, dashSub(fill.length + ' to fill in, ' + dashPlural(left, 'item line') + ' left', to(fill.length, 'To fill in', { 'Next step': ['fill'] })) + '<br>' + dashSub(ready.length + ' ready to create in BC, ' + dashPlural(nReady, 'item line'), to(ready.length, 'Ready to create in BC', { 'Next step': ['ready'] })), you ? 'is-own' : '', you && gen.length ? dashBtn('Continue', genTo, true) : '', genTo, 'Item code generated'),
+      box('alert', 'BC issues', iss.length, dashPlural(nBad, 'item line') + ' to fix', iss.length ? 'is-bad' : '', '', to(iss.length, 'BC issues', { Status: ['bc_partial'] })),
+      box('checkc', 'Created in BC', done.length, dashPlural(done.reduce((n, o) => n + o.n, 0), 'item code') + '<br>' + dashRange(), 'is-ok', '', done.length ? dashDone('Created in BC') : '')
+    ].join(arrow) + '</div>', { bodyCls: 'flush', sub: 'Live counts for open steps; Created in BC follows the date filter' })
+  };
 
   const validTabs = ['all', 'fill', 'ready', 'issue'];
   if (!validTabs.includes(dashV.tab)) dashV.tab = 'all';
@@ -412,26 +577,28 @@ function dashAdmin(c) {
   const tabBar = '<div class="dash-fils" role="group" aria-label="Filter requests by status">' + tabs.map(t =>
     '<button type="button" class="dash-fil' + (dashV.tab === t[0] ? ' on' : '') + '" aria-pressed="' + (dashV.tab === t[0]) + '" onclick="dashV.tab=\'' + t[0] + '\';dashRefresh()">' + esc(t[1]) + '<span class="dash-fil-n">' + t[2] + '</span></button>'
   ).join('') + '</div>';
+  const workTo = shown.length ? to(1, { all: 'Fill in and create in BC', fill: 'To fill in', ready: 'Ready to create in BC', issue: 'Issue to fix' }[dashV.tab], dashV.tab === 'all' ? { Status: ['generated', 'bc_partial'] } : { 'Next step': [dashV.tab === 'issue' ? 'fix' : dashV.tab] }) : '';
   const workTable = tabBar + dashTable(
     [{ t: 'Request no.' }, { t: 'Requestor' }, { t: 'Type' }, { t: 'Lines complete' }, { t: 'Status' }, { t: 'Waiting', r: 1 }, { t: '', r: 1 }],
-    shown.map(o => [dashNo(o), '<div class="dash-now">' + esc(o.who) + '<span class="t-sub">' + esc((siteById(o.site) || {}).name || '') + '</span></div>', '<div class="dash-stack">' + dashType(o.r) + '</div>',
+    shown.slice(0, DASH_CAP).map(o => [dashNo(o), '<div class="dash-now">' + esc(o.who) + '<span class="t-sub">' + esc((siteById(o.site) || {}).name || '') + '</span></div>', '<div class="dash-stack">' + dashType(o.r) + '</div>',
       '<div class="dash-prog"><span><i style="width:' + (o.a.total ? o.a.ready.length / o.a.total * 100 : 0) + '%"></i></span>' + o.a.ready.length + ' / ' + o.a.total + '</div>', pill[o.st], dashAgeCell(dashAge(o.since)), dashBtn(act[o.st], dashOne(o))]),
     'No requests here.'
-  );
+  ) + dashMore(Math.min(DASH_CAP, shown.length), shown.length, 'requests', workTo);
 
   const errs = []; bad.forEach(o => o.failed.forEach(l => (l.errors || []).forEach(e => errs.push({ ic: '<span class="dash-err">' + ic('xc', 17) + '</span>', t: esc(e.field), s: esc(e.problem) + ' <button type="button" class="dash-no" onclick="' + dashOpen(o) + '">' + esc(o.r.no) + '</button>' }))));
   const miss = {}; work.forEach(o => o.a.incomplete.forEach(l => l.missing.forEach(f => { miss[f.k] = (miss[f.k] || 0) + 1; })));
   const missTop = Object.entries(miss).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
   const every = c.real.concat(c.hist);
 
-  const workBlock = block('Fill in and create in BC', 'list', workTable, { bodyCls: 'flush', actions: shown.length ? dashLink('Request Queue', to(1, { all: 'Fill in and create in BC', fill: 'To fill in', ready: 'Ready to create in BC', issue: 'Issue to fix' }[dashV.tab], dashV.tab === 'all' ? { Status: ['generated', 'bc_partial'] } : { 'Next step': [dashV.tab === 'issue' ? 'fix' : dashV.tab] })) : '', sub: 'Requests with item codes not yet created in BC, longest waiting first' });
-  const refusedBlock = block('Why BC refused', 'alert', dashList(errs, 'BC accepted everything that was sent.'), { sub: 'Errors from still-failed lines to correct before retrying' });
-  const missingBlock = block('Fields missing most often', 'pencil', dashBars(missTop), { sub: 'Top 6 required fields by number of empty item lines' });
-  const volumeBlock = dashCharts() ? block('Requests and item codes', 'chart', dashChartHTML('req', [{ n: 'Item codes', d: every.map((o, i) => [o.at, o.n, dashHour(i)]) }, { n: 'Requests', d: every.map((o, i) => [o.at, 1, dashHour(i)]) }], { one: ['item code', 'request'], plural: true, swap: true }), { actions: dashRange(), sub: 'All requests by the date they were requested' }) : '';
-
-  return pipe +
-    '<div class="dash-grid g21">' + workBlock + refusedBlock + '</div>' +
-    '<div class="dash-grid ' + (volumeBlock ? 'g2' : '') + '" style="margin-top:var(--sp-4)">' + missingBlock + volumeBlock + '</div>';
+  widgets['adm-work'] = dashWidget('adm-work', 'Fill in and create in BC', 'list', workTable, { bodyCls: 'flush', actions: shown.length ? dashLink('Request Queue', workTo) : '', sub: 'Requests with item codes not yet created in BC, longest waiting first' });
+  widgets['adm-refused'] = dashWidget('adm-refused', 'Why BC refused', 'alert', dashList(errs.slice(0, DASH_CAP), 'BC accepted everything that was sent.') + dashMore(Math.min(DASH_CAP, errs.length), errs.length, 'errors', to(bad.length, 'BC issues', { Status: ['bc_partial'] })), { sub: 'Errors from still-failed lines to correct before retrying' });
+  widgets['adm-missing'] = dashWidget('adm-missing', 'Fields missing most often', 'pencil', dashBars(missTop), { sub: 'Top 6 required fields by number of empty item lines' });
+  if (dashCharts()) {
+    widgets['adm-volume'] = dashWidget('adm-volume', 'Requests and item codes', 'chart', dashChartHTML('req', [{ n: 'Item codes', d: every.map((o, i) => [o.at, o.n, dashHour(i)]) }, { n: 'Requests', d: every.map((o, i) => [o.at, 1, dashHour(i)]) }], { one: ['item code', 'request'], plural: true, swap: true }), { actions: dashRange(), sub: 'All requests by the date they were requested' });
+  }
+  const lay = dashGetLayout('admin', Object.keys(widgets));
+  return dashZone('top', 'dash-col', lay.zones.top, widgets) +
+    '<div style="margin-top:var(--sp-4)">' + dashGrid21(lay.zones.left, lay.zones.right, widgets) + '</div>';
 }
 
 /* ── Entity Admin ── */
@@ -448,10 +615,10 @@ function dashEntity(c) {
   const topReg = news.length ? regTo(news[0][0]) : '';
 
   const stats = dashStats([
-    { l: 'Registrations to fix', v: fix.length, accent: 1, f: n(['partial']) + ' skipped · ' + n(['fail']) + ' failed · ' + dashPlural(n(['conflict']), 'conflict'), to: fixTo, btn: fixTo ? dashBtn('Fix', fixTo, true) : '' },
-    { l: 'In sync', to: okN ? dashRegs('In sync', ['ok']) : '', v: regs.length ? Math.round(okN / regs.length * 100) + '%' : '—', f: okN + ' of ' + dashPlural(regs.length, 'registration') },
-    { l: you ? 'Codes you can register' : 'Codes not registered yet', v: can.size, f: 'New item codes · ' + dashRange(), to: topReg, btn: topReg ? dashLink('Register', topReg) : '' },
-    { l: 'BC connections', v: up.length + ' of ' + ents.length, f: down.length ? down.map(e => e.code).join(', ') + ' can’t connect' : 'All connected' }
+    { k: 'fix', l: 'Registrations to fix', v: fix.length, accent: 1, f: n(['partial']) + ' skipped · ' + n(['fail']) + ' failed · ' + dashPlural(n(['conflict']), 'conflict'), to: fixTo, btn: fixTo ? dashBtn('Fix', fixTo, true) : '' },
+    { k: 'sync', l: 'In sync', to: okN ? dashRegs('In sync', ['ok']) : '', v: regs.length ? Math.round(okN / regs.length * 100) + '%' : '—', f: okN + ' of ' + dashPlural(regs.length, 'registration') },
+    { k: 'can', l: you ? 'Codes you can register' : 'Codes not registered yet', v: can.size, f: 'New item codes · ' + dashRange(), to: topReg, btn: topReg ? dashLink('Register', topReg) : '' },
+    { k: 'conn', l: 'BC connections', v: up.length + ' of ' + ents.length, f: down.length ? down.map(e => e.code).join(', ') + ' can’t connect' : 'All connected' }
   ]);
 
   const fixTable = dashTable(
@@ -477,17 +644,14 @@ function dashEntity(c) {
       return ['<b>' + esc(x.b) + '</b>', p3Pill(e.conn === 'connected' ? 'connected' : 'failed'), x.t ? '<div class="dash-seg" role="img" aria-label="' + ST.map((s, i) => s[1] + ' ' + x.v[i]).join(', ') + '" style="width:' + (x.t / mx * 100) + '%">' + x.v.map((v, i) => v ? '<i title="' + ST[i][1] + ': ' + v + '" style="flex:' + v + ';background:' + ST[i][2] + '"></i>' : '').join('') + '</div>' : '<span class="t-sub">None yet</span>', x.t ? dashSub(x.t, dashRegs('Registrations into ' + x.b, [], x.b)) : 0, x.f ? dashSub(x.f, dashRegs('To fix in ' + x.b, BAD, x.b)) : 0];
     }), 'No entities.');
 
-  return stats +
-    '<div class="dash-grid g21">' +
-      '<div class="dash-col">' +
-        block('Fix these first', 'alert', fixTable, { bodyCls: 'flush', actions: fixTo ? dashLink('Entity registrations', fixTo) : '', sub: 'Up to 6 registrations ordered by Failed, Code conflict, then Fields skipped' }) +
-        block(you ? 'Your BCs' : 'BCs', 'building', bcs, { bodyCls: 'flush', sub: 'Registrations into each BC, most to fix first' }) +
-      '</div>' +
-      '<div class="dash-col">' +
-        block('Fields skipped most often', 'list', dashBars(Object.entries(skips).sort((a, b) => b[1] - a[1]).slice(0, 6)), { sub: 'Ask the BC team to add these values, then resend' }) +
-        block('New codes not in ' + (you ? 'your' : 'these') + ' BCs yet', 'barcode', news.length ? dashBars(news.map(x => [x[0], x[1], regTo(x[0])])) : '<div class="empty">No new item codes in this period.</div>', { actions: dashRange(), sub: 'Item codes first created at a site in this period' }) +
-      '</div>' +
-    '</div>';
+  const widgets = {
+    'ent-fix': dashWidget('ent-fix', 'Fix these first', 'alert', fixTable, { bodyCls: 'flush', actions: fixTo ? dashLink('Entity registrations', fixTo) : '', sub: 'Up to 6 registrations ordered by Failed, Code conflict, then Fields skipped' }),
+    'ent-bcs': dashWidget('ent-bcs', you ? 'Your BCs' : 'BCs', 'building', bcs, { bodyCls: 'flush', sub: 'Registrations into each BC, most to fix first' }),
+    'ent-skips': dashWidget('ent-skips', 'Fields skipped most often', 'list', dashBars(Object.entries(skips).sort((a, b) => b[1] - a[1]).slice(0, 6)), { sub: 'Ask the BC team to add these values, then resend' }),
+    'ent-new': dashWidget('ent-new', 'New codes not in ' + (you ? 'your' : 'these') + ' BCs yet', 'barcode', news.length ? dashBars(news.map(x => [x[0], x[1], regTo(x[0])])) : '<div class="empty">No new item codes in this period.</div>', { actions: dashRange(), sub: 'Item codes first created at a site in this period' })
+  };
+  const lay = dashGetLayout('entity', Object.keys(widgets));
+  return stats + dashGrid21(lay.zones.left, lay.zones.right, widgets);
 }
 
 /* ════════ LINE CHART (hover or arrow keys show the date) ════════ */
