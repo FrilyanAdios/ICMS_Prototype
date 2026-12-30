@@ -270,7 +270,7 @@ body.is-guide-tour .guide-ret-bar {
   pointer-events: none;
   border-radius: var(--radius-card);
   box-shadow: 0 0 0 9999px var(--scrim), 0 0 0 3px var(--primary), 0 0 0 7px var(--primary-50);
-  transition: left .42s cubic-bezier(.22, 1, .36, 1), top .42s cubic-bezier(.22, 1, .36, 1), width .42s cubic-bezier(.22, 1, .36, 1), height .42s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1);
+  transition: box-shadow .25s ease;
   will-change: left, top, width, height;
 }
 
@@ -288,8 +288,8 @@ body.is-guide-tour .guide-ret-bar {
   border: 1px solid var(--primary);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
-  transition: left .42s cubic-bezier(.22, 1, .36, 1), top .42s cubic-bezier(.22, 1, .36, 1), opacity .28s ease;
-  animation: guideSectionIn .3s cubic-bezier(.22, 1, .36, 1) both;
+  transition: opacity .22s ease;
+  animation: guideSectionIn .25s cubic-bezier(.22, 1, .36, 1) both;
   will-change: left, top;
 }
 
@@ -1031,6 +1031,24 @@ tr.guide-sim-hl td:last-child {
 
 .guide-unlock-actions .btn:hover {
   border-color: var(--primary);
+}
+
+.btn.guide-tut-btn {
+  background: var(--primary-50);
+  border-color: var(--primary-100);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn.guide-tut-btn:hover {
+  background: var(--primary-75);
+  border-color: var(--primary);
+  color: var(--primary-700);
+}
+
+.btn.guide-tut-btn svg {
+  color: var(--primary);
 }
 
 /* once it counts: quiet, the buttons stay for a replay */

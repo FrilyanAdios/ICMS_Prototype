@@ -11,19 +11,7 @@ function guideStateKey() {
 }
 
 function guideLoadState() {
-  const def = { completed: false, unlocked: 1, viewed: [] };
-  try {
-    const raw = localStorage.getItem(guideStateKey());
-    if (!raw) return def;
-    const parsed = JSON.parse(raw);
-    return {
-      completed: !!parsed.completed,
-      unlocked: Math.min(GUIDE_STEPS.length, Math.max(1, parseInt(parsed.unlocked, 10) || 1)),
-      viewed: Array.isArray(parsed.viewed) ? parsed.viewed : []
-    };
-  } catch (e) {
-    return def;
-  }
+  return { completed: true, unlocked: GUIDE_STEPS.length, viewed: [] };
 }
 
 function guideSaveState(st) {
@@ -43,9 +31,7 @@ function guideSyncRole() {
     guideLastRole = curRole;
     guideOpen.clear();
     guideSubOpen.clear();
-    guideStep = st.completed ? 1 : st.unlocked;
-  } else if (!st.completed && guideStep > st.unlocked) {
-    guideStep = st.unlocked;
+    guideStep = 1;
   }
   return st;
 }
@@ -617,11 +603,24 @@ function guideRepositionActive() {
   guidePositionSpotAndPop(guideTourTarget, extra);
 }
 
+function guideFindScrollParent(el) {
+  let cur = el ? el.parentElement : null;
+  while (cur && cur !== document.body) {
+    const cs = window.getComputedStyle(cur);
+    if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && cur.scrollHeight > cur.clientHeight + 2) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return document.querySelector('.content') || document.scrollingElement || document.documentElement;
+}
+
 function guideFocusAndTrack(target, extraEl) {
   if (!target || !target.isConnected) return;
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  target.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  guidePositionSpotAndPop(target, extraEl);
+  if (guideTourRaf) {
+    cancelAnimationFrame(guideTourRaf);
+    guideTourRaf = null;
+  }
   if (guideTourRO) {
     try { guideTourRO.disconnect(); } catch (e) { }
     guideTourRO = null;
@@ -630,14 +629,42 @@ function guideFocusAndTrack(target, extraEl) {
     guideTourRO = new ResizeObserver(() => guideRepositionActive());
     guideTourRO.observe(target);
   }
-  if (guideTourRaf) cancelAnimationFrame(guideTourRaf);
+
+  const scroller = guideFindScrollParent(target);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rect = target.getBoundingClientRect();
+  const isDocScroller = scroller === document.scrollingElement || scroller === document.documentElement || scroller === document.body;
+  const viewTop = isDocScroller ? 0 : scroller.getBoundingClientRect().top;
+  const viewH = isDocScroller ? window.innerHeight : scroller.clientHeight;
+  const startScroll = scroller.scrollTop;
+  const maxScroll = Math.max(0, scroller.scrollHeight - viewH);
+  const desiredTop = startScroll + (rect.top - viewTop) - (viewH - rect.height) / 2;
+  const targetScroll = Math.max(0, Math.min(maxScroll, Math.round(desiredTop)));
+  const delta = targetScroll - startScroll;
+
+  if (reduce || Math.abs(delta) <= 4) {
+    if (Math.abs(delta) > 4) scroller.scrollTop = targetScroll;
+    guidePositionSpotAndPop(target, extraEl);
+    return;
+  }
+
+  guidePositionSpotAndPop(target, extraEl);
+  const duration = Math.min(720, Math.max(440, Math.round(Math.abs(delta) * 0.9)));
   const start = performance.now();
   const tick = (now) => {
-    if (!document.body.classList.contains('is-guide-tour')) return;
+    if (!document.body.classList.contains('is-guide-tour') || !target.isConnected) {
+      guideTourRaf = null;
+      return;
+    }
+    const t = Math.min(1, (now - start) / duration);
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    scroller.scrollTop = startScroll + delta * eased;
     guideRepositionActive();
-    if (now - start < 460) {
+    if (t < 1) {
       guideTourRaf = requestAnimationFrame(tick);
     } else {
+      scroller.scrollTop = targetScroll;
+      guideRepositionActive();
       guideTourRaf = null;
     }
   };
@@ -1289,9 +1316,8 @@ function guideStartTour(page) {
   if (!guideTourStops.length) return;
   document.body.classList.add('is-guide-tour');
   window.addEventListener('resize', guideRepositionActive);
+  window.addEventListener('scroll', guideRepositionActive, { passive: true, capture: true });
   window.addEventListener('keydown', guideTourKeydown, true);
-  const contentEl = document.querySelector('.content');
-  if (contentEl) contentEl.addEventListener('scroll', guideRepositionActive, { passive: true });
   guideTourIdx = 0;
   guideShowTourStep();
 }
@@ -1388,9 +1414,8 @@ function guideEndTour() {
   guideTourTarget = null;
   guideTourExtra = null;
   window.removeEventListener('resize', guideRepositionActive);
+  window.removeEventListener('scroll', guideRepositionActive, true);
   window.removeEventListener('keydown', guideTourKeydown, true);
-  const contentEl = document.querySelector('.content');
-  if (contentEl) contentEl.removeEventListener('scroll', guideRepositionActive);
   document.body.classList.remove('is-guide-tour');
   const pop = document.getElementById('guideTourPop');
   if (pop) pop.remove();
@@ -1401,7 +1426,11 @@ function guideEndTour() {
 function guideFinishTutorial() {
   const id = guideTourTaskId;
   guideTourTaskId = null;
-  if (id) guideMarkViewed([id]);
+  if (id) {
+    const step = GUIDE_STEPS.find(s => s.tasks.some(t => t.id === id));
+    const ids = step ? step.tasks.map(t => t.id) : [id];
+    guideMarkViewed(ids);
+  }
   guideReturnToGuide();
 }
 
@@ -1702,6 +1731,7 @@ const GUIDE_STEPS = [
         icon: 'layers',
         title: 'Choose Type (series) and fill in the item line details',
         count: '3 request types',
+        actionHTML: guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'route', 's2-type'),
         bodyHTML: guideStep2TypeBody
       },
       {
@@ -1713,6 +1743,7 @@ const GUIDE_STEPS = [
         textHTML: '<p class="guide-p">Add a line for each item, then click <b>Submit request</b>.</p>',
         calloutHTML: guideCallout('Once you\'ve chosen a type and added a line, your request saves itself as a draft. Look for <b>Draft saved</b> at the bottom of the form, and finish it later from <b>My Requests</b>.'),
         outcome: 'Your request is submitted into the workflow (or saved as a draft in <b>My Requests</b>).',
+        actionHTML: guideActionBtn('new', 'Start Interactive Tutorial: New Request', 'route', 's2-submit'),
         videoSrc: 'assets/videos/guide/2-save-as-draft.mp4',
         videoLabel: 'Repeat for each item, then click Submit request'
       }
@@ -1758,6 +1789,7 @@ const GUIDE_STEPS = [
           '<b>Activity logs</b> record all actions on the request, e.g. edit item, revise, comment.'
         ]),
         outcome: 'You can view all requested item fields, generated Item Codes, and <b>Activity logs</b>.',
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-detail'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-view-for-detail.mp4',
         videoLabel: 'View for detail'
       },
@@ -1774,6 +1806,7 @@ const GUIDE_STEPS = [
           'Click <b>Add Comment</b>. To reply in a thread, click <b>Reply</b> under the comment.'
         ]),
         outcome: 'Tagged users receive notifications and your comment or attachments appear in the request thread.',
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-comments'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-discuss-comment.mp4',
         videoLabel: 'Discuss a request with comments and mentions'
       },
@@ -1788,6 +1821,7 @@ const GUIDE_STEPS = [
           'Update the item details as needed and save your changes.'
         ]),
         outcome: 'The updated item details are saved on the item line.',
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-edit'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-edit-line-after-code-generated.mp4',
         videoLabel: 'Edit line after code generated'
       },
@@ -1805,6 +1839,7 @@ const GUIDE_STEPS = [
           'Click <b>Resubmit for Approval</b>. Approval starts again at Step 1.'
         ]),
         outcome: 'Corrected item lines (and any updated Step 1 approver) are resubmitted to restart approval at Step 1.',
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-revise'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-fix-and-resubmit.mp4',
         videoLabel: 'Fix and resubmit a returned request'
       },
@@ -1819,6 +1854,7 @@ const GUIDE_STEPS = [
           'Open the new draft with <b>Edit</b>, adjust it, and submit. Item codes and approvals are not copied.'
         ]),
         outcome: 'A new draft is created with the copied item lines (excluding old Item Codes and approvals), ready to edit and submit.',
+        actionHTML: guideActionBtn('my', 'Start Interactive Tutorial: My Requests', 'route', 's3-copy'),
         videoSrc: 'assets/videos/guide/3-monitor-my-request-copy-a-past-request.mp4',
         videoLabel: 'Copy a past request'
       }
@@ -1919,13 +1955,14 @@ function guideEnsureFirstOpen(cur, st) {
 /* First run only, on a task that gates the next step: one line at the top of the task saying what unlocks it, with
    the tutorial button when it has one. The video has no button here: its preview beside the text plays it.
    Turns into a quiet "Done" once it counts. */
-const GUIDE_UNLOCK_TIP = 'Finish the video or the tutorial in each task to unlock';
+const GUIDE_UNLOCK_TIP = 'Run the interactive tutorial or watch the video (optional) to unlock';
 
 function guideUnlockHTML(item, isDone, actions) {
   const isSubs = !!item.bodyHTML;
   const hasTut = !!actions;
-  const msg = isSubs ? 'Open a request type below and watch its video to the end to unlock the next step.'
-    : hasTut ? 'Watch the video to the end or finish the interactive tutorial to unlock the next step.'
+  const msg = isSubs
+    ? (hasTut ? 'Choose to watch a video below (optional) or run the interactive tutorial to unlock the next step.' : 'Watch one of the videos below to the end to unlock the next step.')
+    : hasTut ? 'Choose to run the interactive tutorial or watch the video (optional) to unlock the next step.'
       : 'Watch the video to the end to unlock the next step.';
   return '<div class="banner sm flush guide-unlock' + (isDone ? ' done' : '') + '" data-gunlock="' + item.id + '">' +
     '<span class="guide-unlock-msg"><span class="guide-unlock-ic">' + ic(isDone ? 'check' : 'lock', 14) + '</span>' +
@@ -1934,16 +1971,19 @@ function guideUnlockHTML(item, isDone, actions) {
     '</div>';
 }
 
-function guideTaskBodyHTML(item, gate) {
-  /* one start line at the top of every task, so nobody has to read to the end to find it */
-  const actions = item.actionHTML ? item.actionHTML() : '';
-  const start = gate ? guideUnlockHTML(item, gate.done, actions)
-    : (actions ? '<div class="guide-task-actions">' + actions + '</div>' : '');
-  if (item.bodyHTML) return start + item.bodyHTML();
+function guideTaskBodyHTML(item, gate, isReview) {
+  const actions = isReview ? (typeof item.actionHTML === 'function' ? item.actionHTML() : (item.actionHTML || '')) : '';
+  if (item.bodyHTML) {
+    return item.bodyHTML();
+  }
   const leftParts = [];
   if (item.objective) leftParts.push(guideIABlock('OBJECTIVE', '<p class="guide-p">' + esc(item.objective) + '</p>'));
   if (item.textHTML || item.body) leftParts.push(guideIABlock('INSTRUCTIONS', item.textHTML || item.body));
   if (item.outcome) leftParts.push(guideIABlock('EXPECTED OUTCOME', '<p class="guide-p">' + item.outcome + '</p>', 'outcome'));
+
+  if (actions) {
+    leftParts.push('<div class="guide-task-actions">' + actions + '</div>');
+  }
 
   const rightParts = [];
   if (item.videoSrc) {
@@ -1952,7 +1992,7 @@ function guideTaskBodyHTML(item, gate) {
   if (item.calloutHTML) {
     rightParts.push('<div class="guide-ia-block"><div class="guide-ia-kicker">CONTEXTUAL GUIDANCE</div>' + item.calloutHTML + '</div>');
   }
-  return start + guideSplitLayout(leftParts.join(''), rightParts.join(''));
+  return guideSplitLayout(leftParts.join(''), rightParts.join(''));
 }
 
 function guideAccHTML(item, isOpen, fnName, st, idx) {
@@ -1960,7 +2000,7 @@ function guideAccHTML(item, isOpen, fnName, st, idx) {
   const hasVid = guideTaskHasVideo(item);
   const isDone = st && (st.completed || st.viewed.includes(item.id));
   const gate = !isReview && st && !st.completed && hasVid ? { done: !!isDone } : null;
-  const content = guideTaskBodyHTML(item, gate);
+  const content = guideTaskBodyHTML(item, gate, isReview);
   const titleText = typeof idx === 'number' ? (idx + 1) + '. ' + item.title : item.title;
 
   let taskBadge = '';
@@ -2017,11 +2057,16 @@ function guideMainInnerHTML(cur, st) {
     rightFoot = '<span></span>';
   }
 
+  const tutTask = cur.tasks.find(t => t.actionHTML);
+  const rawTut = tutTask ? (typeof tutTask.actionHTML === 'function' ? tutTask.actionHTML() : tutTask.actionHTML) : '';
+  const headTut = rawTut ? rawTut.replace('class="btn btn-sm"', 'class="btn btn-sm guide-tut-btn"') : '';
+
   /* "How to use this Guide" now lives in the hero subtitle (it repeated it); the step's progress moved from the
      header into the sticky footer, beside the Next it unlocks */
   return '<div class="guide-main-hd">' +
     '<div class="guide-main-hd-txt"><h3>' + esc(cur.title) + '</h3>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
     '<div class="guide-main-hd-actions">' +
+    headTut +
     '<button type="button" class="btn btn-sm" id="guideExpandAll" onclick="toggleGuideExpandAll()">' +
     ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span></button>' +
     '</div>' +
@@ -2110,7 +2155,7 @@ function renderGuide() {
   /* the old "How to use this Guide" box said the same thing as this line, so the two are merged here */
   const heroSub = st.completed
     ? 'Follow the item code process from start to end. Pick a step to see its tasks, or try the interactive tutorials inside.'
-    : 'Start with Step 1. In each task, watch the video to the end or finish the interactive tutorial to unlock the next step.';
+    : 'Start with Step 1. In each section, choose to run the interactive tutorial or watch the video (optional) to unlock the next step.';
 
   const roleJump = isReviewer
     ? '<div class="guide-hero-actions"><button type="button" class="btn btn-sm btn-ghost guide-role-jump" onclick="guideJumpToRole()" aria-controls="guideRole">' +
@@ -2128,13 +2173,11 @@ function renderGuide() {
     '<div class="guide-proc-lbl">' + ic('route', 14) + '<span>Item code process</span></div>' +
     '<div class="guide-steps" role="tablist" aria-label="Item code process steps">' +
     GUIDE_STEPS.map(s => {
-      const locked = !st.completed && s.n > st.unlocked;
-      const done = !st.completed && (s.n < cur.n || (s.n <= st.unlocked && guideIsStepDone(s.n, st) && s.n !== cur.n));
+      const done = !st.completed && guideIsStepDone(s.n, st) && s.n !== cur.n;
       const on = s.n === cur.n;
-      const numHtml = locked ? ic('lock', 13) : (done ? ic('check', 13) : esc(s.badge));
+      const numHtml = done ? ic('check', 13) : esc(s.badge);
       return '<button type="button" role="tab" data-gstep="' + s.n + '" aria-selected="' + on + '"' +
-        (locked ? ' aria-disabled="true" title="Complete Step ' + st.unlocked + ' first"' : '') +
-        ' class="guide-step-btn' + (on ? ' on' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" onclick="setGuideStep(' + s.n + ')">' +
+        ' class="guide-step-btn' + (on ? ' on' : '') + (done ? ' done' : '') + '" onclick="setGuideStep(' + s.n + ')">' +
         '<span class="guide-step-num">' + numHtml + '</span>' +
         '<span class="guide-step-txt"><b>' + esc(s.short) + '</b><span>' + esc(s.sub) + '</span></span>' +
         '</button>';
@@ -2272,19 +2315,13 @@ function guideRefreshStepUI(st, unlockedNow) {
   document.querySelectorAll('.guide-step-btn[data-gstep]').forEach(b => {
     const sn = parseInt(b.dataset.gstep, 10);
     const stepObj = GUIDE_STEPS.find(s => s.n === sn);
-    const locked = !st.completed && sn > st.unlocked;
     const on = sn === cur.n;
-    const done = !st.completed && (sn < cur.n || (sn <= st.unlocked && guideIsStepDone(sn, st) && sn !== cur.n));
+    const done = !st.completed && guideIsStepDone(sn, st) && sn !== cur.n;
     b.classList.toggle('on', on);
     b.classList.toggle('done', done);
-    b.classList.toggle('locked', locked);
-    if (locked) {
-      b.setAttribute('aria-disabled', 'true');
-      b.setAttribute('title', 'Complete Step ' + st.unlocked + ' first');
-    } else {
-      b.removeAttribute('aria-disabled');
-      b.removeAttribute('title');
-    }
+    b.classList.remove('locked');
+    b.removeAttribute('aria-disabled');
+    b.removeAttribute('title');
     if (unlockedNow === sn) {
       b.classList.remove('unlock-pop');
       void b.offsetWidth;
@@ -2292,7 +2329,7 @@ function guideRefreshStepUI(st, unlockedNow) {
     }
     const num = b.querySelector('.guide-step-num');
     if (num && stepObj) {
-      num.innerHTML = locked ? ic('lock', 13) : (done ? ic('check', 13) : esc(stepObj.badge));
+      num.innerHTML = done ? ic('check', 13) : esc(stepObj.badge);
     }
   });
 }
@@ -2426,10 +2463,6 @@ function resetGuideProgress() {
 
 function setGuideStep(n, unlockedNow) {
   const st = guideLoadState();
-  if (!st.completed && n > st.unlocked) {
-    toast('Complete Step ' + st.unlocked + ' first to unlock Step ' + n + '.', 'info');
-    return;
-  }
   if (guideStep === n) return;
   guideStep = n;
   const cur = GUIDE_STEPS.find(s => s.n === guideStep) || GUIDE_STEPS[0];

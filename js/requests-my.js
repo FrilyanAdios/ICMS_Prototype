@@ -3,7 +3,7 @@ let myQuery = '', myStatusF = 'all', myTypeF = 'all', myPage = 1, myPer = 10;
 let myFilterOpen = false, myFilterCat = 'Status', myFilterQ = '';
 const MY_FILTER_CATS = ['Status', 'Type', 'Series Category', 'Bulk Request', 'Sellable', 'Site'];
 const MY_ALL_CATS = MY_FILTER_CATS.concat('Created date'); // set by the dashboard's date filter: shown as a chip, not in the popover
-let myApplied = {}, myDraftF = {}, mySort = ''; // mySort: '' | 'oldest' | 'newest'
+let myApplied = {}, myDraftF = {}, mySort = ''; // mySort: '' | 'oldest' | 'newest' | 'no_asc' | 'no_desc' | 'date_asc' | 'date_desc' | 'items_asc' | 'items_desc'
 MY_ALL_CATS.forEach(c => { myApplied[c] = []; myDraftF[c] = []; });
 function myCloneF(f) { const o = {}; MY_ALL_CATS.forEach(c => o[c] = (f[c] || []).slice()); return o; }
 function myFilterCount(f) { return MY_ALL_CATS.reduce((n, c) => n + (f[c] ? f[c].length : 0), 0); }
@@ -111,8 +111,39 @@ function myFiltered() {
     if (q) { const hay = [r.no, r.requested, mySiteName(r), (r.types || []).map(typeShort).join(' '), shortStatus(r.status), r.lines.length + ' items'].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
     return true;
   });
-  if (mySort) { rows.forEach(o => { o.k = mySort === 'newest' ? -(dashIssuedOf(o.r) || 0) : dashSinceOf(o.r, today); }); rows.sort((a, b) => a.k - b.k || dashParse(a.r.requested) - dashParse(b.r.requested)); }
+  if (mySort) {
+    if (mySort === 'oldest' || mySort === 'newest') {
+      rows.forEach(o => {
+        o.k = mySort === 'newest'
+          ? -(dashIssuedOf(o.r) || 0)
+          : (dashParse(o.r.requested) || dashParse(o.r.submitted) || dashSinceOf(o.r, today));
+      });
+      rows.sort((a, b) => a.k - b.k || dashSinceOf(a.r, today) - dashSinceOf(b.r, today));
+    } else {
+      const [col, dir] = mySort.split('_'), mul = dir === 'desc' ? -1 : 1;
+      rows.sort((a, b) => {
+        if (col === 'no') return mul * (a.r.no || '').localeCompare(b.r.no || '', undefined, { numeric: true });
+        if (col === 'items') return mul * (((a.r.lines || []).length) - ((b.r.lines || []).length));
+        const ta = dashParse(a.r.requested) || dashParse(a.r.submitted) || 0;
+        const tb = dashParse(b.r.requested) || dashParse(b.r.submitted) || 0;
+        return mul * (ta - tb);
+      });
+    }
+  }
   return rows;
+}
+function toggleMySort(col) {
+  const asc = col + '_asc', desc = col + '_desc';
+  mySort = mySort === asc ? desc : mySort === desc ? '' : asc;
+  myPage = 1;
+  renderMyTable();
+}
+function mySortTh(col, label) {
+  const active = mySort === col + '_asc' ? 'asc' : mySort === col + '_desc' ? 'desc' : '';
+  const ariaSort = active === 'asc' ? 'ascending' : active === 'desc' ? 'descending' : 'none';
+  const icon = active === 'asc' ? ic('sortasc', 14) : active === 'desc' ? ic('sortdesc', 14) : ic('sort', 14);
+  const tip = active === 'asc' ? 'Sorted ascending — click for descending' : active === 'desc' ? 'Sorted descending — click to clear' : 'Sort by ' + label;
+  return '<th aria-sort="' + ariaSort + '"><button type="button" class="th-sort' + (active ? ' is-' + active : '') + '" title="' + esc(tip) + '" onclick="toggleMySort(\'' + col + '\')">' + label + '<span class="th-sort-ic" aria-hidden="true">' + icon + '</span></button></th>';
 }
 /* Row action menu — same pattern as the Request Queue row menu */
 function closeMyMenu() { const m = document.getElementById('myFloatMenu'); if (m) m.remove(); }
@@ -142,7 +173,7 @@ function renderMyTable() {
   const wrap = document.getElementById('myTableWrap'); if (!wrap) return;
   wrap.onscroll = closeMyMenu;
   // the row opens the request (draft: its editor); secondary + destructive jobs live in the row menu
-  wrap.innerHTML = '<table class="reg-table reg-list my-table"><colgroup><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:22%"><col style="width:9%"><col style="width:23%"><col style="width:8%"></colgroup><thead><tr><th>Request no.</th><th>Request date</th><th>Site</th><th>Type</th><th>Items</th><th>Status</th><th class="my-act">Action</th></tr></thead><tbody>' +
+  wrap.innerHTML = '<table class="reg-table reg-list my-table"><colgroup><col style="width:14%"><col style="width:13%"><col style="width:11%"><col style="width:22%"><col style="width:9%"><col style="width:23%"><col style="width:8%"></colgroup><thead><tr>' + mySortTh('no', 'Request no.') + mySortTh('date', 'Request date') + '<th>Site</th><th>Type</th>' + mySortTh('items', 'Items') + '<th>Status</th><th class="my-act">Action</th></tr></thead><tbody>' +
     (list.length ? list.map(({ r, i }) => {
       const isDraft = r.status === 'draft';
       const open = isDraft ? 'editDraftMy(' + i + ')' : 'viewMy(' + i + ')';

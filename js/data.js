@@ -781,6 +781,25 @@ const MY_REQUESTS = [
       { type: 'Raw materials', title: 'SILICONE TUBING 8MM', cat: '—', code: '—', vals: { 'Item status': 'ACTIVE', 'Base unit of measure': 'METER' } }
     ],
     activity: [{ t: 'Draft saved', m: '03 Jun · Hussein M.', s: 'Not yet submitted' }]
+  },
+  {
+    no: 'REQ-2026-053', site: 'bintan', sellable: false, due: '—', types: ['Raw materials'], items: 2, status: 'generated', submitted: '18 Jun 2026', requested: '18 Jun 2026', approved: '18 Jun 2026', issued: '—',
+    header: { ref: 'EMS-71120', remarks: '1-series. Auto-approved, filling in BC details.' },
+    hierarchy: [{ name: 'Auto-approved (1-series)', role: 'No approval workflow', state: 'done' }],
+    lines: [
+      { type: 'Raw materials', title: 'HEPA FILTER 610X610X150MM', cat: '—', code: '10002490-A0', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '185', 'Base unit of measure': 'PCS' } },
+      { type: 'Raw materials', title: 'GASKET SILICONE SEAL', cat: '—', code: '10002491-A0', vals: { 'Item status': 'ACTIVE', 'Base unit of measure': 'METER' } }
+    ],
+    activity: [{ t: 'Item code generated', m: '18 Jun · System', s: '2 item codes assigned' }, { t: 'Submitted', m: '18 Jun · Hussein M.' }]
+  },
+  {
+    no: 'REQ-2026-054', site: 'bintan', due: '24 Jun 2026', types: ['Finished goods'], items: 1, status: 'pending', submitted: '20 Jun 2026', requested: '20 Jun 2026', approved: '—', issued: '—',
+    header: { ref: 'PRJ-CR-219', remarks: 'Spare fan assembly for BSC.' },
+    hierarchy: [{ name: 'Indra Setiawan', role: 'Plant Manager, Bintan', state: 'cur' }, { name: 'Antonitte', role: 'Final approver (Admin)', state: 'pending' }],
+    lines: [
+      { type: 'Finished goods', title: 'EC FAN MOTOR 230V ASSEMBLY', cat: '201', code: '—', vals: { 'Item status': 'ACTIVE', 'Standard cost (SGD)': '240', 'Base unit of measure': 'PCS', 'Product family': 'AIRFLOW' } }
+    ],
+    activity: [{ t: 'Submitted', m: '20 Jun · Hussein M.' }]
   }
 ];
 

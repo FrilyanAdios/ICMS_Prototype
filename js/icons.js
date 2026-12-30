@@ -89,7 +89,10 @@ const P = {
   chevleft: '<path d="m15 18-6-6 6-6"/>',
   chevright: '<path d="m9 18 6-6-6-6"/>',
   scale: '<path d="M12 3v18"/><path d="M5 7h14"/><path d="m5 7-3 7a4 4 0 0 0 6 0z"/><path d="m19 7-3 7a4 4 0 0 0 6 0z"/>',
-  compare: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>'
+  compare: '<path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/>',
+  sort: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  sortasc: '<path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5" opacity=".28"/>',
+  sortdesc: '<path d="m7 9 5-5 5 5" opacity=".28"/><path d="m7 15 5 5 5-5"/>'
 };
 function ic(n, s) { s = s || 16; return '<svg class="ic" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (P[n] || '') + '</svg>'; }
 function infoTip(text, pos) { return '<span class="itip' + (pos ? ' ' + pos : '') + '" tabindex="0" role="button" aria-label="More info">' + ic('info', 14) + '<span class="itip-bub">' + text + '</span></span>'; }
