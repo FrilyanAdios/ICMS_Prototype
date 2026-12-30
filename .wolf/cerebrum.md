@@ -10,7 +10,7 @@ budget_tokens: 2000
 
 ## User Preferences
 
-<!-- How the user likes things done. Code style, tools, patterns, communication. -->
+- **Requestor Dashboard LOCKED (2026-12-30):** Do NOT make any further changes to the Requestor Dashboard (`dashRequestor` in `js/dashboard.js` or Requestor dashboard styles in `css/dashboard.css`) unless explicitly requested by the user.
 
 ## Key Learnings
 
