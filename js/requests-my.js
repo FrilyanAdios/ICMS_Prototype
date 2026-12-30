@@ -111,7 +111,14 @@ function myFiltered() {
     if (q) { const hay = [r.no, r.requested, mySiteName(r), (r.types || []).map(typeShort).join(' '), shortStatus(r.status), r.lines.length + ' items'].join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
     return true;
   });
-  if (mySort) { rows.forEach(o => { o.k = mySort === 'newest' ? -(dashIssuedOf(o.r) || 0) : dashSinceOf(o.r, today); }); rows.sort((a, b) => a.k - b.k || dashParse(a.r.requested) - dashParse(b.r.requested)); }
+  if (mySort) {
+    rows.forEach(o => {
+      o.k = mySort === 'newest'
+        ? -(dashIssuedOf(o.r) || 0)
+        : (dashParse(o.r.requested) || dashParse(o.r.submitted) || dashSinceOf(o.r, today));
+    });
+    rows.sort((a, b) => a.k - b.k || dashSinceOf(a.r, today) - dashSinceOf(b.r, today));
+  }
   return rows;
 }
 /* Row action menu — same pattern as the Request Queue row menu */

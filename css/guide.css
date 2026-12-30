@@ -1033,6 +1033,24 @@ tr.guide-sim-hl td:last-child {
   border-color: var(--primary);
 }
 
+.btn.guide-tut-btn {
+  background: var(--primary-50);
+  border-color: var(--primary-100);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn.guide-tut-btn:hover {
+  background: var(--primary-75);
+  border-color: var(--primary);
+  color: var(--primary-700);
+}
+
+.btn.guide-tut-btn svg {
+  color: var(--primary);
+}
+
 /* once it counts: quiet, the buttons stay for a replay */
 .guide-unlock.done {
   background: var(--surface-2);
