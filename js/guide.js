@@ -11,19 +11,7 @@ function guideStateKey() {
 }
 
 function guideLoadState() {
-  const def = { completed: false, unlocked: 1, viewed: [] };
-  try {
-    const raw = localStorage.getItem(guideStateKey());
-    if (!raw) return def;
-    const parsed = JSON.parse(raw);
-    return {
-      completed: !!parsed.completed,
-      unlocked: Math.min(GUIDE_STEPS.length, Math.max(1, parseInt(parsed.unlocked, 10) || 1)),
-      viewed: Array.isArray(parsed.viewed) ? parsed.viewed : []
-    };
-  } catch (e) {
-    return def;
-  }
+  return { completed: true, unlocked: GUIDE_STEPS.length, viewed: [] };
 }
 
 function guideSaveState(st) {
@@ -43,9 +31,7 @@ function guideSyncRole() {
     guideLastRole = curRole;
     guideOpen.clear();
     guideSubOpen.clear();
-    guideStep = st.completed ? 1 : st.unlocked;
-  } else if (!st.completed && guideStep > st.unlocked) {
-    guideStep = st.unlocked;
+    guideStep = 1;
   }
   return st;
 }
@@ -1985,16 +1971,19 @@ function guideUnlockHTML(item, isDone, actions) {
     '</div>';
 }
 
-function guideTaskBodyHTML(item, gate) {
-  /* one start line at the top of every task, so nobody has to read to the end to find it */
-  const actions = item.actionHTML ? item.actionHTML() : '';
-  const start = gate ? guideUnlockHTML(item, gate.done, actions)
-    : (actions ? '<div class="guide-task-actions">' + actions + '</div>' : '');
-  if (item.bodyHTML) return start + item.bodyHTML();
+function guideTaskBodyHTML(item, gate, isReview) {
+  const actions = isReview ? (typeof item.actionHTML === 'function' ? item.actionHTML() : (item.actionHTML || '')) : '';
+  if (item.bodyHTML) {
+    return item.bodyHTML();
+  }
   const leftParts = [];
   if (item.objective) leftParts.push(guideIABlock('OBJECTIVE', '<p class="guide-p">' + esc(item.objective) + '</p>'));
   if (item.textHTML || item.body) leftParts.push(guideIABlock('INSTRUCTIONS', item.textHTML || item.body));
   if (item.outcome) leftParts.push(guideIABlock('EXPECTED OUTCOME', '<p class="guide-p">' + item.outcome + '</p>', 'outcome'));
+
+  if (actions) {
+    leftParts.push('<div class="guide-task-actions">' + actions + '</div>');
+  }
 
   const rightParts = [];
   if (item.videoSrc) {
@@ -2003,7 +1992,7 @@ function guideTaskBodyHTML(item, gate) {
   if (item.calloutHTML) {
     rightParts.push('<div class="guide-ia-block"><div class="guide-ia-kicker">CONTEXTUAL GUIDANCE</div>' + item.calloutHTML + '</div>');
   }
-  return start + guideSplitLayout(leftParts.join(''), rightParts.join(''));
+  return guideSplitLayout(leftParts.join(''), rightParts.join(''));
 }
 
 function guideAccHTML(item, isOpen, fnName, st, idx) {
@@ -2011,7 +2000,7 @@ function guideAccHTML(item, isOpen, fnName, st, idx) {
   const hasVid = guideTaskHasVideo(item);
   const isDone = st && (st.completed || st.viewed.includes(item.id));
   const gate = !isReview && st && !st.completed && hasVid ? { done: !!isDone } : null;
-  const content = guideTaskBodyHTML(item, gate);
+  const content = guideTaskBodyHTML(item, gate, isReview);
   const titleText = typeof idx === 'number' ? (idx + 1) + '. ' + item.title : item.title;
 
   let taskBadge = '';
@@ -2068,11 +2057,16 @@ function guideMainInnerHTML(cur, st) {
     rightFoot = '<span></span>';
   }
 
+  const tutTask = cur.tasks.find(t => t.actionHTML);
+  const rawTut = tutTask ? (typeof tutTask.actionHTML === 'function' ? tutTask.actionHTML() : tutTask.actionHTML) : '';
+  const headTut = rawTut ? rawTut.replace('class="btn btn-sm"', 'class="btn btn-sm guide-tut-btn"') : '';
+
   /* "How to use this Guide" now lives in the hero subtitle (it repeated it); the step's progress moved from the
      header into the sticky footer, beside the Next it unlocks */
   return '<div class="guide-main-hd">' +
     '<div class="guide-main-hd-txt"><h3>' + esc(cur.title) + '</h3>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + '</div>' +
     '<div class="guide-main-hd-actions">' +
+    headTut +
     '<button type="button" class="btn btn-sm" id="guideExpandAll" onclick="toggleGuideExpandAll()">' +
     ic(allOpen ? 'shrink' : 'expand', 14) + '<span>' + (allOpen ? 'Collapse all' : 'Expand all') + '</span></button>' +
     '</div>' +
@@ -2179,13 +2173,11 @@ function renderGuide() {
     '<div class="guide-proc-lbl">' + ic('route', 14) + '<span>Item code process</span></div>' +
     '<div class="guide-steps" role="tablist" aria-label="Item code process steps">' +
     GUIDE_STEPS.map(s => {
-      const locked = !st.completed && s.n > st.unlocked;
-      const done = !st.completed && (s.n < cur.n || (s.n <= st.unlocked && guideIsStepDone(s.n, st) && s.n !== cur.n));
+      const done = !st.completed && guideIsStepDone(s.n, st) && s.n !== cur.n;
       const on = s.n === cur.n;
-      const numHtml = locked ? ic('lock', 13) : (done ? ic('check', 13) : esc(s.badge));
+      const numHtml = done ? ic('check', 13) : esc(s.badge);
       return '<button type="button" role="tab" data-gstep="' + s.n + '" aria-selected="' + on + '"' +
-        (locked ? ' aria-disabled="true" title="Complete Step ' + st.unlocked + ' first"' : '') +
-        ' class="guide-step-btn' + (on ? ' on' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" onclick="setGuideStep(' + s.n + ')">' +
+        ' class="guide-step-btn' + (on ? ' on' : '') + (done ? ' done' : '') + '" onclick="setGuideStep(' + s.n + ')">' +
         '<span class="guide-step-num">' + numHtml + '</span>' +
         '<span class="guide-step-txt"><b>' + esc(s.short) + '</b><span>' + esc(s.sub) + '</span></span>' +
         '</button>';
@@ -2323,19 +2315,13 @@ function guideRefreshStepUI(st, unlockedNow) {
   document.querySelectorAll('.guide-step-btn[data-gstep]').forEach(b => {
     const sn = parseInt(b.dataset.gstep, 10);
     const stepObj = GUIDE_STEPS.find(s => s.n === sn);
-    const locked = !st.completed && sn > st.unlocked;
     const on = sn === cur.n;
-    const done = !st.completed && (sn < cur.n || (sn <= st.unlocked && guideIsStepDone(sn, st) && sn !== cur.n));
+    const done = !st.completed && guideIsStepDone(sn, st) && sn !== cur.n;
     b.classList.toggle('on', on);
     b.classList.toggle('done', done);
-    b.classList.toggle('locked', locked);
-    if (locked) {
-      b.setAttribute('aria-disabled', 'true');
-      b.setAttribute('title', 'Complete Step ' + st.unlocked + ' first');
-    } else {
-      b.removeAttribute('aria-disabled');
-      b.removeAttribute('title');
-    }
+    b.classList.remove('locked');
+    b.removeAttribute('aria-disabled');
+    b.removeAttribute('title');
     if (unlockedNow === sn) {
       b.classList.remove('unlock-pop');
       void b.offsetWidth;
@@ -2343,7 +2329,7 @@ function guideRefreshStepUI(st, unlockedNow) {
     }
     const num = b.querySelector('.guide-step-num');
     if (num && stepObj) {
-      num.innerHTML = locked ? ic('lock', 13) : (done ? ic('check', 13) : esc(stepObj.badge));
+      num.innerHTML = done ? ic('check', 13) : esc(stepObj.badge);
     }
   });
 }
@@ -2477,10 +2463,6 @@ function resetGuideProgress() {
 
 function setGuideStep(n, unlockedNow) {
   const st = guideLoadState();
-  if (!st.completed && n > st.unlocked) {
-    toast('Complete Step ' + st.unlocked + ' first to unlock Step ' + n + '.', 'info');
-    return;
-  }
   if (guideStep === n) return;
   guideStep = n;
   const cur = GUIDE_STEPS.find(s => s.n === guideStep) || GUIDE_STEPS[0];

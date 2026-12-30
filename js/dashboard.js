@@ -508,7 +508,7 @@ function dashRequestor(c) {
     '</div>';
 
   const widgets = {
-    'req-where': dashWidget('req-where', pov ? 'Where their requests are' : 'Where my requests are', 'route', reqTable, { bodyCls: 'flush', actions: trackLegendPills + (openAll.length ? dashLink(pov ? 'Request Queue' : 'My Requests', openTo) : ''), sub: 'Your active requests (excluding drafts). Blue = on track, amber = needs attention or waiting over ' + DASH_LATE + ' days.' }),
+    'req-where': dashWidget('req-where', pov ? 'Where their requests are' : 'Where my requests are', 'route', reqTable, { bodyCls: 'flush', actions: trackLegendPills, sub: 'Your active requests (excluding drafts). Blue = on track, amber = needs attention or waiting over ' + DASH_LATE + ' days.' }),
     'req-finish': dashWidget('req-finish', pov ? 'Waiting for the requestor' : 'Finish these', 'pencil', finishBody, { sub: 'Requests returned to you and saved drafts ready to complete' }),
     'req-recent': dashWidget('req-recent', 'Recently created in BC', 'checkc', dashList(done.slice(0, 5).map(d => ({ t: esc(d.code), s: esc(d.title) + (d.n > 1 ? ' · +' + (d.n - 1) + ' more' : ''), r: '<span class="t-sub">' + dashFmt(d.at) + '</span>' })), 'No item codes created in BC in this period.'), { sub: 'Latest 5 item codes created in BC for this period', actions: dashRange() + (done.length ? dashLink('View all', doneTo) : '') })
   };

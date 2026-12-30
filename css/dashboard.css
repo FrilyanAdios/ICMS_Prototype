@@ -523,7 +523,8 @@
 .dash-code-val {
   font-size: var(--fs-sub);
   font-weight: 600;
-  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
   white-space: nowrap;
 }
 
@@ -542,7 +543,8 @@
 
 .dash-item-name {
   font-size: var(--fs-sub);
-  color: var(--fg-2);
+  font-weight: 500;
+  color: var(--fg);
   line-height: 1.35;
 }
 
@@ -801,7 +803,7 @@
 .dash-leg-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--sp-1);
   padding: 2px var(--sp-2);
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
@@ -822,13 +824,13 @@
 }
 
 .dash-leg-pill i.is-on {
-  background: var(--primary-50);
-  border: 1px solid var(--med);
+  background: var(--primary-100);
+  border: 1px solid var(--primary);
 }
 
 .dash-leg-pill i.is-warn {
   background: var(--warning-bg);
-  border: 1px solid var(--warning-line);
+  border: 1px solid var(--warning);
 }
 
 .dash-leg-pill i.is-todo {
@@ -906,7 +908,7 @@
   grid-template-columns: repeat(5, minmax(60px, 1fr));
   align-items: start;
   min-width: 310px;
-  padding: 2px 0;
+  padding: var(--sp-1) 0;
 }
 
 .dash-step-item {
@@ -914,7 +916,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: var(--sp-1);
   min-width: 0;
 }
 
@@ -952,10 +954,10 @@
 }
 
 .dash-step-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: var(--radius-full);
-  background: var(--med);
+  background: var(--primary);
 }
 
 .dash-step-item.is-done .dash-step-circle {
